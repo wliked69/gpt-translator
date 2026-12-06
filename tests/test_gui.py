@@ -466,3 +466,75 @@ class WindowTests(unittest.TestCase):
             self.until(lambda: not self.root.tk.call("info", "commands", "."))
         self.runtime.stop.assert_called_once()
         self.assertTrue((self.directory / "settings.json").is_file())
+
+    def test_有运行时缺模型时自动弹下载窗并支持8线程下载与暂停(self):
+        self.app.close()
+        self.until(lambda: not self.root.tk.call("info", "commands", "."))
+        models_dir = self.directory / "models"
+        missing_env = {
+            "available": False,
+            "runtimePath": "测试/runtime/llama-server.exe",
+            "modelsDir": str(models_dir),
+            "models": [],
+            "defaultModelName": None,
+            "acceleration": "cpu",
+            "accelerationLabel": "纯 CPU",
+        }
+        ready_env = dict(GGUF, modelsDir=str(models_dir), defaultModelName="qwen3.5-4b-longyu-q4_k_m.gguf",
+                         models=[{"name": "qwen3.5-4b-longyu-q4_k_m.gguf"}])
+        self.gguf.return_value = missing_env
+
+        entered, release = threading.Event(), threading.Event()
+        self.addCleanup(release.set)
+
+        def fake_download(dest_dir, *, mirror_prefix="", cancel_event=None, progress_cb=None):
+            entered.set()
+            if progress_cb:
+                progress_cb({
+                    "stage": "8 线程下载 4B 模型（分片 1/2）",
+                    "downloadedBytes": 512 * 1024 * 1024,
+                    "totalBytes": 2048 * 1024 * 1024,
+                    "percent": 25,
+                    "speedBytesPerSec": 25 * 1024 * 1024,
+                    "activeThreads": 8,
+                    "partIndex": 1,
+                    "partCount": 2,
+                })
+            release.wait(4)
+            if cancel_event and cancel_event.is_set():
+                from longyu.model_downloader import DownloadCancelled
+                raise DownloadCancelled("已暂停下载，下次将继续断点续传。")
+            self.gguf.return_value = ready_env
+            return Path(dest_dir) / "qwen3.5-4b-longyu-q4_k_m.gguf"
+
+        with patch("longyu.gui.download_model_from_github", side_effect=fake_download) as dl:
+            self.open_window()
+            app = self.app
+            self.until(lambda: app.dialog is not None and "local_model" in app.environments)
+            self.assertEqual(app.pill.caption, "内置小模型 · 需下载模型")
+            d = app.dialog
+            self.assertIsNotNone(d.mirror_box)
+            self.assertEqual(d.download_button.cget("text"), "8 线程下载 4B 模型")
+
+            # 切镜像后点下载，验证进度同步与暂停
+            d.mirror_name.set(d.mirror_box.cget("values")[1])
+            d.download_button.invoke()
+            self.until(lambda: entered.is_set() and app.download_info and app.download_info["percent"] == 25)
+            self.assertIn("下载中 25%", app.pill.caption)
+            self.assertEqual(d.download_button.cget("text"), "暂停下载")
+            self.assertIn("8 线程", d.download_status.get())
+
+            d.download_button.invoke()
+            release.set()
+            self.until(lambda: app.download_cancel is None)
+            self.assertIn("已暂停下载", app.notice.get())
+
+            # 再次点击完成下载并自动刷新就绪状态
+            entered.clear()
+            release.set()
+            d.download_button.invoke()
+            self.until(lambda: app.download_cancel is None and app.environments.get("local_model", {}).get("available"))
+            self.assertEqual(dl.call_count, 2)
+            self.assertEqual(dl.call_args.kwargs["mirror_prefix"], "https://gh-proxy.com/")
+            self.assertEqual(app.pill.caption, "内置小模型 · GPU")
+            self.assertEqual(app.settings["local_model_path"], "qwen3.5-4b-longyu-q4_k_m.gguf")

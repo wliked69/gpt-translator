@@ -1,6 +1,7 @@
 """白龙双向翻译工作台。所有窗口、文本和剪贴板操作均在 Tk 主线程中完成。"""
 
 from contextlib import suppress
+from pathlib import Path
 from queue import Empty, SimpleQueue
 import threading
 import time
@@ -12,6 +13,7 @@ from .ai_providers import ProviderError, translate_request
 from .engine import DIRECTIONS, count_characters
 from .gui_theme import DeskTheme, Ornament, Plaque, asset_path, badge_image, button, enable_high_dpi, frame, label
 from .local_model import detect_local_model_environment, get_local_model_runtime
+from .model_downloader import MIRROR_OPTIONS, DownloadCancelled, DownloadError, download_model_from_github
 from .report import DIRECTION_NAMES, STYLE_NAMES_BY_DIRECTION
 
 
@@ -46,6 +48,24 @@ def _stop_model():
     get_local_model_runtime().stop()
 
 
+def _download_model(mailbox, event, models_dir, mirror_prefix):
+    try:
+        path = download_model_from_github(
+            models_dir,
+            mirror_prefix=mirror_prefix,
+            cancel_event=event,
+            progress_cb=lambda info: mailbox.put(("download_progress", event, info)),
+        )
+    except DownloadCancelled as exc:
+        mailbox.put(("download_cancelled", event, str(exc)))
+    except DownloadError as exc:
+        mailbox.put(("download_error", event, str(exc)))
+    except Exception as exc:
+        mailbox.put(("download_error", event, f"模型下载失败：{exc}"))
+    else:
+        mailbox.put(("download_done", event, str(path)))
+
+
 class Workbench:
     def __init__(self, root, data_dir=None):
         self.root, self.data_dir = root, data_dir
@@ -69,6 +89,11 @@ class Workbench:
         self.environments = {}
         self.probing = set()
         self.timers = {}
+        self.download_cancel = None
+        self.download_info = None
+        self.download_error = ""
+        self.download_mirror_label = MIRROR_OPTIONS[0][0]
+        self._missing_model_prompted = False
 
         root.title(APP_NAME)
         px = self.theme.px
@@ -274,12 +299,17 @@ class Workbench:
         env = self.environments.get("local_model", {})
         ready = bool(env.get("available"))
         caption = ENGINE_NAMES["local_model"]
-        if ready:
+        if self.download_cancel is not None:
+            pct = int((self.download_info or {}).get("percent") or 0)
+            caption += f" · 下载中 {pct}%"
+        elif ready:
             accel = env.get("acceleration")
             if accel == "gpu":
                 caption += " · GPU"
             elif accel == "cpu":
                 caption += " · CPU"
+        elif env.get("runtimePath") and not env.get("models"):
+            caption += " · 需下载模型"
         self.pill.ready = ready
         self.pill.set_caption(caption)
 
@@ -304,6 +334,37 @@ class Workbench:
             self.dialog = EngineDialog(self)
         self.dialog.window.lift()
         return self.dialog
+
+    def start_model_download(self, mirror_label=None):
+        if self.closing or self.download_cancel is not None:
+            return
+        mirror_map = dict(MIRROR_OPTIONS)
+        if mirror_label in mirror_map:
+            self.download_mirror_label = mirror_label
+        mirror_prefix = mirror_map.get(self.download_mirror_label, "")
+        env = self.environments.get("local_model") or {}
+        models_dir = env.get("modelsDir")
+        if not models_dir:
+            models_dir = detect_local_model_environment(probe_devices=False).get("modelsDir") or "models"
+        event = threading.Event()
+        self.download_cancel = event
+        self.download_error = ""
+        self.download_info = {
+            "stage": "正在准备 8 线程下载…",
+            "downloadedBytes": 0,
+            "totalBytes": 0,
+            "percent": 0,
+            "speedBytesPerSec": 0,
+            "activeThreads": 0,
+        }
+        self._draw_engine()
+        if self.dialog is not None:
+            self.dialog.update_download_state()
+        self._spawn(_download_model, self.mailbox, event, models_dir, mirror_prefix)
+
+    def cancel_model_download(self):
+        if self.download_cancel is not None:
+            self.download_cancel.set()
 
     def apply_settings(self, changes):
         changes = {k: v for k, v in changes.items() if v != self.settings[k]}
@@ -385,6 +446,15 @@ class Workbench:
         if not self.source.strip():
             self.editor.focus_set()
             self.toast("请先输入或粘贴原文")
+            return
+        if self.download_cancel is not None:
+            self.toast("4B 模型正在后台下载中，完成后即可翻译", gentle=True)
+            self.open_settings()
+            return
+        env = self.environments.get("local_model")
+        if env and env.get("runtimePath") and not env.get("models"):
+            self.toast("未检测到本地模型，请先 8 线程下载 4B 模型", gentle=True)
+            self.open_settings()
             return
         params = self.settings | {"direction": self.direction.get(), "style": "auto", "aggressiveness": "standard",
                                   "mode": "local_model", "fallback_to_local": False}
@@ -506,6 +576,47 @@ class Workbench:
                 self._draw_engine()
                 if self.dialog is not None:
                     self.dialog.update_environment(token)
+                if (token == "local_model" and not self.closing and not self._missing_model_prompted
+                        and data.get("runtimePath") and not data.get("models") and self.download_cancel is None):
+                    self._missing_model_prompted = True
+                    self.toast("未检测到本地模型，可直接 8 线程自动下载", gentle=True)
+                    self.open_settings()
+            elif kind == "download_progress":
+                if token is self.download_cancel:
+                    self.download_info = data
+                    self._draw_engine()
+                    if self.dialog is not None:
+                        self.dialog.update_download_progress()
+            elif kind == "download_done":
+                if token is self.download_cancel:
+                    self.download_cancel = None
+                    self.download_info = None
+                    self.download_error = ""
+                    model_name = Path(data).name
+                    self._save({"local_model_path": model_name})
+                    self._ensure_probe("local_model", force=True)
+                    self.toast("4B 模型已下载完成，可以开始翻译")
+                    if self.dialog is not None:
+                        self.dialog.local_name.set(model_name)
+                        self.dialog.update_download_state()
+            elif kind == "download_cancelled":
+                if token is self.download_cancel:
+                    self.download_cancel = None
+                    self.download_info = None
+                    self.download_error = ""
+                    self._draw_engine()
+                    self.toast(data, gentle=True)
+                    if self.dialog is not None:
+                        self.dialog.update_download_state()
+            elif kind == "download_error":
+                if token is self.download_cancel:
+                    self.download_cancel = None
+                    self.download_info = None
+                    self.download_error = data
+                    self._draw_engine()
+                    self.toast(data, gentle=True)
+                    if self.dialog is not None:
+                        self.dialog.update_download_state()
             else:
                 self._edited()
                 if token is self.active and not token.is_set():
@@ -526,6 +637,8 @@ class Workbench:
         self.closing = True
         if self.active is not None:
             self.active.set()
+        if self.download_cancel is not None:
+            self.download_cancel.set()
         self._release_model()
         for key in list(self.timers):
             self._unschedule(key)

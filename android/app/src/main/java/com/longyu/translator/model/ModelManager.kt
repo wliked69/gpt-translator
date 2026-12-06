@@ -13,7 +13,6 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -32,9 +31,10 @@ class ModelManager(private val context: Context) {
         const val DEFAULT_MODEL_NAME = "qwen3.5-4b-longyu-q4_k_m.gguf"
 
         val MIRROR_OPTIONS: List<Pair<String, String>> = listOf(
-            "GitHub 直连" to "",
-            "gh-proxy 镜像加速" to "https://gh-proxy.com/",
-            "ghfast 镜像加速" to "https://ghfast.top/"
+            "GitHub 直连（8线程）" to "",
+            "gh-proxy 镜像加速（8线程）" to "https://gh-proxy.com/",
+            "ghfast 镜像加速（8线程）" to "https://ghfast.top/",
+            "hk.gh-proxy 香港镜像（8线程）" to "https://hk.gh-proxy.com/"
         )
     }
 
@@ -65,7 +65,8 @@ class ModelManager(private val context: Context) {
         val totalBytes: Long,
         val speedBytesPerSec: Long,
         val partIndex: Int,
-        val partCount: Int
+        val partCount: Int,
+        val activeThreads: Int = 0
     ) {
         val percent: Int
             get() = if (totalBytes > 0L) ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100) else 0
@@ -231,20 +232,32 @@ class ModelManager(private val context: Context) {
         val partFiles = mutableListOf<File>()
         var finishedPriorParts = 0L
 
+        val downloader = ParallelChunkDownloader(
+            concurrency = ParallelChunkDownloader.DEFAULT_CONCURRENCY,
+            chunkSizeBytes = ParallelChunkDownloader.DEFAULT_CHUNK_SIZE_BYTES
+        )
+
         manifest.parts.forEachIndexed { index, part ->
             currentCoroutineContext().ensureActive()
             val partFile = File(cacheDir, part.name)
             val partUrl = applyMirror(part.url, mirrorPrefix)
-            downloadSinglePartWithResume(
+            downloader.download(
                 url = partUrl,
                 target = partFile,
-                expectedSize = part.sizeBytes,
-                priorBytes = finishedPriorParts,
-                totalModelBytes = manifest.totalBytes,
-                partIndex = index + 1,
-                partCount = manifest.parts.size,
-                onProgress = onProgress
-            )
+                expectedSize = part.sizeBytes
+            ) { snap ->
+                onProgress(
+                    DownloadProgress(
+                        stage = "多线程下载 4B 模型（分片 ${index + 1}/${manifest.parts.size}）",
+                        downloadedBytes = finishedPriorParts + snap.downloadedBytes,
+                        totalBytes = manifest.totalBytes.coerceAtLeast(finishedPriorParts + snap.totalBytes),
+                        speedBytesPerSec = snap.speedBytesPerSec,
+                        partIndex = index + 1,
+                        partCount = manifest.parts.size,
+                        activeThreads = snap.activeThreads
+                    )
+                )
+            }
             if (part.sha256.isNotBlank()) {
                 onProgress(
                     DownloadProgress(
@@ -259,6 +272,7 @@ class ModelManager(private val context: Context) {
                 val actualHash = sha256File(partFile)
                 if (!actualHash.equals(part.sha256, ignoreCase = true)) {
                     partFile.delete()
+                    File(cacheDir, "${part.name}.chunks").delete()
                     throw IllegalStateException("分片 ${index + 1} 校验不匹配，已自动清理损坏缓存，请重试。")
                 }
             }
@@ -368,86 +382,6 @@ class ModelManager(private val context: Context) {
                 throw IllegalStateException("模型清单为空。")
             }
             return RemoteManifest(modelName, totalBytes, sha256, parts)
-        } finally {
-            conn.disconnect()
-        }
-    }
-
-    private suspend fun downloadSinglePartWithResume(
-        url: String,
-        target: File,
-        expectedSize: Long,
-        priorBytes: Long,
-        totalModelBytes: Long,
-        partIndex: Int,
-        partCount: Int,
-        onProgress: (DownloadProgress) -> Unit
-    ) {
-        var existing = if (target.exists()) target.length() else 0L
-        if (expectedSize > 0 && existing == expectedSize) {
-            onProgress(
-                DownloadProgress(
-                    stage = "分片 $partIndex/$partCount 已缓存，跳过",
-                    downloadedBytes = priorBytes + existing,
-                    totalBytes = totalModelBytes,
-                    speedBytesPerSec = 0L,
-                    partIndex = partIndex,
-                    partCount = partCount
-                )
-            )
-            return
-        }
-        if (expectedSize > 0 && existing > expectedSize) {
-            target.delete()
-            existing = 0L
-        }
-
-        val conn = openHttp(url, rangeStart = existing)
-        try {
-            val code = conn.responseCode
-            val resumeAccepted = code == HttpURLConnection.HTTP_PARTIAL && existing > 0
-            if (code != HttpURLConnection.HTTP_OK && !resumeAccepted) {
-                throw IllegalStateException("下载分片 $partIndex 失败（HTTP $code），可切换镜像后重试。")
-            }
-            if (!resumeAccepted && existing > 0) {
-                target.delete()
-                existing = 0L
-            }
-
-            RandomAccessFile(target, "rw").use { raf ->
-                raf.seek(existing)
-                var current = existing
-                var sessionBytes = 0L
-                val startMs = System.currentTimeMillis()
-                var lastEmit = 0L
-                val buf = ByteArray(128 * 1024)
-
-                BufferedInputStream(conn.inputStream, 128 * 1024).use { input ->
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val n = input.read(buf)
-                        if (n <= 0) break
-                        raf.write(buf, 0, n)
-                        current += n
-                        sessionBytes += n
-                        val now = System.currentTimeMillis()
-                        if (now - lastEmit >= 200) {
-                            lastEmit = now
-                            val elapsed = (now - startMs).coerceAtLeast(1L)
-                            onProgress(
-                                DownloadProgress(
-                                    stage = "正在下载 4B 模型（分片 $partIndex/$partCount）",
-                                    downloadedBytes = priorBytes + current,
-                                    totalBytes = totalModelBytes.coerceAtLeast(priorBytes + current),
-                                    speedBytesPerSec = sessionBytes * 1000L / elapsed,
-                                    partIndex = partIndex,
-                                    partCount = partCount
-                                )
-                            )
-                        }
-                    }
-                }
-            }
         } finally {
             conn.disconnect()
         }

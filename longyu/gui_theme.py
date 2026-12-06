@@ -128,6 +128,9 @@ class DeskTheme:
         self.root.option_add("*TCombobox*Listbox.selectForeground", p["ink"])
         s.configure("Vertical.TScrollbar", background=p["line"], troughcolor=p["card"], borderwidth=0,
                     arrowcolor=p["muted"], arrowsize=self.px(10))
+        s.configure("Horizontal.TProgressbar", background=p["accent"], troughcolor=p["soft"],
+                    bordercolor=p["line"], lightcolor=p["accent"], darkcolor=p["accent"],
+                    thickness=self.px(7))
 
     def titlebar(self, window):
         apply_win_titlebar_theme(window, self.name == "night", self.colors["paper"])

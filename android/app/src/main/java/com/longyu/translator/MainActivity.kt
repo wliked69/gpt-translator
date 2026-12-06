@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnCopy.setOnClickListener { copyOutputToClipboard() }
 
+        binding.btnBannerMirror.setOnClickListener { showMirrorPickerDialog() }
         binding.btnBannerDownload.setOnClickListener { confirmAndDownloadFromGitHub() }
         binding.btnBannerImport.setOnClickListener { launchFilePicker() }
         binding.btnBannerCancelDownload.setOnClickListener { cancelModelTransfer() }
@@ -210,10 +211,12 @@ class MainActivity : AppCompatActivity() {
             binding.tvEnginePill.text = "待下载模型"
             binding.cardModelBanner.visibility = View.VISIBLE
             if (downloadJob?.isActive != true) {
+                val mirrorLabel = ModelManager.MIRROR_OPTIONS[selectedMirrorIndex()].first
                 binding.tvBannerTitle.text = "未检测到本地 4B 模型（2.55 GB）"
-                binding.tvBannerDesc.text = "可自动从 GitHub 仓库下载并校验（支持断点续传），或手动导入手机里已有的 GGUF 模型。"
+                binding.tvBannerDesc.text = "当前线路：$mirrorLabel · 支持 8 线程并发分块与断点续传，也可导入本地 GGUF。"
                 binding.pbBannerDownload.visibility = View.GONE
                 binding.tvBannerProgress.visibility = View.GONE
+                binding.btnBannerMirror.visibility = View.VISIBLE
                 binding.btnBannerDownload.visibility = View.VISIBLE
                 binding.btnBannerImport.visibility = View.VISIBLE
                 binding.btnBannerCancelDownload.visibility = View.GONE
@@ -294,6 +297,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvBannerDesc.text = e.message ?: "网络异常，可点击右上角胶囊切换镜像线路后重试。"
                 binding.pbBannerDownload.visibility = View.GONE
                 binding.tvBannerProgress.visibility = View.GONE
+                binding.btnBannerMirror.visibility = View.VISIBLE
                 binding.btnBannerDownload.visibility = View.VISIBLE
                 binding.btnBannerDownload.text = "继续下载"
                 binding.btnBannerImport.visibility = View.VISIBLE
@@ -339,14 +343,30 @@ class MainActivity : AppCompatActivity() {
         downloadJob?.cancel()
     }
 
+    private fun showMirrorPickerDialog() {
+        val labels = ModelManager.MIRROR_OPTIONS.map { it.first }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("选择 GitHub 下载线路")
+            .setSingleChoiceItems(labels, selectedMirrorIndex()) { dialog, which ->
+                prefs.edit().putInt("mirror_index", which).apply()
+                showNotice("已切换线路：${labels[which]}")
+                updateEnginePillAndBanner()
+                refreshBottomSheetUi()
+                dialog.dismiss()
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
     private fun showTransferUi(title: String) {
         binding.cardModelBanner.visibility = View.VISIBLE
         binding.tvBannerTitle.text = title
-        binding.tvBannerDesc.text = "下载完成后将自动校验 SHA256 并启用 Vulkan GPU / CPU 本地推理。"
+        binding.tvBannerDesc.text = "8 线程分块并发下载中（${ModelManager.MIRROR_OPTIONS[selectedMirrorIndex()].first}），可随时暂停切换线路断点续传。"
         binding.pbBannerDownload.visibility = View.VISIBLE
         binding.pbBannerDownload.isIndeterminate = true
         binding.tvBannerProgress.visibility = View.VISIBLE
         binding.tvBannerProgress.text = "准备中…"
+        binding.btnBannerMirror.visibility = View.GONE
         binding.btnBannerDownload.visibility = View.GONE
         binding.btnBannerImport.visibility = View.GONE
         binding.btnBannerCancelDownload.visibility = View.VISIBLE
@@ -359,14 +379,15 @@ class MainActivity : AppCompatActivity() {
             binding.pbBannerDownload.progress = p.percent
             val doneMb = p.downloadedBytes / (1024.0 * 1024.0)
             val totalMb = p.totalBytes / (1024.0 * 1024.0)
+            val threadPart = if (p.activeThreads > 0) " · ${p.activeThreads} 线程" else ""
             val speedText = if (p.speedBytesPerSec > 0) {
                 String.format(" · %.2f MB/s", p.speedBytesPerSec / (1024.0 * 1024.0))
             } else {
                 ""
             }
             binding.tvBannerProgress.text = String.format(
-                "%d%%（%.0f / %.0f MB）%s",
-                p.percent, doneMb, totalMb, speedText
+                "%d%%（%.0f / %.0f MB）%s%s",
+                p.percent, doneMb, totalMb, threadPart, speedText
             )
         } else {
             binding.pbBannerDownload.isIndeterminate = true

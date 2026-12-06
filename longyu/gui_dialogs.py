@@ -1,4 +1,4 @@
-"""随主题切换的本地模型设置窗口，仅保留内置离线小模型配置。"""
+"""随主题切换的本地模型设置窗口，仅保留内置离线小模型配置与 GitHub 多线程自动下载。"""
 
 from contextlib import suppress
 from pathlib import Path
@@ -6,11 +6,34 @@ import tkinter as tk
 from tkinter import ttk
 
 from .gui_theme import asset_path, button, frame, label
+from .model_downloader import MIRROR_OPTIONS
 
 
 ENGINES = {"local_model": "内置小模型 (GPU/CPU)"}
 MODEL_HINT = "将 GGUF 模型放入程序同目录 models/，llama-server.exe 放入 runtime/ 即可离线运行"
 ACCEL_HINT = "自动优先 GPU 加速，不可用或失败时自动回退 CPU"
+DOWNLOAD_TITLE = "自动下载 4B 龙语模型（约 2.55 GB，8 线程断点续传）"
+
+
+def _format_download_progress(info):
+    if not info:
+        return "正在准备 8 线程下载…"
+    stage = info.get("stage") or "正在下载…"
+    total = int(info.get("totalBytes") or 0)
+    done = int(info.get("downloadedBytes") or 0)
+    if total <= 0:
+        return stage
+    pct = int(info.get("percent") or 0)
+    done_mb = done / (1024 * 1024)
+    total_mb = total / (1024 * 1024)
+    parts = [f"{stage} · {pct}% · {done_mb:.0f}/{total_mb:.0f} MB"]
+    speed = int(info.get("speedBytesPerSec") or 0)
+    threads = int(info.get("activeThreads") or 0)
+    if speed > 0:
+        parts.append(f"{speed / (1024 * 1024):.1f} MB/s")
+    if threads > 0:
+        parts.append(f"{threads} 线程")
+    return " · ".join(parts)
 
 
 class EngineDialog:
@@ -29,8 +52,10 @@ class EngineDialog:
         w.bind("<Map>", lambda e: app.theme.titlebar(w) if e.widget is w else None)
         self.mode = tk.StringVar(w, "local_model")
         self.local_name = tk.StringVar(w, Path(app.settings["local_model_path"]).name)
+        self.mirror_name = tk.StringVar(w, app.download_mirror_label)
+        self.download_status = tk.StringVar(w)
         self.error = tk.StringVar(w)
-        self.width = min(px(520), round(w.winfo_screenwidth() * .94))
+        self.width = min(px(540), round(w.winfo_screenwidth() * .94))
 
         body = frame(w, "Paper", padding=px(18))
         body.pack(fill="both", expand=True)
@@ -44,6 +69,10 @@ class EngineDialog:
         frame(sheet, "Border", height=1).pack(fill="x", pady=(px(10), px(9)))
         self.details = frame(sheet)
         self.details.pack(fill="x")
+        self.download_box = frame(sheet)
+        self.download_bar = None
+        self.download_button = None
+        self.mirror_box = None
         self.error_label = label(body, textvariable=self.error, kind="Rose", surface="Paper", anchor="w")
         footer = frame(body, "Paper")
         footer.pack(side="bottom", fill="x", pady=(px(13), 0))
@@ -72,6 +101,17 @@ class EngineDialog:
         y = max(0, min(w.winfo_screenheight()-height-self.px(38), y))
         w.geometry(f"{width}x{height}+{x}+{y}")
 
+    @staticmethod
+    def _has_partial_cache(env):
+        models_dir = (env or {}).get("modelsDir")
+        if not models_dir:
+            return False
+        cache_dir = Path(models_dir) / ".download_cache"
+        try:
+            return cache_dir.is_dir() and any(cache_dir.iterdir())
+        except OSError:
+            return False
+
     def _render(self):
         for child in self.details.winfo_children():
             child.destroy()
@@ -91,8 +131,11 @@ class EngineDialog:
         self.rescan.grid(row=0, column=2, sticky="e")
         if env is None:
             self.rescan.state(["disabled"])
+            self._render_download_box(None)
             self._size()
             return
+        if self.app.download_cancel is not None:
+            self.rescan.state(["disabled"])
         names = [model["name"] for model in env["models"]]
         if self.local_name.get() not in names:
             self.local_name.set(env.get("defaultModelName") or "")
@@ -105,7 +148,72 @@ class EngineDialog:
         if not env["available"]:
             label(panel, MODEL_HINT, "Small", wraplength=self.width-px(85), justify="left").grid(
                 row=2, column=0, columnspan=3, sticky="w", pady=(px(7), 0))
+        self._render_download_box(env)
         self._size()
+
+    def _render_download_box(self, env):
+        for child in self.download_box.winfo_children():
+            child.destroy()
+        self.download_bar = None
+        self.download_button = None
+        self.mirror_box = None
+        downloading = self.app.download_cancel is not None
+        need_download = env is not None and (not env["models"] or downloading or bool(self.app.download_error))
+        if not need_download:
+            self.download_box.pack_forget()
+            return
+
+        px = self.px
+        box = self.download_box
+        box.pack(fill="x", pady=(px(10), 0))
+        box.columnconfigure(1, weight=1)
+        frame(box, "Border", height=1).grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, px(9)))
+        label(box, DOWNLOAD_TITLE, "Small", wraplength=self.width-px(85), justify="left").grid(
+            row=1, column=0, columnspan=3, sticky="w", pady=(0, px(6)))
+
+        label(box, "线路").grid(row=2, column=0, sticky="w", padx=(0, px(10)))
+        mirror_labels = [item[0] for item in MIRROR_OPTIONS]
+        if self.mirror_name.get() not in mirror_labels:
+            self.mirror_name.set(mirror_labels[0])
+        self.mirror_box = ttk.Combobox(box, textvariable=self.mirror_name, values=mirror_labels,
+                                       state="disabled" if downloading else "readonly", width=22)
+        self.mirror_box.grid(row=2, column=1, sticky="ew", pady=px(2))
+
+        if downloading:
+            self.download_button = button(box, "暂停下载", self._toggle_download, "Cancel")
+        else:
+            btn_text = "继续 8 线程下载" if self._has_partial_cache(env) else "8 线程下载 4B 模型"
+            self.download_button = button(box, btn_text, self._toggle_download, "Copy")
+        self.download_button.grid(row=2, column=2, sticky="e", padx=(px(8), 0))
+
+        if downloading:
+            self.download_bar = ttk.Progressbar(box, orient="horizontal", mode="determinate", maximum=100)
+            self.download_bar.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(px(8), px(4)))
+            self.download_status.set(_format_download_progress(self.app.download_info))
+            self.download_bar["value"] = int((self.app.download_info or {}).get("percent") or 0)
+            label(box, textvariable=self.download_status, kind="Small",
+                  wraplength=self.width-px(85), justify="left").grid(row=4, column=0, columnspan=3, sticky="w")
+        elif self.app.download_error:
+            label(box, self.app.download_error, "Rose",
+                  wraplength=self.width-px(85), justify="left").grid(
+                row=3, column=0, columnspan=3, sticky="w", pady=(px(6), 0))
+
+    def _toggle_download(self):
+        if self.app.download_cancel is not None:
+            self.app.cancel_model_download()
+        else:
+            self.app.start_model_download(self.mirror_name.get())
+
+    def update_download_state(self):
+        self._render()
+
+    def update_download_progress(self):
+        if self.download_bar is None:
+            self._render()
+            return
+        info = self.app.download_info or {}
+        self.download_bar["value"] = int(info.get("percent") or 0)
+        self.download_status.set(_format_download_progress(info))
 
     def _rescan(self):
         self.app._ensure_probe("local_model", force=True)
