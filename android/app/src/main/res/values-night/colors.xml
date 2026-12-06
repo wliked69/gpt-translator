@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1:1 复刻桌面白龙娘设定稿夜间配色 -->
+    <color name="longyu_paper">#15121F</color>
+    <color name="longyu_card">#1E1A2C</color>
+    <color name="longyu_soft">#29233B</color>
+    <color name="longyu_tint">#362E49</color>
+    <color name="longyu_line">#3E3556</color>
+    <color name="longyu_edge">#6F6089</color>
+    <color name="longyu_accent">#B5A1E5</color>
+    <color name="longyu_hover">#C8B7F0</color>
+    <color name="longyu_on_accent">#171222</color>
+    <color name="longyu_ink">#F1ECF9</color>
+    <color name="longyu_muted">#A499BD</color>
+    <color name="longyu_hint">#9389A8</color>
+    <color name="longyu_blush">#3B2632</color>
+    <color name="longyu_rose">#E3A2B0</color>
+    <color name="longyu_ready">#57B887</color>
+</resources>

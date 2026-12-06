@@ -1,0 +1,97 @@
+{
+  "train": {
+    "total": 434,
+    "to_plain": 238,
+    "to_dragon": 196,
+    "sourceGroups": {
+      "to_plain:groupA": 103,
+      "to_dragon:groupB": 196,
+      "to_plain:groupB": 135
+    },
+    "scenes_to_plain": {
+      "workplace": 64,
+      "medical": 35,
+      "general": 73,
+      "legal": 35,
+      "finance": 22,
+      "refusal": 9
+    },
+    "scenes_to_dragon": {
+      "general": 120,
+      "workplace": 27,
+      "refusal": 8,
+      "legal": 15,
+      "finance": 13,
+      "medical": 13
+    },
+    "styles_to_plain": {
+      "plain": 220,
+      "tldr": 18
+    },
+    "styles_to_dragon": {
+      "tldr": 66,
+      "sharp": 39,
+      "plain": 91
+    },
+    "aggr_to_plain": {
+      "standard": 190,
+      "ruthless": 48
+    },
+    "aggr_to_dragon": {
+      "standard": 158,
+      "ruthless": 20,
+      "gentle": 18
+    },
+    "conditionsHintCount": 107,
+    "avgPlainInChars": 204.6,
+    "avgPlainOutChars": 41.8,
+    "avgDragonInChars": 32.3,
+    "avgDragonOutChars": 134.3
+  },
+  "val": {
+    "total": 48,
+    "to_plain": 24,
+    "to_dragon": 24,
+    "sourceGroups": {
+      "to_plain:groupA": 18,
+      "to_plain:groupB": 6,
+      "to_dragon:groupB": 24
+    },
+    "scenes_to_plain": {
+      "workplace": 7,
+      "legal": 4,
+      "general": 7,
+      "medical": 4,
+      "finance": 2
+    },
+    "scenes_to_dragon": {
+      "medical": 1,
+      "general": 14,
+      "legal": 4,
+      "workplace": 2,
+      "finance": 3
+    },
+    "styles_to_plain": {
+      "plain": 21,
+      "tldr": 3
+    },
+    "styles_to_dragon": {
+      "plain": 9,
+      "tldr": 8,
+      "sharp": 7
+    },
+    "aggr_to_plain": {
+      "standard": 24
+    },
+    "aggr_to_dragon": {
+      "standard": 12,
+      "ruthless": 6,
+      "gentle": 6
+    },
+    "conditionsHintCount": 12,
+    "avgPlainInChars": 250.0,
+    "avgPlainOutChars": 47.0,
+    "avgDragonInChars": 30.2,
+    "avgDragonOutChars": 121.7
+  }
+}

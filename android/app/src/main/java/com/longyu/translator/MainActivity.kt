@@ -1,0 +1,620 @@
+package com.longyu.translator
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.longyu.translator.databinding.ActivityMainBinding
+import com.longyu.translator.databinding.BottomSheetModelBinding
+import com.longyu.translator.engine.LocalModelEngine
+import com.longyu.translator.engine.LongyuDirectionEngine
+import com.longyu.translator.engine.LongyuDirectionEngine.Direction
+import com.longyu.translator.model.ModelManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var modelManager: ModelManager
+    private lateinit var modelEngine: LocalModelEngine
+
+    private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val prefs by lazy { getSharedPreferences("longyu_prefs", Context.MODE_PRIVATE) }
+
+    private var selectedDirection: Direction = Direction.AUTO
+    private var localModels: List<ModelManager.LocalModelFile> = emptyList()
+    private var activeModel: ModelManager.LocalModelFile? = null
+    private var probeSummary: LocalModelEngine.ProbeSummary? = null
+
+    private var lastTranslatedText: String = ""
+    private var lastResolvedDirection: Direction? = null
+
+    private var translateJob: Job? = null
+    private var elapsedJob: Job? = null
+    private var downloadJob: Job? = null
+
+    private var modelSheet: BottomSheetDialog? = null
+    private var sheetBinding: BottomSheetModelBinding? = null
+
+    private var autoPromptShown = false
+
+    private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            startImportFromUri(uri)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        applySavedNightMode()
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        modelManager = ModelManager(applicationContext)
+        modelEngine = LocalModelEngine(applicationContext)
+
+        setupViews()
+        refreshThemeButtonLabel()
+        updateDirectionButtons()
+        refreshEnvironment(autoPromptIfMissing = true)
+    }
+
+    override fun onDestroy() {
+        downloadJob?.cancel()
+        translateJob?.cancel()
+        elapsedJob?.cancel()
+        modelEngine.cancel()
+        if (isFinishing) {
+            CoroutineScope(Dispatchers.IO).launch { modelEngine.unload() }
+        }
+        uiScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun applySavedNightMode() {
+        val night = prefs.getBoolean("night_mode", false)
+        AppCompatDelegate.setDefaultNightMode(
+            if (night) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    private fun preferGpu(): Boolean = prefs.getBoolean("prefer_gpu", true)
+
+    private fun selectedMirrorIndex(): Int =
+        prefs.getInt("mirror_index", 0).coerceIn(0, ModelManager.MIRROR_OPTIONS.lastIndex)
+
+    private fun selectedMirrorPrefix(): String = ModelManager.MIRROR_OPTIONS[selectedMirrorIndex()].second
+
+    private fun setupViews() {
+        binding.btnTheme.setOnClickListener {
+            val nextNight = !prefs.getBoolean("night_mode", false)
+            prefs.edit().putBoolean("night_mode", nextNight).apply()
+            AppCompatDelegate.setDefaultNightMode(
+                if (nextNight) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+            )
+        }
+
+        binding.btnEnginePill.setOnClickListener { openModelSettingsSheet() }
+
+        binding.btnDirAuto.setOnClickListener { setDirection(Direction.AUTO) }
+        binding.btnDirPlain.setOnClickListener { setDirection(Direction.TO_PLAIN) }
+        binding.btnDirDragon.setOnClickListener { setDirection(Direction.TO_DRAGON) }
+
+        binding.btnSwap.setOnClickListener { swapAndRetranslate() }
+        binding.btnTranslate.setOnClickListener { startTranslation() }
+        binding.btnCancel.setOnClickListener { cancelTranslation() }
+
+        binding.btnPaste.setOnClickListener { pasteFromClipboard() }
+        binding.btnClear.setOnClickListener {
+            binding.etSource.setText("")
+            clearOutput()
+        }
+        binding.btnCopy.setOnClickListener { copyOutputToClipboard() }
+
+        binding.btnBannerDownload.setOnClickListener { confirmAndDownloadFromGitHub() }
+        binding.btnBannerImport.setOnClickListener { launchFilePicker() }
+        binding.btnBannerCancelDownload.setOnClickListener { cancelModelTransfer() }
+
+        binding.etSource.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val text = s?.toString().orEmpty()
+                val chars = LongyuDirectionEngine.countNonSpaceChars(text)
+                binding.tvCharCount.text = "$chars 字"
+                if (translateJob?.isActive == true) {
+                    cancelTranslation(silent = true)
+                }
+            }
+        })
+    }
+
+    private fun refreshThemeButtonLabel() {
+        val isNight = prefs.getBoolean("night_mode", false)
+        binding.btnTheme.text = if (isNight) "日间" else "夜间"
+    }
+
+    private fun setDirection(dir: Direction) {
+        if (selectedDirection != dir) {
+            selectedDirection = dir
+            updateDirectionButtons()
+        }
+    }
+
+    private fun updateDirectionButtons() {
+        val mapping = listOf(
+            binding.btnDirAuto to Direction.AUTO,
+            binding.btnDirPlain to Direction.TO_PLAIN,
+            binding.btnDirDragon to Direction.TO_DRAGON
+        )
+        for ((view, dir) in mapping) {
+            val active = dir == selectedDirection
+            view.setBackgroundResource(if (active) R.drawable.bg_btn_primary else R.drawable.bg_btn_soft)
+            view.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (active) R.color.longyu_on_accent else R.color.longyu_ink
+                )
+            )
+        }
+    }
+
+    private fun refreshEnvironment(autoPromptIfMissing: Boolean = false) {
+        uiScope.launch {
+            val models = withContext(Dispatchers.IO) { modelManager.scanLocalModels() }
+            localModels = models
+            val savedName = prefs.getString("selected_model_name", "").orEmpty()
+            activeModel = models.firstOrNull { it.name == savedName } ?: models.firstOrNull()
+
+            val probe = runCatching { modelEngine.probeDevices() }.getOrNull()
+            probeSummary = probe
+
+            updateEnginePillAndBanner()
+            refreshBottomSheetUi()
+
+            if (autoPromptIfMissing && activeModel == null && !autoPromptShown && downloadJob?.isActive != true) {
+                autoPromptShown = true
+                showMissingModelAutoDialog()
+            }
+        }
+    }
+
+    private fun updateEnginePillAndBanner() {
+        val model = activeModel
+        val probe = probeSummary
+        if (model == null) {
+            binding.dotEngineStatus.setBackgroundResource(R.drawable.dot_missing)
+            binding.tvEnginePill.text = "待下载模型"
+            binding.cardModelBanner.visibility = View.VISIBLE
+            if (downloadJob?.isActive != true) {
+                binding.tvBannerTitle.text = "未检测到本地 4B 模型（2.55 GB）"
+                binding.tvBannerDesc.text = "可自动从 GitHub 仓库下载并校验（支持断点续传），或手动导入手机里已有的 GGUF 模型。"
+                binding.pbBannerDownload.visibility = View.GONE
+                binding.tvBannerProgress.visibility = View.GONE
+                binding.btnBannerDownload.visibility = View.VISIBLE
+                binding.btnBannerImport.visibility = View.VISIBLE
+                binding.btnBannerCancelDownload.visibility = View.GONE
+            }
+        } else {
+            binding.dotEngineStatus.setBackgroundResource(R.drawable.dot_ready)
+            val accelTag = when {
+                !preferGpu() -> "CPU"
+                probe?.hasVulkanGpu == true -> "GPU"
+                probe != null -> "CPU"
+                else -> "离线"
+            }
+            binding.tvEnginePill.text = "本地小模型 · $accelTag"
+            if (downloadJob?.isActive != true) {
+                binding.cardModelBanner.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun showMissingModelAutoDialog() {
+        val onWifi = isOnUnmeteredWifi()
+        val netTip = if (onWifi) {
+            "当前已连接 Wi-Fi，可立即从 GitHub（wliked69/gpt-translator）下载 4B 量化模型（约 2.55 GB，支持断点续传）。"
+        } else {
+            "当前未检测到 Wi-Fi，模型约 2.55 GB，建议在 Wi-Fi 下从 GitHub 下载，或直接导入已传到手机里的 GGUF 文件。"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("未检测到本地翻译模型")
+            .setMessage(netTip)
+            .setPositiveButton("从 GitHub 下载") { _, _ -> startGitHubDownload() }
+            .setNeutralButton("导入本地 GGUF") { _, _ -> launchFilePicker() }
+            .setNegativeButton("稍后", null)
+            .show()
+    }
+
+    private fun confirmAndDownloadFromGitHub() {
+        if (downloadJob?.isActive == true) return
+        if (isOnUnmeteredWifi()) {
+            startGitHubDownload()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("流量下载提示")
+            .setMessage("当前似乎在使用移动数据，4B 模型体积约 2.55 GB。确定继续从 GitHub 下载吗？（支持随时暂停和断点续传）")
+            .setPositiveButton("继续下载") { _, _ -> startGitHubDownload() }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
+    private fun isOnUnmeteredWifi(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    private fun startGitHubDownload() {
+        if (downloadJob?.isActive == true) return
+        modelSheet?.dismiss()
+        showTransferUi("正在连接 GitHub 获取模型清单…")
+        val mirrorPrefix = selectedMirrorPrefix()
+
+        downloadJob = uiScope.launch {
+            try {
+                val installed = modelManager.downloadFromGitHub(mirrorPrefix = mirrorPrefix) { progress ->
+                    uiScope.launch { renderTransferProgress(progress) }
+                }
+                prefs.edit().putString("selected_model_name", installed.name).apply()
+                showNotice("模型已就绪：${installed.name}")
+                refreshEnvironment(autoPromptIfMissing = false)
+            } catch (_: CancellationException) {
+                showNotice("已暂停下载，下次将继续断点续传", error = false)
+                updateEnginePillAndBanner()
+            } catch (e: Exception) {
+                showNotice(e.message ?: "下载失败，请在设置中切换镜像线路后重试", error = true)
+                binding.tvBannerTitle.text = "下载未完成（支持断点续传）"
+                binding.tvBannerDesc.text = e.message ?: "网络异常，可点击右上角胶囊切换镜像线路后重试。"
+                binding.pbBannerDownload.visibility = View.GONE
+                binding.tvBannerProgress.visibility = View.GONE
+                binding.btnBannerDownload.visibility = View.VISIBLE
+                binding.btnBannerDownload.text = "继续下载"
+                binding.btnBannerImport.visibility = View.VISIBLE
+                binding.btnBannerCancelDownload.visibility = View.GONE
+            } finally {
+                downloadJob = null
+            }
+        }
+    }
+
+    private fun launchFilePicker() {
+        importLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+    }
+
+    private fun startImportFromUri(uri: android.net.Uri) {
+        if (downloadJob?.isActive == true) {
+            showNotice("正在下载或导入模型，请稍候", error = true)
+            return
+        }
+        modelSheet?.dismiss()
+        showTransferUi("正在导入本地 GGUF 模型…")
+        downloadJob = uiScope.launch {
+            try {
+                val installed = modelManager.importFromUri(uri) { progress ->
+                    uiScope.launch { renderTransferProgress(progress) }
+                }
+                prefs.edit().putString("selected_model_name", installed.name).apply()
+                showNotice("已导入模型：${installed.name}")
+                refreshEnvironment(autoPromptIfMissing = false)
+            } catch (_: CancellationException) {
+                showNotice("已取消导入", error = false)
+                updateEnginePillAndBanner()
+            } catch (e: Exception) {
+                showNotice(e.message ?: "导入失败", error = true)
+                updateEnginePillAndBanner()
+            } finally {
+                downloadJob = null
+            }
+        }
+    }
+
+    private fun cancelModelTransfer() {
+        downloadJob?.cancel()
+    }
+
+    private fun showTransferUi(title: String) {
+        binding.cardModelBanner.visibility = View.VISIBLE
+        binding.tvBannerTitle.text = title
+        binding.tvBannerDesc.text = "下载完成后将自动校验 SHA256 并启用 Vulkan GPU / CPU 本地推理。"
+        binding.pbBannerDownload.visibility = View.VISIBLE
+        binding.pbBannerDownload.isIndeterminate = true
+        binding.tvBannerProgress.visibility = View.VISIBLE
+        binding.tvBannerProgress.text = "准备中…"
+        binding.btnBannerDownload.visibility = View.GONE
+        binding.btnBannerImport.visibility = View.GONE
+        binding.btnBannerCancelDownload.visibility = View.VISIBLE
+    }
+
+    private fun renderTransferProgress(p: ModelManager.DownloadProgress) {
+        binding.tvBannerTitle.text = p.stage
+        if (p.totalBytes > 0L) {
+            binding.pbBannerDownload.isIndeterminate = false
+            binding.pbBannerDownload.progress = p.percent
+            val doneMb = p.downloadedBytes / (1024.0 * 1024.0)
+            val totalMb = p.totalBytes / (1024.0 * 1024.0)
+            val speedText = if (p.speedBytesPerSec > 0) {
+                String.format(" · %.2f MB/s", p.speedBytesPerSec / (1024.0 * 1024.0))
+            } else {
+                ""
+            }
+            binding.tvBannerProgress.text = String.format(
+                "%d%%（%.0f / %.0f MB）%s",
+                p.percent, doneMb, totalMb, speedText
+            )
+        } else {
+            binding.pbBannerDownload.isIndeterminate = true
+            binding.tvBannerProgress.text = p.stage
+        }
+    }
+
+    private fun startTranslation() {
+        if (translateJob?.isActive == true) return
+        val source = binding.etSource.text?.toString().orEmpty()
+        if (source.isBlank()) {
+            showNotice("请先输入或粘贴原文", error = false)
+            return
+        }
+        val model = activeModel
+        if (model == null) {
+            showMissingModelAutoDialog()
+            return
+        }
+
+        val plan = LongyuDirectionEngine.buildPrompts(source, selectedDirection)
+        setTranslatingUi(true)
+        binding.tvOutput.text = ""
+        binding.tvOutputStatus.text = "加载模型中…"
+
+        val startMs = System.currentTimeMillis()
+        elapsedJob = uiScope.launch {
+            while (isActive) {
+                val sec = (System.currentTimeMillis() - startMs) / 1000.0
+                binding.btnTranslate.text = String.format("翻译中 %.1fs", sec)
+                delay(100)
+            }
+        }
+
+        val preferGpu = preferGpu()
+        val devId = probeSummary?.preferredDevice?.id.orEmpty()
+
+        translateJob = uiScope.launch {
+            try {
+                val res = modelEngine.translate(
+                    modelPath = model.path,
+                    plan = plan,
+                    preferGpu = preferGpu,
+                    preferredDeviceId = devId
+                ) { partial ->
+                    uiScope.launch {
+                        if (translateJob?.isActive == true) {
+                            binding.tvOutput.text = partial
+                        }
+                    }
+                }
+                if (res.ok) {
+                    lastTranslatedText = res.text
+                    lastResolvedDirection = plan.resolvedDirection
+                    binding.tvOutput.text = res.text
+
+                    val metrics = LongyuDirectionEngine.computeMetrics(source, res.text)
+                    val prefix = if (selectedDirection == Direction.AUTO) "已识别：" else ""
+                    val ratioPart = if (plan.resolvedDirection == Direction.TO_DRAGON) {
+                        "${plan.styleLabel} · 注水 +${metrics.expansionRatio}%"
+                    } else {
+                        "脱水 ${metrics.compressionRatio}%"
+                    }
+                    val accelPart = if (res.acceleration == "gpu") "GPU" else "CPU"
+                    val speedPart = if (res.genTps > 0.1) String.format(" · %.1f t/s", res.genTps) else ""
+                    binding.tvOutputStatus.text =
+                        "$prefix${plan.resolvedDirection.label} · $ratioPart · $accelPart$speedPart"
+
+                    if (res.fallbackNotice.isNotBlank()) {
+                        showNotice(res.fallbackNotice, error = true)
+                    } else {
+                        showNotice("翻译完成（${res.deviceName} · ${res.durationMs}ms）", error = false)
+                    }
+                    updateEnginePillAndBanner()
+                } else if (!res.cancelled) {
+                    showNotice(res.error.ifBlank { "翻译失败" }, error = true)
+                    binding.tvOutputStatus.text = ""
+                }
+            } catch (_: CancellationException) {
+                showNotice("已取消翻译", error = false)
+            } catch (e: Exception) {
+                showNotice(e.message ?: "翻译发生异常", error = true)
+            } finally {
+                elapsedJob?.cancel()
+                elapsedJob = null
+                translateJob = null
+                setTranslatingUi(false)
+            }
+        }
+    }
+
+    private fun cancelTranslation(silent: Boolean = false) {
+        modelEngine.cancel()
+        translateJob?.cancel()
+        elapsedJob?.cancel()
+        setTranslatingUi(false)
+        if (!silent) {
+            showNotice("已取消翻译", error = false)
+        }
+    }
+
+    private fun setTranslatingUi(busy: Boolean) {
+        binding.btnTranslate.isEnabled = !busy
+        binding.btnSwap.isEnabled = !busy
+        binding.btnCancel.visibility = if (busy) View.VISIBLE else View.GONE
+        if (!busy) {
+            binding.btnTranslate.text = "翻译"
+        }
+    }
+
+    private fun swapAndRetranslate() {
+        if (translateJob?.isActive == true || lastTranslatedText.isBlank()) {
+            showNotice("暂无可互换的译文", error = false)
+            return
+        }
+        val nextDir = if (lastResolvedDirection == Direction.TO_PLAIN) {
+            Direction.TO_DRAGON
+        } else {
+            Direction.TO_PLAIN
+        }
+        val nextSource = lastTranslatedText
+        setDirection(nextDir)
+        binding.etSource.setText(nextSource)
+        binding.etSource.setSelection(nextSource.length)
+        showNotice("已互换方向", error = false)
+        startTranslation()
+    }
+
+    private fun clearOutput() {
+        lastTranslatedText = ""
+        lastResolvedDirection = null
+        binding.tvOutput.text = ""
+        binding.tvOutputStatus.text = ""
+    }
+
+    private fun pasteFromClipboard() {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        val text = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+        if (text.isBlank()) {
+            showNotice("剪贴板中没有文字", error = false)
+            return
+        }
+        binding.etSource.setText(text)
+        binding.etSource.setSelection(text.length)
+    }
+
+    private fun copyOutputToClipboard() {
+        val out = binding.tvOutput.text?.toString().orEmpty()
+        if (out.isBlank()) {
+            showNotice("暂无译文可复制", error = false)
+            return
+        }
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        cm.setPrimaryClip(ClipData.newPlainText("译文", out))
+        showNotice("已复制译文", error = false)
+    }
+
+    private fun showNotice(message: String, error: Boolean = false) {
+        binding.tvNotice.text = message
+        binding.tvNotice.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (error) R.color.longyu_rose else R.color.longyu_accent
+            )
+        )
+    }
+
+    private fun openModelSettingsSheet() {
+        val dialog = BottomSheetDialog(this)
+        val sb = BottomSheetModelBinding.inflate(layoutInflater)
+        dialog.setContentView(sb.root)
+        modelSheet = dialog
+        sheetBinding = sb
+
+        sb.swPreferGpu.isChecked = preferGpu()
+        sb.swPreferGpu.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("prefer_gpu", isChecked).apply()
+            updateEnginePillAndBanner()
+        }
+
+        val labels = ModelManager.MIRROR_OPTIONS.map { it.first }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        sb.spMirror.adapter = adapter
+        sb.spMirror.setSelection(selectedMirrorIndex())
+        sb.spMirror.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                prefs.edit().putInt("mirror_index", position).apply()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        sb.btnSheetRescan.setOnClickListener {
+            sb.tvSheetGpuStatus.text = "正在重新检测 Vulkan GPU 与模型…"
+            refreshEnvironment(autoPromptIfMissing = false)
+        }
+        sb.btnSheetDownload.setOnClickListener { confirmAndDownloadFromGitHub() }
+        sb.btnSheetImport.setOnClickListener { launchFilePicker() }
+        sb.btnSheetDelete.setOnClickListener {
+            val target = activeModel ?: return@setOnClickListener
+            AlertDialog.Builder(this)
+                .setTitle("删除本地模型")
+                .setMessage("确定删除 ${target.name} 以释放存储空间吗？删除后可随时重新从 GitHub 下载。")
+                .setPositiveButton("删除") { _, _ ->
+                    uiScope.launch {
+                        modelEngine.unload()
+                        withContext(Dispatchers.IO) { modelManager.deleteModel(target.path) }
+                        showNotice("已删除 ${target.name}")
+                        refreshEnvironment(autoPromptIfMissing = false)
+                    }
+                }
+                .setNegativeButton("取消", null)
+                .show()
+        }
+
+        dialog.setOnDismissListener {
+            modelSheet = null
+            sheetBinding = null
+        }
+
+        refreshBottomSheetUi()
+        dialog.show()
+    }
+
+    private fun refreshBottomSheetUi() {
+        val sb = sheetBinding ?: return
+        val probe = probeSummary
+        sb.tvSheetGpuStatus.text = when {
+            probe == null -> "正在探测本机 Vulkan GPU…"
+            probe.preferredDevice != null -> {
+                val d = probe.preferredDevice
+                val mem = if (d.totalMiB > 0) "（显存 ${d.totalMiB} MiB，空闲 ${d.freeMiB} MiB）" else ""
+                "已检测到 Vulkan GPU：${d.name} $mem\n已加载后端：${probe.backends.joinToString(" / ")}"
+            }
+            else -> "未检测到可用 Vulkan GPU，将使用 ARM 多核 CPU 加速\n已加载后端：${probe.backends.joinToString(" / ")}"
+        }
+
+        val model = activeModel
+        if (model != null) {
+            val gb = String.format("%.2f GB", model.sizeBytes / (1024.0 * 1024.0 * 1024.0))
+            sb.tvSheetModelInfo.text = "当前模型：${model.name}（$gb）"
+            sb.btnSheetDelete.visibility = View.VISIBLE
+        } else {
+            sb.tvSheetModelInfo.text = "当前未安装任何 GGUF 模型"
+            sb.btnSheetDelete.visibility = View.GONE
+        }
+
+        val freeGb = String.format("%.1f GB", modelManager.availableSpaceBytes() / (1024.0 * 1024.0 * 1024.0))
+        sb.tvSheetDirHint.text =
+            "免拷贝直放目录：${modelManager.primaryModelsDir().absolutePath}（剩余空间 $freeGb）"
+    }
+}

@@ -1,0 +1,69 @@
+# 分集|语言|领域|主题|实体|相容的短事实（英文事实后接 => 中文对应句）
+train|zh|medical|换牙预约|禾页口腔|复诊改到12月18日9:20。|收不到取号短信就先别出门。|这次只拍片，医生没安排拔牙。|带上上次的检查单。|陪诊的人在外面等，不用挂号。|临时去不了就提前1天取消。
+train|zh|medical|体检听力项目|桥榆体检站|周四8:30开始测听力。|到门口先刷身份证。|这笔78元只含听力测试。|这次不测视力，别排错队。|忘带助听器就先问医生。|想要纸质记录就当场跟窗口说。
+train|zh|medical|药物过敏登记|橙杉医院|医生让我把过敏药名记在病历上。|这张旧处方不能直接拿去续药。|周二10:40带着药盒过来。|档案缺了去年那张过敏记录。|挂号的26元已经付过了。|要是原盒找不到，就先把照片发给门诊。
+train|zh|medical|复诊后康复排班|石栎康复室|下次复诊是6月13日14:00。|医生还没确定加练的方案。|需要陪同的话只登记1个人。|周日不接临时加号。|进门先交上回的评估表。|计划有变就先打电话给康复室。
+train|zh|medical|检验报告领取|云苔医院|报告7月6日后才能领。|手机查不到就带身份证去窗口。|空腹要求以医生给的单子为准。|先别拿上次的报告当这次的结果。|只拿报告不收挂号费。|自助机找不到姓名就去找人工柜台。
+train|zh|finance|首套房月供|栖屿公馆|首付最多只能拿出48万元。|月供超过5200元就不买。|别把装修的钱也塞进首付。|贷款利率要等银行确认。|周六可以看样板间，别先交定金。|物业费暂时还没公布。
+train|zh|finance|定期存款续存|深榉储蓄所|存款11月9日到期。|这笔6万元先别自动续存。|要是利率还没确认，就先留在活期。|我下个月要用其中2万元。|到柜台记得带身份证。|现在先别替我开新卡。
+train|zh|finance|基金扣款安排|青瓦基金|每月只定投300元。|扣款原定在每月12日。|余额不够就跳过，别补扣。|没看懂风险说明前先不加钱。|这次只改扣款日，不改基金。|周五20:00在平台上核对最后的确认页。
+train|zh|finance|合租预算取舍|晚沙公寓|房租高于2400元我就不考虑了。|如果押金要付两个月，我得再想想。|水电费不算在租金里。|我最早8月3日入住。|有窗的那间贵180元，先问清朝向。|我不为还没看过的房间付钱。
+train|zh|finance|小店进货预算|月砚茶铺|这次进货预算只有3200元。|每箱贵过180元就先不订。|如果要预付全款，我就先缓一缓。|账上的备用金不动。|账单里运费单列，别混到单价里。|周日再和我对一下钱够不够。
+train|zh|legal|商铺漏水交接|砾松街商铺|续租合同第7条还没签。|如果能查到往年漏水记录，就一起交给律师。|修完墙面前我不确认交接。|8月22日拍的照片留原图。|押金是9600元。|让房东把维修时间写进合同里。
+train|zh|legal|二手车合同核对|川篱车行|合同上的车架号对不上。|车价是73000元，别把服务费算进去。|没拿到过户清单我不签。|9月16日付的定金有转账记录。|先把卖家那份合同拍给律师。|如果找不到原件，就等他重新发可核对的版本。
+train|zh|legal|工资核算材料|棠石工坊|加班记录只缺10月2日那一页。|工资单上少了840元。|跟律师谈前先把劳动合同找出来。|未签名的表别当成最终结算。|对方没给书面回复。|明天16:30前把两个版本存好。
+train|zh|legal|照片授权范围|绛帆设计室|这张照片只授权线下海报。|合同没同意拿去投广告。|授权到2027年2月1日就结束。|要续用就让摄影师另签一份。|这次授权费是450元。|先把准备使用的图片发给律师核对。
+train|zh|legal|快递损坏留证|见鹭运输|箱子到手时已经凹了。|照片留着，先别扔破箱子。|合同没写拆箱就算验收。|索赔单6月7日签收。|手里有支付280元的凭证。|如果对方要原件，先拍照留档再交律师。
+train|zh|workplace|河港采访稿|泊桐编辑部|星期三16:00前把采访稿发我。|来不及就午休前说一声。|今天只看文字，不用先修照片。|缺采访记录就把缺的地方标出来。|名字按采访对象确认过的版本写。|我先看第2段，别等全篇排完版。
+train|zh|workplace|对账表交接|枫硝采购组|对账表15:40前发我就行。|上个月那份先别删。|合计差了125元，先把原始单子找齐。|如果还有没到账的款，就单独留一栏。|我今天只核账，不改采购排期。|附件没上传完就别点发送。
+train|zh|workplace|夜班代岗回绝|梧枕运营组|今天晚上我代不了班。|要是你周五还缺人，下午可以再问我。|我19:20之后不看工作群。|你可以问阿翎，但别替我答应。|下周的排班还没定。|临时换班得先跟值班主管说。
+train|zh|workplace|上线排期锁定|雨麓发布组|版本6.8在周二10:15上线。|验收没过就先不上。|不用加新的功能，修完眼前这处就行。|上线前把 Raven 插件关掉。|旧页面继续保留到周四。|需要改时间就今天18:00前告诉我。
+train|zh|workplace|摄影外包边界|漆舟影像组|这次新增的外拍我不接。|已答应的静物片照样在周四交。|没补预算就别排第二机位。|报价里的680元只算半天。|场地另借，不用先替我付。|若要再拍一批，请先把清单发我。
+train|zh|workplace|晨会取消与异步更新|麦屿策划组|周一8:50的会议取消。|有意见就直接写到共享文档里。|没确定的排期先别往客户群发。|会前准备的资料不用重做。|请在午饭前看一下第3页。|如果文档权限还没开，先把留言发给我。
+train|zh|workplace|库存盘点换人|青栗仓组|周四14:00开始盘点。|我只负责东侧货架，西侧不归我。|找不到货先记缺项，别填零。|盘点表第5列留给复核人。|新来的同事还没拿到钥匙。|如果断网，就先把结果写在纸上。
+train|zh|service|家电退款件|鹭南客服|退货箱4月15日已经签收。|退款是699元。|到周五还没到账就请给我查流水。|别关工单，我还没确认收到退款。|这次不换新，只退钱。|运费我这边还没有收到说明。
+train|zh|service|帐篷商品缺件|灯苇户外店|包裹少了2根撑杆。|客服说11月4日才有货。|不补发的话我就退货。|发票不用重开，货补齐就行。|商品页没写撑杆得另买。|别再发同一张安装图给我。
+train|zh|service|列车改签短信|银蕨车务|车次 G527 改成17:45发车。|乘车人姓名没变。|原来的座位号不能用。|未收到新票前别丢旧短信。|如果要取消，先在客服入口核对手续费。|纸质凭条下周一再去取。
+train|zh|service|消毒柜维修来访|岩橘家修|师傅约在周六13:10到。|这次上门费是65元。|配件没到就不用跑一趟。|上次换的插头不用再换。|请先把维修单号发给我。|来之前留条短信，我不一定听得到门铃。
+train|zh|service|会员重复扣款|落槐阅读|3月20日多扣了36元。|我没开自动续费。|退回原来的付款账户就行。|如果只能退到余额，先别处理。|截图里有两个不同的交易号。|工单不用转到门店，我是在网页付的钱。
+train|zh|personal|见面临时改地点|澄灯书屋|我周六14:20到书屋。|下雨就别在路口等我。|今天不想聊搬家的事。|小碗还没确定来不来。|我只坐半小时，之后得去接人。|你要改地方就出门前告诉我。
+train|zh|personal|分开后的东西归还|阿晨|周日16:10以后可以来拿书。|我暂时不想再聊复合。|盒子放保安室，不用上楼。|里面还有你落下的2把钥匙。|如果拿不走，就提前告诉我。|别把新地址转给别人。
+train|zh|personal|亲友借车边界|禾知|周六不能把车借给你。|下周二19:00再问我一次。|别人要借车，先别替我点头。|车里有个折叠箱，我周末得用。|如果只需要接送，我可以送你到车站。|油卡不用拿走。
+train|zh|personal|旅行同行安排|桔帆小队|我只请了9月7日这天假。|如果要露营，我就不跟这一段。|出发时间别定到6:00以前。|回程我坐大巴，不拼车。|饭钱到时候各付各的。|我不参加晚上那场聚会。
+train|zh|personal|室友练琴时段|文宁|周一到周四22:00后别练琴。|要是来了同学，就先提醒他们别按门铃。|我不介意你白天练。|客厅钥匙我没拿。|门口那个琴盒可以先放到周五。|窗户没关就先别开音响。
+train|zh|tech|数据库索引评估|PostgreSQL|先在 PostgreSQL 测试库上建索引。|查询慢过250毫秒再看执行计划。|没备份不要碰生产库。|这次不改表结构。|周三22:00前给我看一轮结果。|如果写入变慢，就先撤回改动。
+train|zh|tech|应用界面组件|Svelte|我想先用 Svelte 做页面原型。|首屏大于800 KB就再砍资源。|旧版浏览器这次不支持。|等设计稿确认后才定组件库。|缓存策略先按现在的配置。|周五前别安排正式发布。
+train|zh|tech|消息中间件选型|NATS|先用 NATS 跑简单的测试。|消息留存至少12小时。|如果审计需要长期留档，就另外存一份。|这次不用改现有队列。|测到每秒600条就把延迟记下来。|只有回执确实能对上才进下一轮。
+train|zh|tech|图像处理库迁移|libvips|先拿 libvips 做两组相同尺寸的图。|超过320 MB就记录内存峰值。|这次不接 HEIC 转码。|原图先留着，别直接覆盖掉。|如果颜色对不上，就沿用当前的库。|第4批图跑完再对比速度。
+train|zh|tech|备份恢复演练|restic|用 restic 把昨晚的备份恢复到测试机。|10:35前只检查文档目录。|校验还没通过就不要清理旧备份。|线上路径别挂载进来。|先试着恢复3个随机文件。|拿不到密码就先暂停演练。
+train|zh|general|图书捐赠清点|苹原图书角|周五17:10把书带过来。|有霉斑的别交过来。|登记表只填有条码的书。|纸袋还剩12个。|这两套连环画先留给儿童区。|如果找不到值班员，可以放在前台旁边。
+train|zh|general|修伞摊送取|阿邈修伞摊|这把伞修好要28元。|下周四11:30以后再来取。|旧伞柄别换，我想留着。|下雨就不用急着送来。|竹柄有裂纹，别硬掰。|拿伞前出示收条就行。
+train|zh|general|社区花盆搬动|烟桃花圃|周二18:25一起把花盆挪到屋檐下。|没干透的盆先别摞。|这次只搬门口那6盆。|如果大门没开，就从东边的小门进去。|空托盘放回原位。|先别把盆里的标签拔了。
+train|zh|general|茶具体验预约|浮稻茶室|周日预约在10:25。|一个人45元。|我不喝含桂花的那款。|想带孩子去的话先问有没有小杯。|到门口先把预约短信翻出来。|别把这次预订跟上周那单合在一起。
+val|zh|medical|隐形保持器加印模型|榛垣正畸中心|周三11:45补取牙模。|新的保持器还没做好。|如果牙龈出血，先在登记时跟医生说。|这次只补模型，不换钢丝。|旧保持器要拿给医生看。|单项收费92元。
+val|zh|medical|病房陪睡椅手续|雪芒住院部|折叠椅晚间21:15起可以领。|陪护证没盖章就领不了。|当天多拿的毯子先别带走。|医生没让我换到另一间病房。|借椅押金是70元。|如果临时换陪护人，先到护士站登记。
+val|zh|finance|收藏邮票寄拍保证金|纸燕邮集|寄拍保证金最多1100元。|没看见成交清单就不结款。|12月27日后才能算手续费。|邮费不从保证金里扣。|这次只议价，不托管。|如果没卖掉，下个月领回原册。
+val|zh|legal|档案图片公开许可|溯砚档案馆|许可合同只允许在展厅放映。|不得把拷贝传到网上。|5月26日以前要把发布稿给律师。|未获许可的图片先从目录里移除。|使用费是580元。|如果档案馆只同意低清版本，就只放低清图。
+val|zh|workplace|无障碍字幕走查|曲璧字幕组|星期二13:35前把字幕时间轴发给我。|没确认的说话者名字先留空。|只查音画对齐，不润色台词。|如果打不开附件，就先回个消息。|听不清的第6处做个记号。|等音轨定稿后再提交整份文件。
+val|zh|workplace|灯光展吊装工位|石岬灯展|升降机预定到周六17:25。|缺安全员就先不吊灯。|工位表少了第8组。|如果挡住通道，把备用支架挪到内侧。|别把打包箱堆到设备旁边。|静态灯带暂时不接电。
+val|zh|service|黑胶唱片唱针售后|远荻唱片行|唱针要到8月14日才补货。|我不要兼容款。|另一只唱针有杂音，还没有修好。|差价128元不能直接抵运费。|如果迟于月底到货，我想取消预订。|确认售后前先把刚上传的录音听完。
+val|zh|personal|纪念册题字取舍|知絮|纪念册上别印我的工作单位。|我周二18:45送手写题词来。|如果原稿尺寸不合适，先留空，别代写。|那3张照片我还没选好。|末页只留落款，不写日期。|电子版先别发亲友群。
+val|zh|tech|音频对齐算法|Praat|先用 Praat 对齐这两条音轨。|差值超过85毫秒就手动核对。|原始录音不要裁剪。|这次不做音色修复。|交付前把第9处时间码记下来。|如果两份转写不一致，就保留两份。
+val|zh|general|自然观察展板|甘蒲观鸟台|周六7:55布置观察记录板。|下雾就别把望远镜搬上去。|标本盒不随展板一起运。|这次只印14份观察手册。|没找到空纸就先缩小版面。|请把值守牌挂到台阶口。
+# 英文样本按原义逐句配对，保留实体、原有数字和款项写法。
+train|en|medical|影像检查改约|Rowan Imaging|Your medical imaging appointment moved to June 19 at 9:40 am.=>影像检查改到6月19日上午9:40。|Do not go to the lab until the doctor confirms the change.=>医生确认改期前先别去检验室。|Bring the printout from the last scan.=>把上次检查的打印件带上。|The $45 fee is for the scan only.=>这笔$45只收检查费。|If you need a copy, ask before leaving.=>要复印件就走之前说。
+train|en|medical|听觉评估回执|Kestrel Hearing|The doctor has not reviewed the hearing screening yet.=>医生还没看听力筛查结果。|The desk opens at 8:20 am on Monday.=>前台周一上午8:20开门。|If you cannot find the slip, ask the clinic to print another one.=>找不到单子就请诊所再打一张。|The appointment fee was $32.=>挂号费是$32。|No hearing aid fitting is scheduled for this visit.=>这次没安排验配助听器。
+train|en|finance|提前还款测算|Juniper Lend|The mortgage rate stays at 4.1% until November 16.=>房贷利率4.1%，到11月16日为止。|Do not make an extra payment until the bank confirms the fee.=>银行确认手续费前别额外还钱。|The remaining balance is £92,000.=>未还余额是£92,000。|If the fee exceeds £180, leave the schedule alone.=>手续费超过£180就按原计划还。|The online estimate does not include administrative fees.=>网上估算没算管理费。
+train|en|finance|乐器分期账单|Rill Keys|The installment is $84 a month.=>每月分期付$84。|If the price changes, wait for an updated invoice.=>价格变了就等新的账单。|The quoted price does not include delivery.=>报价不含送货费。|The deposit of $130 is due on March 12.=>3月12日要付$130定金。|Do not authorize automatic debits.=>别开自动扣款。
+train|en|legal|展会摊位补充条款|Cedar Expo|Clause 8 of the contract has not been signed.=>合同第8条还没签。|The lawyer needs the floor plan by Friday at 2:30 pm.=>周五下午2:30前把平面图给律师。|If the venue changes, send a written notice.=>场地变了就发书面通知。|The agreement only covers indoor stalls.=>合同只管室内摊位。|The reservation deposit is €220.=>预订定金是€220。
+train|en|legal|插图欧洲授权|Vale Illustrations|The license does not include paid ads.=>授权不包括付费广告。|Send the draft contract to the lawyer on August 24.=>8月24日把合同草案发给律师。|The flat fee is €350.=>费用一次结清，€350。|If the image is cropped, ask the artist first.=>要裁图就先问插画师。|The permission only covers the print edition.=>许可只覆盖印刷版。
+train|en|workplace|动画走查交接|Plume Studio|The animatic is due at 4:20 pm on Thursday.=>周四下午4:20前交动态分镜。|Do not wait for the soundtrack to be approved.=>别等配乐审批下来。|If the render fails, upload the last working clip.=>渲染失败就传上一段能用的视频。|Check shot 12 before sending the file.=>发文件前检查第12个镜头。|The layout review will not cover the credits.=>布局审核不看片尾名单。
+train|en|workplace|发票跨组流转|Birch Ledger|Invoice INV-741 needs a new cost code.=>发票 INV-741 要换费用代码。|If the code is still missing at 1:15 pm, message the desk.=>下午1:15还缺代码就联系柜台。|Do not change the amount of $240.=>别改$240这个金额。|The draft report is due on July 22.=>报告草稿7月22日到期。|The source spreadsheet has not moved.=>原始表格没挪地方。
+train|en|service|网络光猫退还|Alder Fiber|The customer support desk closes at 5:25 pm.=>客服柜台下午5:25关门。|The €38 charge will not be removed until the router is returned.=>路由器退回后才会取消€38收费。|The return label expires on April 28.=>退货标签4月28日到期。|Do not send the cable with the router.=>别把线和路由器一起寄。|If the barcode will not scan, take the receipt to the counter.=>条码扫不出来就拿收据去柜台。
+train|en|service|窗帘定制色卡|Nook Drapes|Swatch B16 is unavailable.=>B16色卡没货。|The fabric will not ship before October 25.=>布料在10月25日前不会发货。|Do not approve the substitute color without a new photo.=>没收到新照片前别确认替代颜色。|The balance due is $180.=>还差$180没付。|If you do not want to wait, ask customer support to cancel the order.=>不想等就让客服取消订单。
+train|en|tech|日志压缩留存|Vector|Keep raw logs for 48 hours.=>原始日志留48小时。|If compression goes above 380 MB, record the run length.=>压缩后超过380 MB就记下运行时间。|Do not overwrite the original logs.=>别覆盖原日志。|Test the Vector update on the staging host.=>先在测试主机测 Vector 更新。|The retention setting does not affect archived copies.=>留存设置不影响归档副本。
+train|en|tech|平板端灰度发布|Maple Client|Roll the update out to 5% of the test tablets.=>先给5%的测试平板推更新。|Do not enable the new preview tab.=>先别打开新预览标签。|Stop the rollout if startup exceeds 2 seconds.=>启动超过2秒就暂停推送。|The preview does not support landscape mode.=>预览不支持横屏。|Run the last check at 11:05 am.=>上午11:05做最后一次检查。
+train|en|personal|露台聚餐分摊|Mira Loft|I can arrive at 7:35 pm.=>我晚上7:35能到。|Do not order dessert for me.=>别给我点甜点。|If it rains, let us meet inside.=>下雨就在室内见。|The reservation does not include drinks.=>预订不含饮料。|I will cover my own £24 share.=>我自己付我那份£24。
+train|en|general|钢笔维修排队|Linden Pens|The replacement nib costs $28.=>换笔尖要$28。|Pick up the pen after 3:10 pm on Tuesday.=>周二下午3:10后取笔。|I do not want the cap replaced.=>我不换笔帽。|If the spare does not fit, keep the original nib.=>备件不合适就保留原笔尖。|There is no charge for the inspection.=>检查不收费。
+val|en|service|单簧管租用暂停|Maple Reed Rental|The rental ends on December 23 at 1:25 pm.=>租期到12月23日下午1:25。|Do not return the mouthpiece with the case.=>别把吹嘴和盒子一起还。|If the case latch jams, bring it to the customer support desk.=>盒扣卡住就拿去客服柜台。|The $75 deposit does not include the cleaning fee.=>$75押金不含清洁费。|The desk does not accept walk-ins on Tuesday.=>柜台周二不接待没预约的人。
+val|en|tech|鱼眼投影修正|Pinhole Mapper|Use only the middle 720 pixels of the test frame.=>只用测试帧正中间的720像素。|Do not use calibration from the old lens.=>别用旧镜头的校准数据。|If the edge lines bend, keep the original frame.=>边线弯了就保留原帧。|Calibration starts at 6:20 pm on Wednesday.=>周三晚上6:20开始校准。|The corrected image does not need sharper corners.=>校正后的图不用锐化角落。

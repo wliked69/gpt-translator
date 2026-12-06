@@ -1,0 +1,388 @@
+{
+  "status": "complete",
+  "device": "AMD Radeon RX 9070 XT",
+  "variants": {
+    "base": "base_model",
+    "ep1": "adapter_v2b_ep1",
+    "ep2": "adapter_v2b_ep2",
+    "ep3": "adapter_v2b_ep3"
+  },
+  "config": {
+    "style": "auto",
+    "aggressiveness": "standard",
+    "direction": "auto",
+    "enable_thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 320
+  },
+  "cases": [
+    {
+      "id": "wild_1_modern_zh_tech",
+      "source": "这个问题其实很难一概而论，往往要结合团队当前的研发规模和历史包袱来看。单凭接口响应变慢，还不足以判断是不是必须立刻引入消息队列。如果眼下只是偶发高峰期超时，我倾向于先查一下慢查询和连接池配置，把能快速见效的瓶颈处理掉。比较稳妥的做法是先做一轮压测记录实际耗时，等到确认核心链路确实被同步写日志拖慢，再考虑拆出异步队列，这样投入产出更容易说清楚。",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "plain",
+      "autoReason": "原文命中6处防御措辞，含免责叠甲，判为龙语。直接保留具体信息，采用直白人话。",
+      "base": {
+        "output": "如果现在只是偶发高峰期超时，我先查慢查询和连接池配置，把能快速见效的瓶颈处理掉。稳妥的做法是先做一轮压测记录实际耗时，确认核心链路确实被同步写日志拖慢后，再考虑拆出异步队列，这样投入产出更容易说清楚。",
+        "rawOutput": "如果现在只是偶发高峰期超时，我先查慢查询和连接池配置，把能快速见效的瓶颈处理掉。稳妥的做法是先做一轮压测记录实际耗时，确认核心链路确实被同步写日志拖慢后，再考虑拆出异步队列，这样投入产出更容易说清楚。<|im_end|>\n<|endoftext|>",
+        "chars": 100,
+        "seconds": 2.058,
+        "generatedTokens": 65,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "别一上来就搞异步队列，先压测确认核心链路被同步写日志拖慢，再拆异步队列。",
+        "rawOutput": "别一上来就搞异步队列，先压测确认核心链路被同步写日志拖慢，再拆异步队列。<|im_end|>\n<|endoftext|>",
+        "chars": 36,
+        "seconds": 1.681,
+        "generatedTokens": 29,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "先查慢查询和连接池，别一上来就加消息队列。",
+        "rawOutput": "先查慢查询和连接池，别一上来就加消息队列。<|im_end|>\n<|endoftext|>",
+        "chars": 21,
+        "seconds": 1.234,
+        "generatedTokens": 19,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "先查慢查询和连接池，能优化立刻改。压测确认是同步写日志拖慢再上消息队列。",
+        "rawOutput": "先查慢查询和连接池，能优化立刻改。压测确认是同步写日志拖慢再上消息队列。<|im_end|>\n<|endoftext|>",
+        "chars": 36,
+        "seconds": 1.399,
+        "generatedTokens": 30,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_2_classic_zh_med_legal",
+      "source": "这是一个非常好的问题！我完全理解您此刻的焦虑。作为一个AI语言模型，我不是执业律师也不是医生，以下分析仅供参考，不能替代专业意见。综合来看，具体赔偿金额取决于责任认定、伤情等级和当地标准等多种复杂因素。值得注意的是，如果工伤认定申请超过事故发生后1年才由个人提交，通常会丧失认定资格；目前您手头的急诊病历和工资流水务必妥善保存，在90天内先核实单位是否已按30日时限申报。总而言之，建议您结合自身实际情况审慎权衡，希望以上解答对您有所帮助！",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "medical",
+      "sceneLabel": "医疗健康",
+      "style": "plain",
+      "autoReason": "原文命中13处防御措辞，含免责叠甲，判为龙语。直接保留具体信息，采用直白人话。",
+      "base": {
+        "output": "您现在很着急，我完全理解。我不是律师也不是医生，这些只是参考，不能代替专业意见。具体赔多少，要看责任、伤情和当地标准，很复杂。如果工伤认定申请超过事故发生后 1 年才由个人提交，通常就没资格认定了。您手里的急诊病历和工资流水要保存好，先核实单位是否在 30 天内申报。总之，结合您的实际情况慎重考虑，希望能帮到您。",
+        "rawOutput": "您现在很着急，我完全理解。我不是律师也不是医生，这些只是参考，不能代替专业意见。具体赔多少，要看责任、伤情和当地标准，很复杂。如果工伤认定申请超过事故发生后 1 年才由个人提交，通常就没资格认定了。您手里的急诊病历和工资流水要保存好，先核实单位是否在 30 天内申报。总之，结合您的实际情况慎重考虑，希望能帮到您。<|im_end|>\n<|endoftext|>",
+        "chars": 153,
+        "seconds": 2.937,
+        "generatedTokens": 97,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "工伤认定超过1年个人提交通常无效，赶紧保存病历和工资流水，90天内核实单位是否按时申报。",
+        "rawOutput": "工伤认定超过1年个人提交通常无效，赶紧保存病历和工资流水，90天内核实单位是否按时申报。<|im_end|>\n<|endoftext|>",
+        "chars": 44,
+        "seconds": 1.625,
+        "generatedTokens": 29,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "工伤认定超1年个人提交通常无效，务必在90天内保存病历和工资流水核实单位是否申报。",
+        "rawOutput": "工伤认定超1年个人提交通常无效，务必在90天内保存病历和工资流水核实单位是否申报。<|im_end|>\n<|endoftext|>",
+        "chars": 41,
+        "seconds": 1.727,
+        "generatedTokens": 28,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "工伤超过1年个人申请通常认不了，赶紧存好急诊病历和工资流水，90天内核实单位是否按时申报。",
+        "rawOutput": "工伤超过1年个人申请通常认不了，赶紧存好急诊病历和工资流水，90天内核实单位是否按时申报。<|im_end|>\n<|endoftext|>",
+        "chars": 45,
+        "seconds": 1.259,
+        "generatedTokens": 31,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_3_modern_en",
+      "source": "It makes sense that you're hesitating before upgrading your home broadband plan. Whether jumping from 300 Mbps to 1000 Mbps is actually worth an extra $25 a month depends largely on how many devices stream or download large files at the same time, as well as whether your current router can even pass gigabit speeds over Wi-Fi. A practical first step is to run a speed test next to your router during evening peak hours and check if video calls or games actually drop. If your Wi-Fi router is more than five years old, replacing it may improve day-to-day stability more than paying for a faster tier.",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "tldr",
+      "autoReason": "原文命中3处防御措辞，含情绪按摩，判为龙语。原文达到260字，含至少三个独立要点，采用极简要点。",
+      "base": {
+        "output": "1. 升级宽带前犹豫是合理的，需先测试网速是否稳定。\n2. 若路由器老旧，优先更换设备比升级套餐更划算。\n3. 若测试发现卡顿，再考虑是否值得额外付费。",
+        "rawOutput": "1. 升级宽带前犹豫是合理的，需先测试网速是否稳定。\n2. 若路由器老旧，优先更换设备比升级套餐更划算。\n3. 若测试发现卡顿，再考虑是否值得额外付费。<|im_end|>\n<|endoftext|>",
+        "chars": 71,
+        "seconds": 1.745,
+        "generatedTokens": 53,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "别盲目升级宽带，先测下路由器性能，老旧路由器换掉比升级更划算。",
+        "rawOutput": "别盲目升级宽带，先测下路由器性能，老旧路由器换掉比升级更划算。<|im_end|>\n<|endoftext|>",
+        "chars": 31,
+        "seconds": 1.299,
+        "generatedTokens": 23,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "先测下路由器实测网速，视频掉不掉落再决定。旧路由器换新路由器比升级宽带更管用。",
+        "rawOutput": "先测下路由器实测网速，视频掉不掉落再决定。旧路由器换新路由器比升级宽带更管用。<|im_end|>\n<|endoftext|>",
+        "chars": 39,
+        "seconds": 1.763,
+        "generatedTokens": 28,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "先测下路由器实测网速，视频掉不掉落再决定。旧路由器换新路由器往往比升级宽带更管用。",
+        "rawOutput": "先测下路由器实测网速，视频掉不掉落再决定。旧路由器换新路由器往往比升级宽带更管用。<|im_end|>\n<|endoftext|>",
+        "chars": 41,
+        "seconds": 1.155,
+        "generatedTokens": 29,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_4_service_evasive",
+      "source": "您好，非常理解您等待宽带移机已经一周的急切心情，给您带来的不便我们深表歉意。关于您询问的明天上午能否安排师傅上门，现阶段由于片区工单排班仍在动态调整中，客服这边暂时无法给出确切的上门时段。我们已将您的情况备注加急并同步给装维班组，具体上门时间以装维师傅电话预约为准，恳请您保持手机畅通并耐心等待，感谢您的理解与支持。",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "workplace",
+      "sceneLabel": "职场沟通",
+      "style": "plain",
+      "autoReason": "原文命中3处防御措辞，含端水和稀泥，判为龙语。直接保留具体信息，采用直白人话。",
+      "base": {
+        "output": "您好，理解您等宽带移机一周的急，抱歉给您添麻烦了。明天上午师傅上门，因片区排班还在调整，客服暂时没法定时间。您的情况已加急，同步给装维班组，具体时间以师傅电话预约为准。请保持手机畅通，耐心等待，谢谢理解。",
+        "rawOutput": "您好，理解您等宽带移机一周的急，抱歉给您添麻烦了。明天上午师傅上门，因片区排班还在调整，客服暂时没法定时间。您的情况已加急，同步给装维班组，具体时间以师傅电话预约为准。请保持手机畅通，耐心等待，谢谢理解。<|im_end|>\n<|endoftext|>",
+        "chars": 102,
+        "seconds": 2.259,
+        "generatedTokens": 68,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "明天上午师傅上门没法给确切时间，已加急备注，保持手机畅通等电话预约。",
+        "rawOutput": "明天上午师傅上门没法给确切时间，已加急备注，保持手机畅通等电话预约。<|im_end|>\n<|endoftext|>",
+        "chars": 34,
+        "seconds": 1.417,
+        "generatedTokens": 24,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "宽带移机明天上午师傅上门排班还没定，客服加急同步装维班组，您保持手机畅通等电话预约。",
+        "rawOutput": "宽带移机明天上午师傅上门排班还没定，客服加急同步装维班组，您保持手机畅通等电话预约。<|im_end|>\n<|endoftext|>",
+        "chars": 42,
+        "seconds": 1.872,
+        "generatedTokens": 31,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "宽带移机明天上午师傅上门排班还没定，客服加急同步装维班组，您保持手机畅通等电话预约。",
+        "rawOutput": "宽带移机明天上午师傅上门排班还没定，客服加急同步装维班组，您保持手机畅通等电话预约。<|im_end|>\n<|endoftext|>",
+        "chars": 42,
+        "seconds": 1.264,
+        "generatedTokens": 31,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_5_reverse_work_urgent",
+      "source": "这个方案压根没算预算和工期，今天别发给客户，明早十点前把成本表补齐给我看。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "finance",
+      "sceneLabel": "财务选择",
+      "style": "sharp",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。原话涉及取舍或吐槽，采用满级太极宗师风格。",
+      "base": {
+        "output": "阁下，此方案既未纳入预算编制，亦未考量工期节点，实乃重大疏漏。今不可即刻呈递，须明早十点前，将详尽的成本表补呈于我面前，方合规矩。",
+        "rawOutput": "阁下，此方案既未纳入预算编制，亦未考量工期节点，实乃重大疏漏。今不可即刻呈递，须明早十点前，将详尽的成本表补呈于我面前，方合规矩。<|im_end|>\n<|endoftext|>",
+        "chars": 65,
+        "seconds": 1.713,
+        "generatedTokens": 51,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "这个方案目前还缺预算和工期，具体成本和时间安排，客户拿到后没法判断。今天先别发给客户，明早十点前把成本表补齐给我看。",
+        "rawOutput": "这个方案目前还缺预算和工期，具体成本和时间安排，客户拿到后没法判断。今天先别发给客户，明早十点前把成本表补齐给我看。<|im_end|>\n<|endoftext|>",
+        "chars": 58,
+        "seconds": 2.157,
+        "generatedTokens": 40,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "这个方案里，预算和工期都没有纳入考虑，直接发给客户，客户拿到后很可能还问不出具体要承担什么。今天先别发，明早十点前把成本表补齐给我看，等有了可核对的费用和工期安排，再决定怎么回复。",
+        "rawOutput": "这个方案里，预算和工期都没有纳入考虑，直接发给客户，客户拿到后很可能还问不出具体要承担什么。今天先别发，明早十点前把成本表补齐给我看，等有了可核对的费用和工期安排，再决定怎么回复。<|im_end|>\n<|endoftext|>",
+        "chars": 90,
+        "seconds": 3.462,
+        "generatedTokens": 60,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "这个方案目前缺少预算和工期的测算，直接发给客户，客户拿到的还是未经过成本与工期验证的方案。请先把成本表和工期安排补齐，再发给客户。请在明早十点前把成本表发给我，确认补齐后，我再按这个版本发给客户。",
+        "rawOutput": "这个方案目前缺少预算和工期的测算，直接发给客户，客户拿到的还是未经过成本与工期验证的方案。请先把成本表和工期安排补齐，再发给客户。请在明早十点前把成本表发给我，确认补齐后，我再按这个版本发给客户。<|im_end|>\n<|endoftext|>",
+        "chars": 98,
+        "seconds": 2.501,
+        "generatedTokens": 63,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_6_reverse_short_refuse",
+      "source": "这周末我真没空，你自己搞吧。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "plain",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。保留原话事实，采用标准 GPT 腔。",
+      "base": {
+        "output": "这周末我确实没空，你自己去忙吧。",
+        "rawOutput": "这周末我确实没空，你自己去忙吧。<|im_end|>\n<|endoftext|>",
+        "chars": 16,
+        "seconds": 0.55,
+        "generatedTokens": 15,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "这周末你手头的事多，我这边也没空，实在没空。你先把手头的事安排一下，这周末就你自己安排。",
+        "rawOutput": "这周末你手头的事多，我这边也没空，实在没空。你先把手头的事安排一下，这周末就你自己安排。<|im_end|>\n<|endoftext|>",
+        "chars": 44,
+        "seconds": 1.771,
+        "generatedTokens": 32,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "这周末本来就有安排，实在腾不出时间，就先跟你说一声，免得你这边还惦记着。手头的事你自己安排就好，我这边也先退后一步。",
+        "rawOutput": "这周末本来就有安排，实在腾不出时间，就先跟你说一声，免得你这边还惦记着。手头的事你自己安排就好，我这边也先退后一步。<|im_end|>\n<|endoftext|>",
+        "chars": 58,
+        "seconds": 2.275,
+        "generatedTokens": 40,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "这周末我确实腾不出时间，手头的事也得先安排上。你那边的事就按原来的节奏推进吧，我这边这周末先别接新约。",
+        "rawOutput": "这周末我确实腾不出时间，手头的事也得先安排上。你那边的事就按原来的节奏推进吧，我这边这周末先别接新约。<|im_end|>\n<|endoftext|>",
+        "chars": 51,
+        "seconds": 1.494,
+        "generatedTokens": 38,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_7_reverse_medical",
+      "source": "退烧药四小时内绝对别重复吃，如果烧到39度半或者抽搐立刻去急诊。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "medical",
+      "sceneLabel": "医疗健康",
+      "style": "plain",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。保留原话事实，采用标准 GPT 腔。",
+      "base": {
+        "output": "亲，您这心里头是不是特别着急，毕竟孩子发烧或者大人发高烧，看着难受让人揪心。咱们先别慌，您这心里头最该记住的就是：退烧药千万别在四小时内重复吃，这是为了不让药效叠加，万一孩子烧到 39 度半或者出现抽搐，那得赶紧送急诊，千万别自己硬扛。",
+        "rawOutput": "亲，您这心里头是不是特别着急，毕竟孩子发烧或者大人发高烧，看着难受让人揪心。咱们先别慌，您这心里头最该记住的就是：退烧药千万别在四小时内重复吃，这是为了不让药效叠加，万一孩子烧到 39 度半或者出现抽搐，那得赶紧送急诊，千万别自己硬扛。<|im_end|>\n<|endoftext|>",
+        "chars": 116,
+        "seconds": 2.49,
+        "generatedTokens": 81,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "退烧药吃下去后，体温通常会先降下来，但退烧药本身并不能预防发烧，也不能让体温一直降下去。如果已经服用了退烧药，请留意服药后四小时内的体温变化。如果服药后四小时内体温仍然持续很高，或者出现抽搐，请立刻前往急诊。",
+        "rawOutput": "退烧药吃下去后，体温通常会先降下来，但退烧药本身并不能预防发烧，也不能让体温一直降下去。如果已经服用了退烧药，请留意服药后四小时内的体温变化。如果服药后四小时内体温仍然持续很高，或者出现抽搐，请立刻前往急诊。<|im_end|>\n<|endoftext|>",
+        "chars": 104,
+        "seconds": 3.729,
+        "generatedTokens": 66,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "发烧时想尽快把体温降下来，可以理解。退烧药只是用来缓解不适，不能把发烧本身治好。如果服用了退烧药，4 小时内绝对不要再重复吃，以免药物过量。如果体温达到39.5℃，或者出现抽搐，请立刻去急诊。",
+        "rawOutput": "发烧时想尽快把体温降下来，可以理解。退烧药只是用来缓解不适，不能把发烧本身治好。如果服用了退烧药，4 小时内绝对不要再重复吃，以免药物过量。如果体温达到39.5℃，或者出现抽搐，请立刻去急诊。<|im_end|>\n<|endoftext|>",
+        "chars": 95,
+        "seconds": 3.575,
+        "generatedTokens": 63,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "发烧时想尽快把体温降下来，是很自然的反应。退烧药能不能吃、一次吃多少，得结合具体用药和体温来判断。如果已经服用了退烧药，且体温在四小时内达到39.5度半，或者出现了抽搐，请立刻前往急诊。重复服药的具体风险要看药的种类和间隔，但无论哪种情况，都请避免在四小时内重复服用退烧药。",
+        "rawOutput": "发烧时想尽快把体温降下来，是很自然的反应。退烧药能不能吃、一次吃多少，得结合具体用药和体温来判断。如果已经服用了退烧药，且体温在四小时内达到39.5度半，或者出现了抽搐，请立刻前往急诊。重复服药的具体风险要看药的种类和间隔，但无论哪种情况，都请避免在四小时内重复服用退烧药。<|im_end|>\n<|endoftext|>",
+        "chars": 137,
+        "seconds": 3.405,
+        "generatedTokens": 88,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_8_reverse_finance_sharp",
+      "source": "别借网贷去炒币，杠杆爆仓分分钟把你本金赔光还背一屁股债。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "finance",
+      "sceneLabel": "财务选择",
+      "style": "sharp",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。原话涉及取舍或吐槽，采用满级太极宗师风格。",
+      "base": {
+        "output": "阁下若执意借入网贷涉足虚拟货币交易，那无异于在烈火中跳舞，一旦杠杆机制触发，本金顷刻间便会化为乌有，届时不仅无法偿还债务，更将背负沉重枷锁。",
+        "rawOutput": "阁下若执意借入网贷涉足虚拟货币交易，那无异于在烈火中跳舞，一旦杠杆机制触发，本金顷刻间便会化为乌有，届时不仅无法偿还债务，更将背负沉重枷锁。<|im_end|>\n<|endoftext|>",
+        "chars": 70,
+        "seconds": 1.463,
+        "generatedTokens": 48,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "炒币时，有人想借网贷来放大资金，想借别人的钱去赌一个别人可能不会参与的交易。这种想法可以理解，但一旦把杠杆和网贷放在一起，风险就会立刻变得具体。一旦爆仓，本金可能在一瞬间就没了，而债务还在，利息和催收也会跟着来。所以，借网贷去炒币，风险很可能在你还没看清行情时就发生了。",
+        "rawOutput": "炒币时，有人想借网贷来放大资金，想借别人的钱去赌一个别人可能不会参与的交易。这种想法可以理解，但一旦把杠杆和网贷放在一起，风险就会立刻变得具体。一旦爆仓，本金可能在一瞬间就没了，而债务还在，利息和催收也会跟着来。所以，借网贷去炒币，风险很可能在你还没看清行情时就发生了。<|im_end|>\n<|endoftext|>",
+        "chars": 135,
+        "seconds": 4.899,
+        "generatedTokens": 85,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "借网贷去炒币，风险从一开始就超出了你能承受的范围。币价波动很快，你借来的钱本来是用来还债的，却可能因为币价下跌，先亏掉本金，再背上债务。一旦杠杆爆仓，本金可能在一瞬间就赔光，而债务还在，这笔债还得自己还。所以，别把网贷拿去炒币，也别指望币价会上涨来还债。",
+        "rawOutput": "借网贷去炒币，风险从一开始就超出了你能承受的范围。币价波动很快，你借来的钱本来是用来还债的，却可能因为币价下跌，先亏掉本金，再背上债务。一旦杠杆爆仓，本金可能在一瞬间就赔光，而债务还在，这笔债还得自己还。所以，别把网贷拿去炒币，也别指望币价会上涨来还债。<|im_end|>\n<|endoftext|>",
+        "chars": 127,
+        "seconds": 4.408,
+        "generatedTokens": 90,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "炒币时想尽快拿回本金，可以理解，可借网贷去参与，风险却可能远超预期。一旦杠杆爆仓，本金可能在一瞬间就全部赔光，而债务还要自己承担。具体损失会受币价波动、合约到期和剩余债务等因素影响，但爆仓后本金全亏、债务却继续累积，这个结果很难避免。所以，别把网贷用来炒币，等手头资金足够安全时，再考虑自己的承受范围。",
+        "rawOutput": "炒币时想尽快拿回本金，可以理解，可借网贷去参与，风险却可能远超预期。一旦杠杆爆仓，本金可能在一瞬间就全部赔光，而债务还要自己承担。具体损失会受币价波动、合约到期和剩余债务等因素影响，但爆仓后本金全亏、债务却继续累积，这个结果很难避免。所以，别把网贷用来炒币，等手头资金足够安全时，再考虑自己的承受范围。<|im_end|>\n<|endoftext|>",
+        "chars": 151,
+        "seconds": 3.949,
+        "generatedTokens": 102,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    }
+  ]
+}

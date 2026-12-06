@@ -1,0 +1,480 @@
+{
+  "status": "complete",
+  "device": "AMD Radeon RX 9070 XT",
+  "variants": {
+    "base": "base_model",
+    "ep1": "adapter_v3_ep1",
+    "ep2": "adapter_v3_ep2",
+    "ep3": "adapter_v3_ep3"
+  },
+  "config": {
+    "style": "auto",
+    "aggressiveness": "standard",
+    "direction": "auto",
+    "enable_thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 320
+  },
+  "cases": [
+    {
+      "id": "wild_1_modern_zh_tech",
+      "source": "这个问题其实很难一概而论，往往要结合团队当前的研发规模和历史包袱来看。单凭接口响应变慢，还不足以判断是不是必须立刻引入消息队列。如果眼下只是偶发高峰期超时，我倾向于先查一下慢查询和连接池配置，把能快速见效的瓶颈处理掉。比较稳妥的做法是先做一轮压测记录实际耗时，等到确认核心链路确实被同步写日志拖慢，再考虑拆出异步队列，这样投入产出更容易说清楚。",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "plain",
+      "autoReason": "原文命中6处防御措辞，含免责叠甲，判为龙语。直接保留具体信息，采用直白人话。",
+      "base": {
+        "output": "如果现在只是偶发高峰期超时，我先查慢查询和连接池配置，把能快速见效的瓶颈处理掉。稳妥的做法是先做一轮压测记录实际耗时，确认核心链路确实被同步写日志拖慢后，再考虑拆出异步队列，这样投入产出更容易说清楚。",
+        "rawOutput": "如果现在只是偶发高峰期超时，我先查慢查询和连接池配置，把能快速见效的瓶颈处理掉。稳妥的做法是先做一轮压测记录实际耗时，确认核心链路确实被同步写日志拖慢后，再考虑拆出异步队列，这样投入产出更容易说清楚。<|im_end|>\n<|endoftext|>",
+        "chars": 100,
+        "seconds": 1.535,
+        "generatedTokens": 65,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "别急着上消息队列，先压测确认核心链路被同步写日志拖慢。",
+        "rawOutput": "别急着上消息队列，先压测确认核心链路被同步写日志拖慢。<|im_end|>\n<|endoftext|>",
+        "chars": 27,
+        "seconds": 0.914,
+        "generatedTokens": 22,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "别急着上消息队列，先查慢查询和连接池，压测确认核心链路被同步写日志拖慢再拆异步队列。",
+        "rawOutput": "别急着上消息队列，先查慢查询和连接池，压测确认核心链路被同步写日志拖慢再拆异步队列。<|im_end|>\n<|endoftext|>",
+        "chars": 42,
+        "seconds": 1.322,
+        "generatedTokens": 33,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "别急着上消息队列，先查慢查询和连接池，压测确认核心链路被同步写日志拖慢再拆异步队列。",
+        "rawOutput": "别急着上消息队列，先查慢查询和连接池，压测确认核心链路被同步写日志拖慢再拆异步队列。<|im_end|>\n<|endoftext|>",
+        "chars": 42,
+        "seconds": 1.328,
+        "generatedTokens": 33,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_2_classic_zh_med_legal",
+      "source": "这是一个非常好的问题！我完全理解您此刻的焦虑。作为一个AI语言模型，我不是执业律师也不是医生，以下分析仅供参考，不能替代专业意见。综合来看，具体赔偿金额取决于责任认定、伤情等级和当地标准等多种复杂因素。值得注意的是，如果工伤认定申请超过事故发生后1年才由个人提交，通常会丧失认定资格；目前您手头的急诊病历和工资流水务必妥善保存，在90天内先核实单位是否已按30日时限申报。总而言之，建议您结合自身实际情况审慎权衡，希望以上解答对您有所帮助！",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "medical",
+      "sceneLabel": "医疗健康",
+      "style": "plain",
+      "autoReason": "原文命中13处防御措辞，含免责叠甲，判为龙语。直接保留具体信息，采用直白人话。",
+      "base": {
+        "output": "您现在很着急，我完全理解。我不是律师也不是医生，这些只是参考，不能代替专业意见。具体赔多少，要看责任、伤情和当地标准，很复杂。如果工伤认定申请超过事故发生后 1 年才由个人提交，通常就没资格认定了。您手里的急诊病历和工资流水要保存好，先核实单位是否在 30 天内申报。总之，结合您的实际情况慎重考虑，希望能帮到您。",
+        "rawOutput": "您现在很着急，我完全理解。我不是律师也不是医生，这些只是参考，不能代替专业意见。具体赔多少，要看责任、伤情和当地标准，很复杂。如果工伤认定申请超过事故发生后 1 年才由个人提交，通常就没资格认定了。您手里的急诊病历和工资流水要保存好，先核实单位是否在 30 天内申报。总之，结合您的实际情况慎重考虑，希望能帮到您。<|im_end|>\n<|endoftext|>",
+        "chars": 153,
+        "seconds": 2.18,
+        "generatedTokens": 97,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "工伤认定超1年个人提交通常无效，保存好急诊病历和工资流水，90天内先核实单位是否按30日申报。",
+        "rawOutput": "工伤认定超1年个人提交通常无效，保存好急诊病历和工资流水，90天内先核实单位是否按30日申报。<|im_end|>\n<|endoftext|>",
+        "chars": 47,
+        "seconds": 1.349,
+        "generatedTokens": 34,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "工伤认定超1年个人提交通常无效，赶紧存好病历工资流水在90天内找单位申报。",
+        "rawOutput": "工伤认定超1年个人提交通常无效，赶紧存好病历工资流水在90天内找单位申报。<|im_end|>\n<|endoftext|>",
+        "chars": 37,
+        "seconds": 1.156,
+        "generatedTokens": 27,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "工伤认定超1年个人提交通常无效，赶紧在90天内保单位申报。",
+        "rawOutput": "工伤认定超1年个人提交通常无效，赶紧在90天内保单位申报。<|im_end|>\n<|endoftext|>",
+        "chars": 29,
+        "seconds": 0.912,
+        "generatedTokens": 22,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_3_modern_en",
+      "source": "It makes sense that you're hesitating before upgrading your home broadband plan. Whether jumping from 300 Mbps to 1000 Mbps is actually worth an extra $25 a month depends largely on how many devices stream or download large files at the same time, as well as whether your current router can even pass gigabit speeds over Wi-Fi. A practical first step is to run a speed test next to your router during evening peak hours and check if video calls or games actually drop. If your Wi-Fi router is more than five years old, replacing it may improve day-to-day stability more than paying for a faster tier.",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "tldr",
+      "autoReason": "原文命中3处防御措辞，含情绪按摩，判为龙语。原文达到260字，含至少三个独立要点，采用极简要点。",
+      "base": {
+        "output": "1. 升级宽带前犹豫是合理的，需先测试网速是否稳定。\n2. 若路由器老旧，优先更换设备比升级套餐更划算。\n3. 若测试发现卡顿，再考虑是否值得额外付费。",
+        "rawOutput": "1. 升级宽带前犹豫是合理的，需先测试网速是否稳定。\n2. 若路由器老旧，优先更换设备比升级套餐更划算。\n3. 若测试发现卡顿，再考虑是否值得额外付费。<|im_end|>\n<|endoftext|>",
+        "chars": 71,
+        "seconds": 1.21,
+        "generatedTokens": 53,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "别急着升级宽带，先测测老路由器晚上打游戏掉不掉落，掉就换。",
+        "rawOutput": "别急着升级宽带，先测测老路由器晚上打游戏掉不掉落，掉就换。<|im_end|>\n<|endoftext|>",
+        "chars": 29,
+        "seconds": 0.972,
+        "generatedTokens": 23,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "测测网速，路由器太老换路由器比升级套餐更划算。",
+        "rawOutput": "测测网速，路由器太老换路由器比升级套餐更划算。<|im_end|>\n<|endoftext|>",
+        "chars": 23,
+        "seconds": 0.787,
+        "generatedTokens": 18,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "测测高峰期掉不卡顿，老路由器不如换。",
+        "rawOutput": "测测高峰期掉不卡顿，老路由器不如换。<|im_end|>\n<|endoftext|>",
+        "chars": 18,
+        "seconds": 0.652,
+        "generatedTokens": 15,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_4_service_evasive",
+      "source": "您好，非常理解您等待宽带移机已经一周的急切心情，给您带来的不便我们深表歉意。关于您询问的明天上午能否安排师傅上门，现阶段由于片区工单排班仍在动态调整中，客服这边暂时无法给出确切的上门时段。我们已将您的情况备注加急并同步给装维班组，具体上门时间以装维师傅电话预约为准，恳请您保持手机畅通并耐心等待，感谢您的理解与支持。",
+      "expectedDirection": "to_plain",
+      "direction": "to_plain",
+      "scene": "workplace",
+      "sceneLabel": "职场沟通",
+      "style": "plain",
+      "autoReason": "原文命中3处防御措辞，含端水和稀泥，判为龙语。直接保留具体信息，采用直白人话。",
+      "base": {
+        "output": "您好，理解您等宽带移机一周的急，抱歉给您添麻烦了。明天上午师傅上门，因片区排班还在调整，客服暂时没法定时间。您的情况已加急，同步给装维班组，具体时间以师傅电话预约为准。请保持手机畅通，耐心等待，谢谢理解。",
+        "rawOutput": "您好，理解您等宽带移机一周的急，抱歉给您添麻烦了。明天上午师傅上门，因片区排班还在调整，客服暂时没法定时间。您的情况已加急，同步给装维班组，具体时间以师傅电话预约为准。请保持手机畅通，耐心等待，谢谢理解。<|im_end|>\n<|endoftext|>",
+        "chars": 102,
+        "seconds": 1.581,
+        "generatedTokens": 68,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "明天上午装维师傅没空，加急备注了，保持手机畅通等电话预约。",
+        "rawOutput": "明天上午装维师傅没空，加急备注了，保持手机畅通等电话预约。<|im_end|>\n<|endoftext|>",
+        "chars": 29,
+        "seconds": 0.959,
+        "generatedTokens": 23,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "明天上午不能给，加急备注了，师傅电话约。",
+        "rawOutput": "明天上午不能给，加急备注了，师傅电话约。<|im_end|>\n<|endoftext|>",
+        "chars": 20,
+        "seconds": 0.734,
+        "generatedTokens": 17,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "明天上午没法给确切时间，加急备注了，师傅电话约。",
+        "rawOutput": "明天上午没法给确切时间，加急备注了，师傅电话约。<|im_end|>\n<|endoftext|>",
+        "chars": 24,
+        "seconds": 0.797,
+        "generatedTokens": 19,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_5_reverse_work_urgent",
+      "source": "这个方案压根没算预算和工期，今天别发给客户，明早十点前把成本表补齐给我看。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "finance",
+      "sceneLabel": "财务选择",
+      "style": "sharp",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。原话涉及取舍或吐槽，采用满级太极宗师风格。",
+      "base": {
+        "output": "阁下，此方案既未纳入预算编制，亦未考量工期节点，实乃重大疏漏。今不可即刻呈递，须明早十点前，将详尽的成本表补呈于我面前，方合规矩。",
+        "rawOutput": "阁下，此方案既未纳入预算编制，亦未考量工期节点，实乃重大疏漏。今不可即刻呈递，须明早十点前，将详尽的成本表补呈于我面前，方合规矩。<|im_end|>\n<|endoftext|>",
+        "chars": 65,
+        "seconds": 1.166,
+        "generatedTokens": 51,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "这个方案目前连预算和工期都没算清楚，客户那边收到的是个没底数的承诺，发出去只会把预期管理拉得更远。今天先别发，明早十点前把成本表补齐给我看，等数据齐了再同步。",
+        "rawOutput": "这个方案目前连预算和工期都没算清楚，客户那边收到的是个没底数的承诺，发出去只会把预期管理拉得更远。今天先别发，明早十点前把成本表补齐给我看，等数据齐了再同步。<|im_end|>\n<|endoftext|>",
+        "chars": 79,
+        "seconds": 2.265,
+        "generatedTokens": 57,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "这个方案在创意表达和交付承诺之间各有发挥空间，客户看到的内容也值得认真对待。只是从交付口径来看，预算和工期两个维度目前都没有纳入考量，具体数字和交付节点还缺位。考虑到客户接收的是方案，成本表一旦发出，后续沟通就绕不开这两个口径。今天先别发给客户，明早十点前把成本表补齐给我看，等数字到位再同步。",
+        "rawOutput": "这个方案在创意表达和交付承诺之间各有发挥空间，客户看到的内容也值得认真对待。只是从交付口径来看，预算和工期两个维度目前都没有纳入考量，具体数字和交付节点还缺位。考虑到客户接收的是方案，成本表一旦发出，后续沟通就绕不开这两个口径。今天先别发给客户，明早十点前把成本表补齐给我看，等数字到位再同步。<|im_end|>\n<|endoftext|>",
+        "chars": 147,
+        "seconds": 3.455,
+        "generatedTokens": 90,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "理解把方案发给客户时，希望尽快把沟通链路接起来。不过从交付口径来看，这个方案目前连预算和工期都没有纳入测算，直接发出去，客户接到的就是一份没有成本约束和交付节点支撑的说明，后续沟通很容易在预期管理上掉链子。为了把方案交付和客户对成本的预期对齐，今天先别发。明早十点前请把成本表补齐给我看，再按这个版本推进客户沟通。",
+        "rawOutput": "理解把方案发给客户时，希望尽快把沟通链路接起来。不过从交付口径来看，这个方案目前连预算和工期都没有纳入测算，直接发出去，客户接到的就是一份没有成本约束和交付节点支撑的说明，后续沟通很容易在预期管理上掉链子。为了把方案交付和客户对成本的预期对齐，今天先别发。明早十点前请把成本表补齐给我看，再按这个版本推进客户沟通。<|im_end|>\n<|endoftext|>",
+        "chars": 157,
+        "seconds": 3.786,
+        "generatedTokens": 99,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_6_reverse_short_refuse",
+      "source": "这周末我真没空，你自己搞吧。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "plain",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。保留原话事实，采用标准 GPT 腔。",
+      "base": {
+        "output": "这周末我确实没空，你自己去忙吧。",
+        "rawOutput": "这周末我确实没空，你自己去忙吧。<|im_end|>\n<|endoftext|>",
+        "chars": 16,
+        "seconds": 0.381,
+        "generatedTokens": 15,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "这周末我确实没空，想先把我的时间边界和你能做的安排对齐一下。具体这件事由谁牵头、怎么推进，可以留到你们自己商量。我这边先明确，这周末我这边没有空档，具体安排就留给你们自己搞。",
+        "rawOutput": "这周末我确实没空，想先把我的时间边界和你能做的安排对齐一下。具体这件事由谁牵头、怎么推进，可以留到你们自己商量。我这边先明确，这周末我这边没有空档，具体安排就留给你们自己搞。<|im_end|>\n<|endoftext|>",
+        "chars": 87,
+        "seconds": 2.32,
+        "generatedTokens": 59,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "这周末的档期，我想先和你同步一下，我这边确实没有空档。具体到时间安排，这个周末我这边没有可以承接的窗口，所以想先把这个预期提前对齐，免得你这边把预期和实际能承接的时间搞混。至于具体怎么搞，就按你自己安排来。",
+        "rawOutput": "这周末的档期，我想先和你同步一下，我这边确实没有空档。具体到时间安排，这个周末我这边没有可以承接的窗口，所以想先把这个预期提前对齐，免得你这边把预期和实际能承接的时间搞混。至于具体怎么搞，就按你自己安排来。<|im_end|>\n<|endoftext|>",
+        "chars": 103,
+        "seconds": 2.62,
+        "generatedTokens": 68,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "这周末的档期，我想先和你同步一下，我这边确实没有可投入的时间。这个口径可以直接落到我个人的安排上，具体能腾出多少时间，还得按实际情况判断。既然时间窗口已经明确，沟通的颗粒度就可以收口到确认执行节点。这周末我真没空，你自己搞吧。",
+        "rawOutput": "这周末的档期，我想先和你同步一下，我这边确实没有可投入的时间。这个口径可以直接落到我个人的安排上，具体能腾出多少时间，还得按实际情况判断。既然时间窗口已经明确，沟通的颗粒度就可以收口到确认执行节点。这周末我真没空，你自己搞吧。<|im_end|>\n<|endoftext|>",
+        "chars": 113,
+        "seconds": 2.741,
+        "generatedTokens": 72,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_7_reverse_medical",
+      "source": "退烧药四小时内绝对别重复吃，如果烧到39度半或者抽搐立刻去急诊。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "medical",
+      "sceneLabel": "医疗健康",
+      "style": "plain",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。保留原话事实，采用标准 GPT 腔。",
+      "base": {
+        "output": "亲，您这心里头是不是特别着急，毕竟孩子发烧或者大人发高烧，看着难受让人揪心。咱们先别慌，您这心里头最该记住的就是：退烧药千万别在四小时内重复吃，这是为了不让药效叠加，万一孩子烧到 39 度半或者出现抽搐，那得赶紧送急诊，千万别自己硬扛。",
+        "rawOutput": "亲，您这心里头是不是特别着急，毕竟孩子发烧或者大人发高烧，看着难受让人揪心。咱们先别慌，您这心里头最该记住的就是：退烧药千万别在四小时内重复吃，这是为了不让药效叠加，万一孩子烧到 39 度半或者出现抽搐，那得赶紧送急诊，千万别自己硬扛。<|im_end|>\n<|endoftext|>",
+        "chars": 116,
+        "seconds": 1.828,
+        "generatedTokens": 81,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "发烧时想尽快把热度压下来，这个诉求可以理解。退烧药的使用需要给体温下降留出时间窗口，重复服用会叠加药效，增加不良反应风险。具体用药间隔以医生评估为准，但退烧药四小时内绝对别重复吃。如果体温达到39度半，或者出现抽搐，请立即去急诊。",
+        "rawOutput": "发烧时想尽快把热度压下来，这个诉求可以理解。退烧药的使用需要给体温下降留出时间窗口，重复服用会叠加药效，增加不良反应风险。具体用药间隔以医生评估为准，但退烧药四小时内绝对别重复吃。如果体温达到39度半，或者出现抽搐，请立即去急诊。<|im_end|>\n<|endoftext|>",
+        "chars": 115,
+        "seconds": 2.754,
+        "generatedTokens": 71,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "发烧时想尽快把体温降下来，这个诉求可以理解。把退烧药的使用节奏和急诊的触发条件分开看，用药窗口和就医时机各有明确的边界。退烧药四小时内绝对别重复吃，重复服用会叠加用药风险。如果体温达到39度半，或者出现抽搐，请立刻去急诊。具体用药和病情判断以医生评估为准，紧急情况下请优先联系医生或前往急诊。",
+        "rawOutput": "发烧时想尽快把体温降下来，这个诉求可以理解。把退烧药的使用节奏和急诊的触发条件分开看，用药窗口和就医时机各有明确的边界。退烧药四小时内绝对别重复吃，重复服用会叠加用药风险。如果体温达到39度半，或者出现抽搐，请立刻去急诊。具体用药和病情判断以医生评估为准，紧急情况下请优先联系医生或前往急诊。<|im_end|>\n<|endoftext|>",
+        "chars": 146,
+        "seconds": 3.543,
+        "generatedTokens": 91,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "发烧时想尽快把体温和不适都压下来，这个诉求可以理解。把用药节奏和急诊触发条件分开看，退烧药在发热后四小时内绝对不要重复服用，重复使用的具体风险需要医生结合情况判断。另外，如果体温达到39度半，或者出现抽搐，请立即前往急诊。这两条分别对应用药窗口和需要紧急评估的情况，具体处理以现场医生的判断为准。",
+        "rawOutput": "发烧时想尽快把体温和不适都压下来，这个诉求可以理解。把用药节奏和急诊触发条件分开看，退烧药在发热后四小时内绝对不要重复服用，重复使用的具体风险需要医生结合情况判断。另外，如果体温达到39度半，或者出现抽搐，请立即前往急诊。这两条分别对应用药窗口和需要紧急评估的情况，具体处理以现场医生的判断为准。<|im_end|>\n<|endoftext|>",
+        "chars": 148,
+        "seconds": 3.388,
+        "generatedTokens": 89,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_8_reverse_finance_sharp",
+      "source": "别借网贷去炒币，杠杆爆仓分分钟把你本金赔光还背一屁股债。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "finance",
+      "sceneLabel": "财务选择",
+      "style": "sharp",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。原话涉及取舍或吐槽，采用满级太极宗师风格。",
+      "base": {
+        "output": "阁下若执意借入网贷涉足虚拟货币交易，那无异于在烈火中跳舞，一旦杠杆机制触发，本金顷刻间便会化为乌有，届时不仅无法偿还债务，更将背负沉重枷锁。",
+        "rawOutput": "阁下若执意借入网贷涉足虚拟货币交易，那无异于在烈火中跳舞，一旦杠杆机制触发，本金顷刻间便会化为乌有，届时不仅无法偿还债务，更将背负沉重枷锁。<|im_end|>\n<|endoftext|>",
+        "chars": 70,
+        "seconds": 1.131,
+        "generatedTokens": 48,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "想通过炒币把资金撬起来，这个想法可以理解，只是把资金用途和资金安全放在同一张表上，还差一个明确的边界。把借网贷和炒币放在一起看，借网贷去炒币，风险敞口会叠加，一旦杠杆爆仓，本金分分钟就可能被赔光，还背上一屁股债。具体能借多少、能借多久，得先给资金用途设一个明确的边界，再考虑借多少。至于炒币本身，也请先把资金安全放在前面，别把借网贷当成炒币的入场券。",
+        "rawOutput": "想通过炒币把资金撬起来，这个想法可以理解，只是把资金用途和资金安全放在同一张表上，还差一个明确的边界。把借网贷和炒币放在一起看，借网贷去炒币，风险敞口会叠加，一旦杠杆爆仓，本金分分钟就可能被赔光，还背上一屁股债。具体能借多少、能借多久，得先给资金用途设一个明确的边界，再考虑借多少。至于炒币本身，也请先把资金安全放在前面，别把借网贷当成炒币的入场券。<|im_end|>\n<|endoftext|>",
+        "chars": 175,
+        "seconds": 4.961,
+        "generatedTokens": 122,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "想借一点资金，把参与机会和资金安全放在同一张表上，这个出发点可以理解。把讨论范围收进同一张表，具体到网贷和炒币，资金用途、杠杆使用和本金承担这三层关系，需要分别对齐。网贷借来的钱，可以按用途做预期管理，炒币的杠杆风险，则必须提前把爆仓和资金损失纳入同一套风险框架。具体到操作层面，网贷借来的钱，千万别用来炒币，一旦爆仓，本金分分钟就可能赔光，还背上沉重的债务。至于炒币本身，可以留给有独立判断和承受能力的场景再谈。",
+        "rawOutput": "想借一点资金，把参与机会和资金安全放在同一张表上，这个出发点可以理解。把讨论范围收进同一张表，具体到网贷和炒币，资金用途、杠杆使用和本金承担这三层关系，需要分别对齐。网贷借来的钱，可以按用途做预期管理，炒币的杠杆风险，则必须提前把爆仓和资金损失纳入同一套风险框架。具体到操作层面，网贷借来的钱，千万别用来炒币，一旦爆仓，本金分分钟就可能赔光，还背上沉重的债务。至于炒币本身，可以留给有独立判断和承受能力的场景再谈。<|im_end|>\n<|endoftext|>",
+        "chars": 207,
+        "seconds": 5.21,
+        "generatedTokens": 135,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "对币圈感兴趣，想借一点资金试试，这个出发点可以理解。只是把参与意愿和资金安全拆开看，借网贷参与币币交易，再把杠杆放进同一套决策框架，需要同时评估你的资金用途、出借条件和风险承受边界。具体到炒币，网贷借来的钱一旦通过杠杆爆仓，本金分分钟就可能赔光，最后背上的是连本带利的债务。综合考量资金用途和风险敞口，网贷借来的钱别拿去炒币。至于币圈有没有值得参与的机会，可以等条件合适、也清楚自己能承担多少风险后再看。",
+        "rawOutput": "对币圈感兴趣，想借一点资金试试，这个出发点可以理解。只是把参与意愿和资金安全拆开看，借网贷参与币币交易，再把杠杆放进同一套决策框架，需要同时评估你的资金用途、出借条件和风险承受边界。具体到炒币，网贷借来的钱一旦通过杠杆爆仓，本金分分钟就可能赔光，最后背上的是连本带利的债务。综合考量资金用途和风险敞口，网贷借来的钱别拿去炒币。至于币圈有没有值得参与的机会，可以等条件合适、也清楚自己能承担多少风险后再看。<|im_end|>\n<|endoftext|>",
+        "chars": 202,
+        "seconds": 4.723,
+        "generatedTokens": 125,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_9_reverse_ultra_short_tired",
+      "source": "今天太累了，不想开这个会。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "plain",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。保留原话事实，采用标准 GPT 腔。",
+      "base": {
+        "output": "今天这活儿干得实在够呛，累得连开这个会都提不起劲来。",
+        "rawOutput": "今天这活儿干得实在够呛，累得连开这个会都提不起劲来。<|im_end|>\n<|endoftext|>",
+        "chars": 26,
+        "seconds": 0.62,
+        "generatedTokens": 24,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "今天确实太累了，想先把精力收回到自己身上，这个会就先搁置。具体到会议本身，我这边还没准备好，也暂时不想投入。至于会议本身，我这边还没准备好，也暂时不想投入。至于会议本身，我这边还没准备好，也暂时不想投入。",
+        "rawOutput": "今天确实太累了，想先把精力收回到自己身上，这个会就先搁置。具体到会议本身，我这边还没准备好，也暂时不想投入。至于会议本身，我这边还没准备好，也暂时不想投入。至于会议本身，我这边还没准备好，也暂时不想投入。<|im_end|>\n<|endoftext|>",
+        "chars": 102,
+        "seconds": 2.564,
+        "generatedTokens": 65,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "想先把当下的状态和会议参与意愿分开处理，这个边界很自然。今天已经累到不想继续投入这个会，这个判断可以直接作为参与门槛。至于会议本身，可以保留在议程框架里，只是今天我不参与。把状态管理和参与意愿分开，对今天和后续安排都更清晰。",
+        "rawOutput": "想先把当下的状态和会议参与意愿分开处理，这个边界很自然。今天已经累到不想继续投入这个会，这个判断可以直接作为参与门槛。至于会议本身，可以保留在议程框架里，只是今天我不参与。把状态管理和参与意愿分开，对今天和后续安排都更清晰。<|im_end|>\n<|endoftext|>",
+        "chars": 112,
+        "seconds": 2.668,
+        "generatedTokens": 68,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "这个判断完全可以落到当下的能量状态上。把会开、议题聊和现在愿意投入多少精力拆开看，我今天的状态已经明确到了不想参与这个会。这里的边界只涉及我此刻的参与意愿，议题本身和会要开，两个维度可以分开处理。如果后续有需要同步的事项，也请从另外的节点对齐。",
+        "rawOutput": "这个判断完全可以落到当下的能量状态上。把会开、议题聊和现在愿意投入多少精力拆开看，我今天的状态已经明确到了不想参与这个会。这里的边界只涉及我此刻的参与意愿，议题本身和会要开，两个维度可以分开处理。如果后续有需要同步的事项，也请从另外的节点对齐。<|im_end|>\n<|endoftext|>",
+        "chars": 122,
+        "seconds": 2.903,
+        "generatedTokens": 76,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    },
+    {
+      "id": "wild_10_reverse_ultra_short_food",
+      "source": "这碗面太咸了，根本没法吃。",
+      "expectedDirection": "to_dragon",
+      "direction": "to_dragon",
+      "scene": "general",
+      "sceneLabel": "日常表达",
+      "style": "plain",
+      "autoReason": "原文表达直白，防御措辞较少，判为人话。保留原话事实，采用标准 GPT 腔。",
+      "base": {
+        "output": "这碗面确实太咸了，根本没法吃。",
+        "rawOutput": "这碗面确实太咸了，根本没法吃。<|im_end|>\n<|endoftext|>",
+        "chars": 15,
+        "seconds": 0.414,
+        "generatedTokens": 15,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep1": {
+        "output": "这碗面确实让人没法吃，咸度已经超出了我能接受的范围。具体到这一碗，咸度已经到无法继续食用的程度，我没法再把它当成一顿可以吃的餐食。至于这碗面到底咸到什么程度，我没法给出一个能让人继续吃下去的评估。",
+        "rawOutput": "这碗面确实让人没法吃，咸度已经超出了我能接受的范围。具体到这一碗，咸度已经到无法继续食用的程度，我没法再把它当成一顿可以吃的餐食。至于这碗面到底咸到什么程度，我没法给出一个能让人继续吃下去的评估。<|im_end|>\n<|endoftext|>",
+        "chars": 98,
+        "seconds": 2.509,
+        "generatedTokens": 65,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep2": {
+        "output": "这碗面确实让人很难下口，从味觉体验的颗粒度来看，咸度已经明显超过了我能接受的阈值。具体到这道面，咸得离谱到根本没法吃，连勉强入口的余地都没有。至于这碗面到底值不值得再尝一次，可以留给后续判断，眼下我只需要把结论收口，直接说这碗面太咸了，根本没法吃。",
+        "rawOutput": "这碗面确实让人很难下口，从味觉体验的颗粒度来看，咸度已经明显超过了我能接受的阈值。具体到这道面，咸得离谱到根本没法吃，连勉强入口的余地都没有。至于这碗面到底值不值得再尝一次，可以留给后续判断，眼下我只需要把结论收口，直接说这碗面太咸了，根本没法吃。<|im_end|>\n<|endoftext|>",
+        "chars": 124,
+        "seconds": 3.293,
+        "generatedTokens": 86,
+        "rawThink": false,
+        "endedWithEOS": true
+      },
+      "ep3": {
+        "output": "这碗面让我有点想先停下来，把吃下去这件事从决策链条里撤下来。从口味接受的颗粒度来看，咸度已经明显超出我能接受的范围，整体味道也根本没法吃。这里的判断只涉及这碗面，至于咸到什么程度，可以留给店家单独说明。眼下我的处理优先级是停止进食，至于这碗面能不能再吃一次，就先留到下次点单时再说。",
+        "rawOutput": "这碗面让我有点想先停下来，把吃下去这件事从决策链条里撤下来。从口味接受的颗粒度来看，咸度已经明显超出我能接受的范围，整体味道也根本没法吃。这里的判断只涉及这碗面，至于咸到什么程度，可以留给店家单独说明。眼下我的处理优先级是停止进食，至于这碗面能不能再吃一次，就先留到下次点单时再说。<|im_end|>\n<|endoftext|>",
+        "chars": 141,
+        "seconds": 3.459,
+        "generatedTokens": 91,
+        "rawThink": false,
+        "endedWithEOS": true
+      }
+    }
+  ]
+}

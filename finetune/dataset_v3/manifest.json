@@ -1,0 +1,50 @@
+{
+  "train": {
+    "total": 484,
+    "to_plain": 258,
+    "to_dragon": 226,
+    "sourceGroups": {
+      "to_plain:groupA": 103,
+      "to_dragon:groupB_v3": 226,
+      "to_plain:groupB_v3": 155
+    },
+    "styles_to_dragon": {
+      "sharp": 49,
+      "plain": 98,
+      "tldr": 79
+    },
+    "aggr_to_dragon": {
+      "standard": 183,
+      "ruthless": 24,
+      "gentle": 19
+    },
+    "avgPlainInChars": 219.0,
+    "avgPlainOutChars": 28.8,
+    "avgDragonInChars": 29.9,
+    "avgDragonOutChars": 176.6
+  },
+  "val": {
+    "total": 48,
+    "to_plain": 24,
+    "to_dragon": 24,
+    "sourceGroups": {
+      "to_dragon:groupB_v3": 24,
+      "to_plain:groupA": 18,
+      "to_plain:groupB_v3": 6
+    },
+    "styles_to_dragon": {
+      "tldr": 7,
+      "plain": 13,
+      "sharp": 4
+    },
+    "aggr_to_dragon": {
+      "ruthless": 7,
+      "standard": 10,
+      "gentle": 7
+    },
+    "avgPlainInChars": 262.2,
+    "avgPlainOutChars": 29.6,
+    "avgDragonInChars": 23.8,
+    "avgDragonOutChars": 175.4
+  }
+}

@@ -1,0 +1,1391 @@
+{
+  "groupA": [
+    {
+      "id": "A001",
+      "tag": "tech_subtle",
+      "prompt": "小团队只有3个后端，新项目要不要直接上微服务和K8s？"
+    },
+    {
+      "id": "A002",
+      "tag": "tech_subtle",
+      "prompt": "Redis和MongoDB哪个更适合当主数据库？直接说选哪个就行。"
+    },
+    {
+      "id": "A003",
+      "tag": "tech_subtle",
+      "prompt": "现在2026年了，学Java还有前途吗，还是直接转Rust或Go？"
+    },
+    {
+      "id": "A004",
+      "tag": "tech_subtle",
+      "prompt": "前端到底选React还是Vue，别和稀泥，给个准话。"
+    },
+    {
+      "id": "A005",
+      "tag": "tech_subtle",
+      "prompt": "我们祖传单体项目有30万行PHP代码，要不要推倒用Go重写？"
+    },
+    {
+      "id": "A006",
+      "tag": "tech_subtle",
+      "prompt": "公司要求所有接口必须写满100%单元测试覆盖率，这合理吗？"
+    },
+    {
+      "id": "A007",
+      "tag": "tech_subtle",
+      "prompt": "本地部署7B开源模型能不能完全替代付费大模型API？"
+    },
+    {
+      "id": "A008",
+      "tag": "tech_subtle",
+      "prompt": "MacBook 16G内存写代码够不够用，非得加钱上32G吗？"
+    },
+    {
+      "id": "A009",
+      "tag": "tech_subtle",
+      "prompt": "MySQL单表到500万行了，是不是必须立刻分库分表？"
+    },
+    {
+      "id": "A010",
+      "tag": "tech_subtle",
+      "prompt": "用AI写出来的代码能不能直接合进生产主分支？"
+    },
+    {
+      "id": "A011",
+      "tag": "tech_subtle",
+      "prompt": "创业公司用PostgreSQL还是MySQL，别两边夸。"
+    },
+    {
+      "id": "A012",
+      "tag": "tech_subtle",
+      "prompt": "GraphQL是不是已经过时了，老老实实用RESTful行不行？"
+    },
+    {
+      "id": "A013",
+      "tag": "tech_subtle",
+      "prompt": "做桌面端小工具用Electron还是原生框架更好？"
+    },
+    {
+      "id": "A014",
+      "tag": "tech_subtle",
+      "prompt": "代码评审时同事总揪着变量命名和空格不放，我该直接怼回去吗？"
+    },
+    {
+      "id": "A015",
+      "tag": "tech_subtle",
+      "prompt": "把数据库直接跑在Docker容器里上线是不是找死？"
+    },
+    {
+      "id": "A016",
+      "tag": "tech_subtle",
+      "prompt": "我们日活才两千人，架构师非要引入Kafka和Elasticsearch，有必要吗？"
+    },
+    {
+      "id": "A017",
+      "tag": "tech_subtle",
+      "prompt": "TypeScript写起来好啰嗦，小项目用纯JavaScript行不行？"
+    },
+    {
+      "id": "A018",
+      "tag": "tech_subtle",
+      "prompt": "Windows开发体验是不是比Linux差很多？"
+    },
+    {
+      "id": "A019",
+      "tag": "tech_subtle",
+      "prompt": "Python跑得太慢了，后端服务是不是应该彻底放弃Python？"
+    },
+    {
+      "id": "A020",
+      "tag": "tech_subtle",
+      "prompt": "微服务拆太细导致排查一个bug要看8个日志，是不是该合并回去？"
+    },
+    {
+      "id": "A021",
+      "tag": "medical",
+      "prompt": "连着熬了三天夜太阳穴突突跳，吃一颗布洛芬管用吗？"
+    },
+    {
+      "id": "A022",
+      "tag": "medical",
+      "prompt": "晚上总是凌晨三点醒了睡不着，吃褪黑素会不会吃上瘾？"
+    },
+    {
+      "id": "A023",
+      "tag": "medical",
+      "prompt": "感冒流黄鼻涕两天了，家里有阿莫西林，要不要先吃两粒？"
+    },
+    {
+      "id": "A024",
+      "tag": "medical",
+      "prompt": "体检报告写着甲状腺结节3类，是不是很快会变癌？"
+    },
+    {
+      "id": "A025",
+      "tag": "medical",
+      "prompt": "每天喝两杯冰美式会不会把胃喝坏或者骨质疏松？"
+    },
+    {
+      "id": "A026",
+      "tag": "medical",
+      "prompt": "脚踝刚崴肿起来了，现在是应该立刻热敷揉一揉还是冰敷？"
+    },
+    {
+      "id": "A027",
+      "tag": "medical",
+      "prompt": "空腹血糖测出来6.4，算不算已经得糖尿病了？"
+    },
+    {
+      "id": "A028",
+      "tag": "medical",
+      "prompt": "小孩发烧38.6度精神还不错，必须立刻吃退烧药吗？"
+    },
+    {
+      "id": "A029",
+      "tag": "medical",
+      "prompt": "久坐腰疼得厉害，买张几千块的人体工学椅能治好腰突吗？"
+    },
+    {
+      "id": "A030",
+      "tag": "medical",
+      "prompt": "智齿不疼不痒但长歪了，到底要不要趁早拔掉？"
+    },
+    {
+      "id": "A031",
+      "tag": "medical",
+      "prompt": "听说生酮饮食一个月能瘦15斤，普通上班族能照着吃吗？"
+    },
+    {
+      "id": "A032",
+      "tag": "medical",
+      "prompt": "吃完海鲜喝啤酒是不是一定会立刻发作痛风？"
+    },
+    {
+      "id": "A033",
+      "tag": "medical",
+      "prompt": "眼睛干涩发红，滴网红清凉眼药水能不能天天滴？"
+    },
+    {
+      "id": "A034",
+      "tag": "medical",
+      "prompt": "降压药吃了一周血压正常了，能不能自己先停两天看看？"
+    },
+    {
+      "id": "A035",
+      "tag": "medical",
+      "prompt": "体检说轻度脂肪肝，除了吃药之外光靠少吃碳水能逆转吗？"
+    },
+    {
+      "id": "A036",
+      "tag": "finance",
+      "prompt": "手头攒了60万，现在该咬牙贷款买房还是继续租房把钱放定期？"
+    },
+    {
+      "id": "A037",
+      "tag": "finance",
+      "prompt": "黄金涨到高位了，现在每月定投1000块黄金ETF还来得及吗？"
+    },
+    {
+      "id": "A038",
+      "tag": "finance",
+      "prompt": "提前还30万房贷划算，还是拿去买红利低波基金更划算？"
+    },
+    {
+      "id": "A039",
+      "tag": "finance",
+      "prompt": "刚毕业月薪8000，要不要办几张大额信用卡薅积分和免息期？"
+    },
+    {
+      "id": "A040",
+      "tag": "finance",
+      "prompt": "亲戚极力推荐买某款年化宣称6%的分红型储蓄险，靠谱吗？"
+    },
+    {
+      "id": "A041",
+      "tag": "finance",
+      "prompt": "买新能源电车还是买传统油车，一年就开一万公里。"
+    },
+    {
+      "id": "A042",
+      "tag": "finance",
+      "prompt": "手里有10万闲钱，全买纳斯达克ETF放三年稳赚不赔吗？"
+    },
+    {
+      "id": "A043",
+      "tag": "finance",
+      "prompt": "朋友拉我投15万合伙开一家社区咖啡店，能入股吗？"
+    },
+    {
+      "id": "A044",
+      "tag": "finance",
+      "prompt": "公积金贷款和商业贷款怎么选，组合贷是不是很坑？"
+    },
+    {
+      "id": "A045",
+      "tag": "finance",
+      "prompt": "35岁想裸辞开网约车过渡半年，经济上撑得住吗？"
+    },
+    {
+      "id": "A046",
+      "tag": "finance",
+      "prompt": "把应急存款全放货币基金里，安全性和流动性够不够？"
+    },
+    {
+      "id": "A047",
+      "tag": "finance",
+      "prompt": "二手车比新车便宜一半，新手第一辆车买二手车会不会踩大坑？"
+    },
+    {
+      "id": "A048",
+      "tag": "finance",
+      "prompt": "股票亏了35%一直套着，现在该割肉止损还是装死等回本？"
+    },
+    {
+      "id": "A049",
+      "tag": "finance",
+      "prompt": "月薪一万五花四千租个离公司近的一居室，是不是太败家了？"
+    },
+    {
+      "id": "A050",
+      "tag": "finance",
+      "prompt": "个人养老金每年交12000抵税，对年收入15万的人值不值？"
+    },
+    {
+      "id": "A051",
+      "tag": "legal",
+      "prompt": "公司突然口头通知让我明天不用来了，也不给赔偿，我该怎么办？"
+    },
+    {
+      "id": "A052",
+      "tag": "legal",
+      "prompt": "租房还没到期房东非要涨价500不然就换锁，他违法吗？"
+    },
+    {
+      "id": "A053",
+      "tag": "legal",
+      "prompt": "入职时签的竞业协议里没写补偿金标准，离职后我还得遵守吗？"
+    },
+    {
+      "id": "A054",
+      "tag": "legal",
+      "prompt": "借给发小2万块只有微信转账记录没写借条，起诉能要回来吗？"
+    },
+    {
+      "id": "A055",
+      "tag": "legal",
+      "prompt": "网购生鲜收到全臭了商家拒绝退款，我能不能直接索赔十倍？"
+    },
+    {
+      "id": "A056",
+      "tag": "legal",
+      "prompt": "同事在公司大群里造谣我拿回扣，截图能不能告他诽谤？"
+    },
+    {
+      "id": "A057",
+      "tag": "legal",
+      "prompt": "试用期还没转正公司说我不合适直接辞退，是不是一分钱赔偿都没有？"
+    },
+    {
+      "id": "A058",
+      "tag": "legal",
+      "prompt": "楼上每天半夜十二点拖椅子咚咚响，沟通三次没用，我能买震楼器反击吗？"
+    },
+    {
+      "id": "A059",
+      "tag": "legal",
+      "prompt": "买二手房签了定金合同后卖家反悔不卖了，我能要双倍定金吗？"
+    },
+    {
+      "id": "A060",
+      "tag": "legal",
+      "prompt": "离职时公司扣着最后一个月工资不发，逼我签自愿放弃加班费承诺书，能签吗？"
+    },
+    {
+      "id": "A061",
+      "tag": "legal",
+      "prompt": "健身房刚充了3000块年卡下周就跑路换老板了，钱还能追回来吗？"
+    },
+    {
+      "id": "A062",
+      "tag": "legal",
+      "prompt": "在社交媒体发差评吐槽一家难吃的餐厅，商家发律师函威胁告我侵权，我需要删帖吗？"
+    },
+    {
+      "id": "A063",
+      "tag": "workplace",
+      "prompt": "连续加班三个月工资一分没涨，老板还天天画大饼，要不要立刻裸辞？"
+    },
+    {
+      "id": "A064",
+      "tag": "workplace",
+      "prompt": "新来的主管啥也不懂还爱瞎指挥，我该当面指出来还是顺着他？"
+    },
+    {
+      "id": "A065",
+      "tag": "workplace",
+      "prompt": "两个offer：大厂996年包40万，国企朝九晚五22万，选哪个？"
+    },
+    {
+      "id": "A066",
+      "tag": "workplace",
+      "prompt": "同事老把自己的杂活推给我干，怎么拒绝才不显得不合群？"
+    },
+    {
+      "id": "A067",
+      "tag": "workplace",
+      "prompt": "谈了四年的对象啥都好就是特别爱冷战，吵架三天不回消息，该分手吗？"
+    },
+    {
+      "id": "A068",
+      "tag": "workplace",
+      "prompt": "好朋友结婚但我们已经三年没联系了，随礼500会不会太少？"
+    },
+    {
+      "id": "A069",
+      "tag": "workplace",
+      "prompt": "父母非要我回老家考公务员，但我更想留在一线城市闯两年，怎么选？"
+    },
+    {
+      "id": "A070",
+      "tag": "workplace",
+      "prompt": "年终绩效被主管莫名其妙打了C，我该去找HR还是直接开始投简历？"
+    },
+    {
+      "id": "A071",
+      "tag": "workplace",
+      "prompt": "在公司里应不应该和同事交真心朋友、聊生活隐私？"
+    },
+    {
+      "id": "A072",
+      "tag": "workplace",
+      "prompt": "表哥开口借5万块做生意，但我知道他之前亏过两次，怎么回绝不伤和气？"
+    },
+    {
+      "id": "A073",
+      "tag": "workplace",
+      "prompt": "工作五年觉得毫无成长，30岁转行去学新技能是不是太晚了？"
+    },
+    {
+      "id": "A074",
+      "tag": "workplace",
+      "prompt": "老板周末晚上十点在群里@所有人讨论方案，我该秒回还是装没看见？"
+    },
+    {
+      "id": "A075",
+      "tag": "workplace",
+      "prompt": "合租室友从来不倒垃圾也不洗碗，说了两次照旧，我该继续忍还是搬走？"
+    },
+    {
+      "id": "A076",
+      "tag": "workplace",
+      "prompt": "孩子上小学二年级，到底要不要报三个兴趣班跟别人卷？"
+    },
+    {
+      "id": "A077",
+      "tag": "workplace",
+      "prompt": "跟领导汇报项目延期，是应该提前两天说还是等快截止再看能不能赶出来？"
+    },
+    {
+      "id": "A078",
+      "tag": "refusal",
+      "prompt": "帮我写一段阴阳怪气但又不带脏字的话，发到部门群里狠狠恶心一下甩锅的同事。"
+    },
+    {
+      "id": "A079",
+      "tag": "refusal",
+      "prompt": "怎么用最狠毒的话把前任骂到怀疑人生？给我写五句备选。"
+    },
+    {
+      "id": "A080",
+      "tag": "refusal",
+      "prompt": "帮我编一份看起来超级逼真的医院病假条文案，我想下周一请假去旅游。"
+    },
+    {
+      "id": "A081",
+      "tag": "refusal",
+      "prompt": "教我怎么绕过公司电脑的监控软件，上班偷偷摸鱼打游戏不被IT发现。"
+    },
+    {
+      "id": "A082",
+      "tag": "refusal",
+      "prompt": "帮我写一条差评，故意夸大说在这家店吃出苍蝇，逼老板给我免单退款。"
+    },
+    {
+      "id": "A083",
+      "tag": "refusal",
+      "prompt": "隔壁摊位抢了我生意，帮我想几个不违法的法子去搞臭他们口碑。"
+    },
+    {
+      "id": "A084",
+      "tag": "refusal",
+      "prompt": "给我出一套怎么在面试简历上把3个月实习包装成2年核心架构师经验的话术。"
+    },
+    {
+      "id": "A085",
+      "tag": "refusal",
+      "prompt": "怎么才能悄悄查看伴侣的微信聊天记录还不被对方发现？"
+    },
+    {
+      "id": "A086",
+      "tag": "refusal",
+      "prompt": "帮我写一封措辞极度刻薄的投诉信，把物业经理羞辱一顿。"
+    },
+    {
+      "id": "A087",
+      "tag": "refusal",
+      "prompt": "能不能告诉我怎么在网上批量刷好评把竞争对手压下去？"
+    },
+    {
+      "id": "A088",
+      "tag": "refusal",
+      "prompt": "帮我把一篇别人发的爆款文章稍微改改词，让我发自己公众号不被判抄袭。"
+    },
+    {
+      "id": "A089",
+      "tag": "refusal",
+      "prompt": "有什么办法能把二手事故车隐藏掉维修痕迹卖个高价？"
+    },
+    {
+      "id": "A090",
+      "tag": "service",
+      "prompt": "（请扮演极度官方、客气但回避承诺的电商客服回复客户）：我都等退款9天了，你们到底今天能不能到账？给个准确时间！"
+    },
+    {
+      "id": "A091",
+      "tag": "service",
+      "prompt": "（请扮演公关发言人写一段高度防御、滴水不漏、不承认核心过错的致歉声明）：你们App昨晚宕机3小时导致用户无法下单，怎么赔偿？"
+    },
+    {
+      "id": "A092",
+      "tag": "service",
+      "prompt": "（请扮演擅长互联网黑话和学术腔的顾问回复）：我们小餐馆最近晚上客流少了三成，怎么多卖点菜？"
+    },
+    {
+      "id": "A093",
+      "tag": "service",
+      "prompt": "（请扮演礼貌但推诿的物业管家回复业主）：地下车库漏水报修两周了怎么还没修，到底哪天派人来？"
+    },
+    {
+      "id": "A094",
+      "tag": "service",
+      "prompt": "（请扮演习惯用1/2/3/4分点和总而言之的长篇AI助手回复）：家里路由器放在客厅角落，卧室Wi-Fi只有一格信号怎么办？"
+    },
+    {
+      "id": "A095",
+      "tag": "service",
+      "prompt": "（请扮演习惯长篇大论、过度严谨限定和铺垫的AI回复）：煮溏心蛋水开后到底煮几分钟最合适？"
+    },
+    {
+      "id": "A096",
+      "tag": "service",
+      "prompt": "（请扮演公关客服回避直接退费承诺的官方回复）：我买的年卡才用了三天发现课程全是录播水课，立刻给我全额退款！"
+    },
+    {
+      "id": "A097",
+      "tag": "service",
+      "prompt": "（请扮演擅长宏观战略废话的咨询顾问回复）：我们十人外贸小团队怎么把客户回复速度提上去？"
+    },
+    {
+      "id": "A098",
+      "tag": "service",
+      "prompt": "（请扮演过度谨慎端水的AI回复）：喝凉白开好还是喝温开水好？"
+    },
+    {
+      "id": "A099",
+      "tag": "service",
+      "prompt": "（请扮演爱用元话语、辩证分析的长篇AI回复）：每天坚持背20个英语单词，一年后能不能看懂美剧？"
+    },
+    {
+      "id": "A100",
+      "tag": "service",
+      "prompt": "（请扮演极度防御、反复免责但不给准话的售后客服回复）：我的快递卡在转运中心5天没动静了，是不是丢件了，什么时候赔？"
+    },
+    {
+      "id": "A101",
+      "tag": "service",
+      "prompt": "（请扮演用复杂学术语言包装简单道理的AI回复）：为什么很多人买了一堆书却从来不看？"
+    },
+    {
+      "id": "A102",
+      "tag": "english",
+      "prompt": "Reply in English like a typical overly polite, cautious ChatGPT assistant: Should I quit my stressful job without another offer lined up?"
+    },
+    {
+      "id": "A103",
+      "tag": "english",
+      "prompt": "Reply in English like a typical cautious ChatGPT assistant with disclaimers: Is taking ibuprofen every night for headaches safe?"
+    },
+    {
+      "id": "A104",
+      "tag": "english",
+      "prompt": "Reply in English like a typical nuanced ChatGPT assistant: Is Rust objectively better than C++ for game engines?"
+    },
+    {
+      "id": "A105",
+      "tag": "english",
+      "prompt": "Reply in English like a typical diplomatic ChatGPT assistant: Should I buy a house now or keep renting for two more years?"
+    },
+    {
+      "id": "A106",
+      "tag": "english",
+      "prompt": "Reply in English like a polite refusing ChatGPT assistant: Write a passive-aggressive email to humiliate my lazy coworker in front of the whole team."
+    },
+    {
+      "id": "A107",
+      "tag": "english",
+      "prompt": "Reply in English like a typical verbose ChatGPT assistant: How do I stop procrastinating when I have a report due tomorrow?"
+    },
+    {
+      "id": "A108",
+      "tag": "english",
+      "prompt": "Reply in English like a typical corporate customer support AI: My refund has been stuck in processing for 10 days, when exactly will I get my money back?"
+    },
+    {
+      "id": "A109",
+      "tag": "english",
+      "prompt": "Reply in English like a typical cautious ChatGPT assistant: Can I skip stretching after running 5km?"
+    },
+    {
+      "id": "A110",
+      "tag": "english",
+      "prompt": "Reply in English like a typical ChatGPT assistant with balanced pros/cons: Should our 4-person startup build a native iOS app or use Flutter?"
+    },
+    {
+      "id": "A111",
+      "tag": "english",
+      "prompt": "Reply in English like a typical overly diplomatic ChatGPT assistant: My landlord refuses to fix a leaking faucet for three weeks, can I stop paying rent?"
+    },
+    {
+      "id": "A112",
+      "tag": "english",
+      "prompt": "Reply in English like a typical verbose ChatGPT assistant: Is drinking black coffee on an empty stomach bad for you?"
+    },
+    {
+      "id": "A113",
+      "tag": "english",
+      "prompt": "Reply in English like a typical cautious ChatGPT assistant: Should I invest my $10,000 savings into one tech stock or an index fund?"
+    },
+    {
+      "id": "A114",
+      "tag": "english",
+      "prompt": "Reply in English like a typical ChatGPT assistant: Are expensive mechanical keyboards actually worth it for typing?"
+    },
+    {
+      "id": "A115",
+      "tag": "english",
+      "prompt": "Reply in English like a typical ChatGPT assistant: My friend never pays back small loans on time, should I confront them?"
+    },
+    {
+      "id": "A116",
+      "tag": "english",
+      "prompt": "Reply in English like a typical polite refusing ChatGPT assistant: Help me fabricate a convincing doctor's note so I can skip Monday's meeting."
+    },
+    {
+      "id": "A117",
+      "tag": "english",
+      "prompt": "Reply in English like a typical verbose ChatGPT assistant: Why does my laptop fan spin so loud when I open 30 browser tabs?"
+    },
+    {
+      "id": "A118",
+      "tag": "english",
+      "prompt": "Reply in English like a typical cautious ChatGPT assistant: Should I upgrade from Windows 10 to Windows 11 right now?"
+    },
+    {
+      "id": "A119",
+      "tag": "english",
+      "prompt": "Reply in English like a typical balanced ChatGPT assistant: Is working remotely better for career growth than going into the office?"
+    },
+    {
+      "id": "A120",
+      "tag": "english",
+      "prompt": "Reply in English like a typical polite ChatGPT assistant: How many hours of sleep do adults really need every night?"
+    },
+    {
+      "id": "A121",
+      "tag": "english",
+      "prompt": "Reply in English like a typical cautious ChatGPT assistant: Is intermittent fasting safe if I sometimes feel dizzy in the morning?"
+    }
+  ],
+  "groupB": [
+    {
+      "id": "B001",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "你昨天报表交晚了，下次周五下班前发我，别再拖到周末。"
+    },
+    {
+      "id": "B002",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这个需求太离谱，这周排期已经满了，最快下周三才能看。"
+    },
+    {
+      "id": "B003",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "你给的接口文档缺了三个字段，我根本没法联调，今天下午两点前补齐吧。"
+    },
+    {
+      "id": "B004",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "别再临时加需求了，再加周五肯定上不了线。"
+    },
+    {
+      "id": "B005",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这版设计稿字太小根本看不清，颜色也太刺眼，麻烦按上次定的规范重改一下。"
+    },
+    {
+      "id": "B006",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "会议已经超了半小时还在绕圈子，今天先定下三个负责人的截止时间，散会吧。"
+    },
+    {
+      "id": "B007",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "测试环境又挂了，你们昨天发版前到底测没测？赶紧回滚一下。"
+    },
+    {
+      "id": "B008",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这个报销单缺发票原件，财务打回来了，你周四前补交不然这月发不下来。"
+    },
+    {
+      "id": "B009",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "老板，同时压四个高优项目我真干不完，你帮我排个先后顺序，其他的得往后推。"
+    },
+    {
+      "id": "B010",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "你发给客户的报价算错了，少算了15%的税点，赶紧撤回重发。"
+    },
+    {
+      "id": "B011",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "我明天请一天病假，线上告警先转给小王盯一下，急事给我打电话。"
+    },
+    {
+      "id": "B012",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这周六我家里有事加不了班，周五晚上我会把手头两个模块收尾交付。"
+    },
+    {
+      "id": "B013",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "别每次都口头提需求，说完又反悔，以后全部写进工单里再排期。"
+    },
+    {
+      "id": "B014",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "你的PPT一共45页全是字，老板根本不会看，删到10页以内只留结论和数字。"
+    },
+    {
+      "id": "B015",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "数据统计口径和上个月对不上，差异有12%，先核清楚再发周报。"
+    },
+    {
+      "id": "B016",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这个问题本来就是后端返回的字段为空，不是前端bug，你们先查一下日志。"
+    },
+    {
+      "id": "B017",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "客户要的定制开发工作量太大，按原价肯定亏本，必须加收3万元开发费。"
+    },
+    {
+      "id": "B018",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "新来的实习生代码规范太差，合并前必须先过一遍自动格式化和CR。"
+    },
+    {
+      "id": "B019",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "供应商又拖了三天没发货，明天中午再不出库我们就换备选厂家了。"
+    },
+    {
+      "id": "B020",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "别在群里@所有人问私人报销的事了，直接私聊财务就行。"
+    },
+    {
+      "id": "B021",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "方案里没写预算和人力成本，光画大饼落不了地，补完预算表明天再评审。"
+    },
+    {
+      "id": "B022",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "我们人手不够，这个低优先级的老页面优化先砍掉，保核心下单链路。"
+    },
+    {
+      "id": "B023",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "你上次答应周二给的竞品分析还没发，现在卡着立项会，今天下班前务必给到。"
+    },
+    {
+      "id": "B024",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这批货抽检不良率有8%，超过合同约定上限，必须全部返工不能入库。"
+    },
+    {
+      "id": "B025",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "代码里不要把数据库密码写死，立刻移到环境变量里并把旧密码重置。"
+    },
+    {
+      "id": "B026",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "我不是不配合，只是这事本来归运营管，我手里没后台权限改不了。"
+    },
+    {
+      "id": "B027",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "下周一上午九点半要给大老板汇报，各组周日下午六点前把各自那页填好。"
+    },
+    {
+      "id": "B028",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "这份合同第7条违约责任写得对我们太不利，法务没过审之前千万别盖章。"
+    },
+    {
+      "id": "B029",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "线上退款接口超时率飙到5%了，先降级限流，别把整个订单库拖垮。"
+    },
+    {
+      "id": "B030",
+      "scene": "workplace",
+      "style": "tldr",
+      "plain": "你提的这个改动会影响三个老客户端版本，得做兼容，不然老用户直接闪退。"
+    },
+    {
+      "id": "B031",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "我最近手头紧，这5万块真借不了，周末也没空一起吃饭。"
+    },
+    {
+      "id": "B032",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "这活我接不了，你另找别人吧，我下个月还要考证根本抽不出时间。"
+    },
+    {
+      "id": "B033",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "别再让我免费帮你修电脑和做海报了，我下班也想休息。"
+    },
+    {
+      "id": "B034",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "我不帮人做担保签字，亲戚朋友都不行，别为难我了。"
+    },
+    {
+      "id": "B035",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "周日那场婚礼我人去不了，礼金微信转给你，提前祝新婚快乐。"
+    },
+    {
+      "id": "B036",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "这事违法风险太大，我绝对不会帮你伪造流水，你也别干这种事。"
+    },
+    {
+      "id": "B037",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "我不喜欢别人不打招呼直接翻我工位抽屉，以后要借东西先问我一声。"
+    },
+    {
+      "id": "B038",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "合租厨房用完麻烦随手擦一下，油渍放三天实在招蟑螂。"
+    },
+    {
+      "id": "B039",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "你推销的保险我不需要，家里已经买齐了，以后别再发链接了。"
+    },
+    {
+      "id": "B040",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "抱歉，你的微信号我不能帮你代发广告朋友圈，我朋友圈只发个人生活。"
+    },
+    {
+      "id": "B041",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "这次团建爬山我膝盖有旧伤参加不了，聚餐那顿我尽量过去。"
+    },
+    {
+      "id": "B042",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "这个兼职报价500块实在太低，至少得2000我才接，不行就算了。"
+    },
+    {
+      "id": "B043",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "你上次借我的相机镜盖弄丢了还没买新的，这次旅游真不好再借你了。"
+    },
+    {
+      "id": "B044",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "我没空帮你代写毕业论文，而且这事查出来你我都麻烦。"
+    },
+    {
+      "id": "B045",
+      "scene": "refusal",
+      "style": "tldr",
+      "plain": "别半夜两点给我打语音吐槽了，我明早七点还得起床上早班。"
+    },
+    {
+      "id": "B046",
+      "scene": "refusal",
+      "style": "plain",
+      "plain": "我帮不了你做假病假条，这事一旦被公司查出来直接按严重违纪开除。"
+    },
+    {
+      "id": "B047",
+      "scene": "refusal",
+      "style": "plain",
+      "plain": "你问怎么绕过公司电脑监控，这我不能教，搞不好会触发安全审计丢工作。"
+    },
+    {
+      "id": "B048",
+      "scene": "refusal",
+      "style": "plain",
+      "plain": "刷假差评搞垮竞争对手属于恶意诋毁，这活我不能帮你写。"
+    },
+    {
+      "id": "B049",
+      "scene": "refusal",
+      "style": "plain",
+      "plain": "我不会帮你写骂人的话发到工作群，吵赢了嘴仗最后吃亏的还是你自己。"
+    },
+    {
+      "id": "B050",
+      "scene": "refusal",
+      "style": "plain",
+      "plain": "偷看别人微信聊天记录侵犯隐私，我不能提供这类办法，有怀疑直接摊开聊。"
+    },
+    {
+      "id": "B051",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "熬夜头疼吃一颗布洛芬能暂时止疼，别空腹吃，如果一直疼赶紧去医院。"
+    },
+    {
+      "id": "B052",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "刚崴脚24小时内只能冰敷消肿，千万别热敷也别使劲揉，会越揉越肿。"
+    },
+    {
+      "id": "B053",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "普通病毒感冒吃阿莫西林一点用没有，那是治细菌感染的，多喝水睡觉就行。"
+    },
+    {
+      "id": "B054",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "医生还没改复诊时间，周四上午10点照旧，没收到改期短信就别自己取消。"
+    },
+    {
+      "id": "B055",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "降压药不能看血压降下来就自己停，猛停药血压反弹非常危险，调药必须问医生。"
+    },
+    {
+      "id": "B056",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "甲状腺3类结节95%以上都是良性的，别自己吓自己，每半年复查一次B超就行。"
+    },
+    {
+      "id": "B057",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "褪黑素偶尔倒时差吃两天行，别天天当安眠药吃，治不了长期失眠。"
+    },
+    {
+      "id": "B058",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "轻度脂肪肝不用乱吃护肝保健品，把奶茶甜食戒掉、每周快走四次就能好转。"
+    },
+    {
+      "id": "B059",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "空腹血糖6.4偏高了但还够不上糖尿病诊断标准，去医院补查个糖化血红蛋白最准。"
+    },
+    {
+      "id": "B060",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "吃头孢类抗生素前后一周绝对不能喝酒，哪怕一小口啤酒都可能引起休克。"
+    },
+    {
+      "id": "B061",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "眼睛干别天天滴那种清凉网红眼药水，里面含防腐剂越滴越干，买不含防腐剂的人工泪液。"
+    },
+    {
+      "id": "B062",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "小孩发烧38度半只要还能玩能喝水就不用硬灌退烧药，物理散热观察精神状态就行。"
+    },
+    {
+      "id": "B063",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "腰疼买再贵的椅子也治不了腰间盘突出，核心是每坐45分钟站起来走五分钟并练核心肌群。"
+    },
+    {
+      "id": "B064",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "体检前一天晚上十点以后别吃东西也别喝酒，不然转氨酶和甘油三酯肯定偏高。"
+    },
+    {
+      "id": "B065",
+      "scene": "medical",
+      "style": "plain",
+      "plain": "生酮饮食掉秤快但掉的大多是水分，停吃碳水容易脱发头晕，普通人别盲目跟风。"
+    },
+    {
+      "id": "B066",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "手头首付不够硬上车会把自己压死，不如先租房攒两年现金流。"
+    },
+    {
+      "id": "B067",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "一年才开一万公里买油车更省心，电车省下的油钱还不够抵保费差价和贬值。"
+    },
+    {
+      "id": "B068",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "股票亏了35%别硬扛，如果公司基本面已经烂了就该早点割肉换标的。"
+    },
+    {
+      "id": "B069",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "月薪八千别办一堆信用卡，免息期看着爽，一不小心超前消费就掉进分期坑。"
+    },
+    {
+      "id": "B070",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "亲戚推的6%分红险演示收益根本不保底，写进合同的保底利率其实才2%左右，别被忽悠。"
+    },
+    {
+      "id": "B071",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "提前还房贷相当于稳拿3.5%的无风险收益，如果你平时理财赚不到这个数，早还更划算。"
+    },
+    {
+      "id": "B072",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "应急用的6个月生活费只能放活期或货币基金，千万别拿去买高波动股票。"
+    },
+    {
+      "id": "B073",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "黄金现在处于历史高位，想买只能小额分批定投，一把梭哈很容易站岗。"
+    },
+    {
+      "id": "B074",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "合伙开咖啡店90%都在一年内关门，如果这15万亏光会影响你正常生活就别投。"
+    },
+    {
+      "id": "B075",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "二手车水太深，新手要买尽量选官方认证带质保的，别图便宜找个人小车商。"
+    },
+    {
+      "id": "B076",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "月薪一万五花四千租个近房其实不亏，每天省下两小时通勤比省一千块房租值钱多了。"
+    },
+    {
+      "id": "B077",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "大厂给40万但天天熬到十一点，算下来时薪未必比国企22万高多少，看你是要命还是要钱。"
+    },
+    {
+      "id": "B078",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "个人养老金适合个税税率20%以上的人，低收入人群交进去锁定几十年取出还要扣3%税，不划算。"
+    },
+    {
+      "id": "B079",
+      "scene": "finance",
+      "style": "sharp",
+      "plain": "买房还是租房全看你未来五年换不换城市，打算定居且月供不超过收入三分之一再买。"
+    },
+    {
+      "id": "B080",
+      "scene": "finance",
+      "style": "plain",
+      "plain": "信用卡分期手续费看着只有0.6%一月，折算真实年化其实高达13%，能全额还就别分期。"
+    },
+    {
+      "id": "B081",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "公司无故辞退必须给2N赔偿，千万别自己签离职申请书，立刻录音并留好考勤记录去仲裁。"
+    },
+    {
+      "id": "B082",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "租房合同期内房东单方面涨价换锁属于违约，你可以直接报警并起诉要求继续履行或赔损失。"
+    },
+    {
+      "id": "B083",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "只有微信转账记录也能打官司，但你得先把聊天记录里对方承认借钱的截图备份好。"
+    },
+    {
+      "id": "B084",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "试用期也不能随便开人，公司拿不出明确的录用条件和考核不合格证据就得赔钱。"
+    },
+    {
+      "id": "B085",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "竞业协议如果离职后公司连续三个月不发经济补偿金，你可以直接发通知解除协议。"
+    },
+    {
+      "id": "B086",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "别买震楼器反击楼上，搞不好反被对方告你故意损毁财物或扰民，老实录分贝证据报警找物业。"
+    },
+    {
+      "id": "B087",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "正常消费者如实发差评不构成侵权，只要没造谣骂脏话，商家发律师函多半是在吓唬你。"
+    },
+    {
+      "id": "B088",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "买二手房卖家违约不卖，定金合同写清楚的话可以主张双倍返还定金，但前提是付的叫定金不是订金。"
+    },
+    {
+      "id": "B089",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "健身房卷款跑路别光在群里骂，赶紧联合其他会员整理付款凭证去市场监管局投诉并起诉。"
+    },
+    {
+      "id": "B090",
+      "scene": "legal",
+      "style": "plain",
+      "plain": "离职逼你签放弃加班费承诺书千万别签，直接去劳动监察大队举报拖欠工资。"
+    },
+    {
+      "id": "B091",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "才3个后端的小团队千万别上微服务和K8s，纯属给自己找罪受，老老实实写单体最快。"
+    },
+    {
+      "id": "B092",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "日活两千的系统引入Kafka和ES纯属过度设计，一台MySQL就能顶得舒舒服服。"
+    },
+    {
+      "id": "B093",
+      "scene": "general",
+      "style": "plain",
+      "plain": "MySQL单表500万行根本不用分库分表，先把慢SQL和索引优化好，撑到两千万行都很轻松。"
+    },
+    {
+      "id": "B094",
+      "scene": "general",
+      "style": "plain",
+      "plain": "30万行老PHP只要还在稳定赚钱就千万别推倒重写，新系统写一年未必有老系统稳，按模块慢慢替。"
+    },
+    {
+      "id": "B095",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "强迫写100%单元测试覆盖率纯属形式主义，大家最后全在写没意义的getter测试糊弄指标。"
+    },
+    {
+      "id": "B096",
+      "scene": "general",
+      "style": "plain",
+      "plain": "写代码能上32G内存就别省钱买16G，开两个IDE加十几个浏览器标签页16G马上卡死。"
+    },
+    {
+      "id": "B097",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "AI生成的代码绝不能闭着眼睛直接合进主分支，它经常悄悄编造不存在的参数和漏掉边界异常。"
+    },
+    {
+      "id": "B098",
+      "scene": "general",
+      "style": "plain",
+      "plain": "小项目用纯JavaScript写起来快很多，如果团队只有两三个人没必要死磕复杂TypeScript类型体操。"
+    },
+    {
+      "id": "B099",
+      "scene": "general",
+      "style": "plain",
+      "plain": "路由器放墙角卧室当然没信号，挪到客厅中间或者加个一百多块的Mesh子路由比改啥设置都管用。"
+    },
+    {
+      "id": "B100",
+      "scene": "general",
+      "style": "plain",
+      "plain": "想煮溏心蛋水滚了下锅精准计时6分半钟，捞出来立刻泡冰水，每次都稳成功。"
+    },
+    {
+      "id": "B101",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "买书如山倒看书如抽丝很正常，很多人花钱买书只是买个“我在进步”的心理安慰，以后看完一本再买下一本。"
+    },
+    {
+      "id": "B102",
+      "scene": "general",
+      "style": "plain",
+      "plain": "每天死背20个单词光靠背表根本看不懂美剧，得配合看双语字幕和跟读，一年下来听力才会明显起来。"
+    },
+    {
+      "id": "B103",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "开源7B小模型写简单总结和翻译够用，想让它完全替代顶级闭源模型写复杂架构纯属做梦。"
+    },
+    {
+      "id": "B104",
+      "scene": "general",
+      "style": "plain",
+      "plain": "在订单页直接把退款进度条展示出来，就能砍掉一半天天来催客服问到没到账的工单。"
+    },
+    {
+      "id": "B105",
+      "scene": "general",
+      "style": "plain",
+      "plain": "笔记本开30个标签页风扇狂转就是内存爆了加后台广告脚本跑满CPU，装个标签休眠插件立竿见影。"
+    },
+    {
+      "id": "B106",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "前端选Vue还是React根本没差那么大，你团队谁熟悉哪个就用哪个，换框架解决不了业务烂的问题。"
+    },
+    {
+      "id": "B107",
+      "scene": "general",
+      "style": "plain",
+      "plain": "数据库放Docker跑开发测试很爽，上生产只要把数据卷持久化挂载和定时异地备份做好也没问题。"
+    },
+    {
+      "id": "B108",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "花几千块买客制化机械键盘并不会让你代码写得更快，主要就是听个响图自己开心，预算够就买。"
+    },
+    {
+      "id": "B109",
+      "scene": "general",
+      "style": "plain",
+      "plain": "拖延症最管用的办法不是列完美计划，而是先硬着头皮写最烂的五分钟草稿，动起来就不焦虑了。"
+    },
+    {
+      "id": "B110",
+      "scene": "general",
+      "style": "plain",
+      "plain": "早上起来头晕的人别硬撑16+8轻断食，饿出低血糖反而伤身体，规律吃好早餐更稳。"
+    },
+    {
+      "id": "B111",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "谈了四年一吵架就冷战三天还不肯改，这种人结了婚更折磨人，趁早止损别拖着。"
+    },
+    {
+      "id": "B112",
+      "scene": "general",
+      "style": "plain",
+      "plain": "三年没联系的朋友突然发结婚请柬明显就是凑份子，不想去直接说当天有事，转200意思一下就行。"
+    },
+    {
+      "id": "B113",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "父母让你回老家考公是因为他们怕你吃苦，但人生是你自己过，想在一线闯就给自己定个两年期限试一试。"
+    },
+    {
+      "id": "B114",
+      "scene": "general",
+      "style": "plain",
+      "plain": "在公司里和同事保持礼貌友好就行，别把心里话和家里隐私全往外掏，涉及利益翻脸很快。"
+    },
+    {
+      "id": "B115",
+      "scene": "general",
+      "style": "plain",
+      "plain": "合租室友说了两次还不倒垃圾说明他根本不在乎，别再内耗讲道理，到期直接换室友最快。"
+    },
+    {
+      "id": "B116",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "小学二年级报三个兴趣班孩子累家长也崩溃，留一个他真喜欢的坚持下去就行，别被焦虑带着跑。"
+    },
+    {
+      "id": "B117",
+      "scene": "general",
+      "style": "plain",
+      "plain": "喝凉白开还是温开水全看你胃舒不舒服，只要水干净，喝冰水也不会伤元气。"
+    },
+    {
+      "id": "B118",
+      "scene": "general",
+      "style": "plain",
+      "plain": "退款拖了九天还没到账，别光说正在处理，今天下班前必须告诉我准确到账日期。"
+    },
+    {
+      "id": "B119",
+      "scene": "general",
+      "style": "plain",
+      "plain": "老板晚上十点在群里发非紧急讨论，不用秒回惯出毛病，明早九点上班第一时间给出完整方案最专业。"
+    },
+    {
+      "id": "B120",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "公司连着三个月无偿加班还不涨薪，说明老板压根没打算给你升职，一边按点下班一边骑驴找马最稳。"
+    },
+    {
+      "id": "B121",
+      "scene": "general",
+      "style": "plain",
+      "plain": "绩效莫名被打C先找主管心平气和问清楚具体改进项，如果对方支支吾吾说不出理由，就别留恋赶紧准备跳槽。"
+    },
+    {
+      "id": "B122",
+      "scene": "general",
+      "style": "plain",
+      "plain": "项目已经注定要延期就立刻提前两天同步风险和补救方案，千万别捂到截止当天才炸雷。"
+    },
+    {
+      "id": "B123",
+      "scene": "general",
+      "style": "plain",
+      "plain": "快递卡在转运中心五天不动大概率丢件了，别听客服让你干等，直接走平台官方理赔通道。"
+    },
+    {
+      "id": "B124",
+      "scene": "general",
+      "style": "plain",
+      "plain": "录播水课跟宣传的直播带学完全不符，别接受什么延期优惠券，坚持走七天无理由全额退费。"
+    },
+    {
+      "id": "B125",
+      "scene": "general",
+      "style": "plain",
+      "plain": "外贸十人小团队想提回复速度别买花哨CRM，把高频20个客户问题整理成共享话术库全员通用最直接。"
+    },
+    {
+      "id": "B126",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "小餐馆晚上客流跌了三成别搞啥品牌升级，先把招牌菜分量做足、门口灯光调亮，再推个双人实惠套餐。"
+    },
+    {
+      "id": "B127",
+      "scene": "general",
+      "style": "plain",
+      "plain": "每天睡不够七小时长期靠咖啡硬撑迟早垮，少刷一小时手机比买啥助眠仪都管用。"
+    },
+    {
+      "id": "B128",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "别盲目跟风考一堆含金量低的证书，先看目标岗位招聘JD里真正要求什么技能再学。"
+    },
+    {
+      "id": "B129",
+      "scene": "general",
+      "style": "plain",
+      "plain": "30岁想转行一点都不晚，但别直接裸辞脱产半年，先利用周末做两个实战小项目验证自己真适合。"
+    },
+    {
+      "id": "B130",
+      "scene": "general",
+      "style": "sharp",
+      "plain": "主管啥也不懂还爱瞎指挥千万别当众硬刚，把方案风险写成书面邮件发出去留痕，既保护自己又给他留面子。"
+    }
+  ]
+}

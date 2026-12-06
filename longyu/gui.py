@@ -1,0 +1,564 @@
+"""白龙双向翻译工作台。所有窗口、文本和剪贴板操作均在 Tk 主线程中完成。"""
+
+from contextlib import suppress
+from queue import Empty, SimpleQueue
+import threading
+import time
+import tkinter as tk
+from tkinter import ttk
+
+from . import APP_NAME, storage
+from .ai_providers import ProviderError, translate_request
+from .engine import DIRECTIONS, count_characters
+from .gui_theme import DeskTheme, Ornament, Plaque, asset_path, badge_image, button, enable_high_dpi, frame, label
+from .local_model import detect_local_model_environment, get_local_model_runtime
+from .report import DIRECTION_NAMES, STYLE_NAMES_BY_DIRECTION
+
+
+SOURCE_HINT = "粘贴 GPT 的话，或输入一句大白话……（自动识别方向，Ctrl+Enter 翻译）"
+ENGINE_NAMES = {"local_model": "内置小模型"}
+
+
+def _probe(mailbox, mode="local_model", force=False):
+    try:
+        environment = detect_local_model_environment(probe_devices=True, force_probe=force)
+    except Exception:
+        environment = {"available": False, "models": [], "reason": "探测未完成，请重新检测。"}
+    mailbox.put(("probe", mode, environment))
+
+
+def _translate(mailbox, event, source, options, stopping):
+    try:
+        if stopping is not None:
+            stopping.join()
+        if event.is_set():
+            return
+        result = translate_request(source, cancel_event=event, **options)
+    except ProviderError as exc:
+        mailbox.put(("error", event, str(exc)))
+    except Exception:
+        mailbox.put(("error", event, "引擎未能完成翻译，请检查引擎设置。"))
+    else:
+        mailbox.put(("result", event, result))
+
+
+def _stop_model():
+    get_local_model_runtime().stop()
+
+
+class Workbench:
+    def __init__(self, root, data_dir=None):
+        self.root, self.data_dir = root, data_dir
+        startup_error = ""
+        try:
+            self.settings = storage.load_settings(data_dir, desktop=True)
+        except OSError as exc:
+            self.settings = storage.DESKTOP_DEFAULTS.copy()
+            startup_error = str(exc)
+        self.theme = DeskTheme(root)
+        self.theme.apply(self.settings["theme"])
+        self.direction = tk.StringVar(root, "auto")
+        self.count = tk.StringVar(root, "0 字")
+        self.notice = tk.StringVar(root)
+        self.notice_ink = "muted"
+        self.source = ""
+        self.result = self.active = self.stopping = self.dialog = None
+        self.closing = False
+        self.workers = []
+        self.mailbox = SimpleQueue()
+        self.environments = {}
+        self.probing = set()
+        self.timers = {}
+
+        root.title(APP_NAME)
+        px = self.theme.px
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        min_w = px(820) if sw >= px(820) else round(sw * .9)
+        min_h = px(540) if sh >= px(540) else round(sh * .9)
+        w = max(min_w, min(px(1080), round(sw * .9)))
+        h = max(min_h, min(px(700), round(sh * .9)))
+        root.minsize(min_w, min_h)
+        root.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
+        with suppress(tk.TclError):
+            root.iconbitmap(default=str(asset_path("app_icon.ico")))
+        self.seal = badge_image(root, self.theme.scale)
+        self.page = frame(root, "Paper", padding=(px(26), px(20), px(26), px(13)))
+        self.page.pack(fill="both", expand=True)
+        self.page.columnconfigure(0, weight=1)
+        self.page.rowconfigure(2, weight=1)
+        self._header()
+        self._controls()
+        self.panes = ttk.Panedwindow(self.page, orient="horizontal")
+        self.panes.grid(row=2, column=0, sticky="nsew")
+        self._card(True)
+        self._card(False)
+        self.panes.bind("<Configure>", self._initial_sash)
+        self._footer()
+        self._wire_shortcuts()
+        self._paint()
+        self._show_result(None)
+        self._sync_source()
+        self._ensure_probe("local_model")
+        self._later("mail", 35, self._poll)
+        self.need_focus = True
+        root.bind("<Map>", self._mapped, add=True)
+        root.bind("<Destroy>", self._destroyed, add=True)
+        root.protocol("WM_DELETE_WINDOW", self.close)
+        self.editor.focus_set()
+        if startup_error:
+            self.toast(startup_error, gentle=True)
+
+    def _header(self):
+        px = self.theme.px
+        row = frame(self.page, "Paper")
+        row.grid(row=0, column=0, sticky="ew")
+        row.columnconfigure(4, weight=1)
+        label(row, surface="Paper", image=self.seal).grid(row=0, column=0, padx=(0, px(12)))
+        self.rule_left = Ornament(row, self.theme, "left", 25)
+        self.rule_left.grid(row=0, column=1)
+        label(row, APP_NAME, "Title", "Paper").grid(row=0, column=2, padx=px(8))
+        self.rule_right = Ornament(row, self.theme, "right", 32)
+        self.rule_right.grid(row=0, column=3, columnspan=2, sticky="ew", padx=(0, px(17)))
+        self.pill = Plaque(row, self.theme, "engine", command=self.open_settings)
+        self.pill.grid(row=0, column=5)
+        self.theme_button = button(row, "", self.toggle_theme, "Nav")
+        self.theme_button.grid(row=0, column=6, padx=(px(6), 0))
+
+    def _controls(self):
+        px = self.theme.px
+        row = frame(self.page, "Paper")
+        row.grid(row=1, column=0, sticky="ew", pady=(px(22), px(16)))
+        self.plates = {}
+        for i, key in enumerate(DIRECTIONS):
+            plate = Plaque(row, self.theme, "direction", DIRECTION_NAMES[key],
+                           lambda name=key: self.set_direction(name))
+            plate.pack(side="left", padx=(0, px(4)))
+            self.plates[key] = plate
+            for sequence, step in (("<Left>", -1), ("<Right>", 1)):
+                target = DIRECTIONS[(i + step) % len(DIRECTIONS)]
+                plate.bind(sequence, lambda e, name=target: self._focus_plate(name))
+        self.swap_button = button(row, "⇄ 互换", self.swap, "Nav")
+        self.swap_button.pack(side="left", padx=(px(7), 0))
+        self.go = button(row, "翻译", self.translate, "Action")
+        self.go.pack(side="right")
+        self.stop_button = button(row, "取消", self.cancel, "Cancel")
+
+    def _card(self, editable):
+        px = self.theme.px
+        border = frame(self.panes, "Border", padding=1)
+        self.panes.add(border, weight=1)
+        card = frame(border, padding=(px(16), px(13), px(16), px(13)))
+        card.pack(fill="both", expand=True)
+        card.columnconfigure(0, weight=1)
+        card.rowconfigure(2, weight=1)
+        head = frame(card)
+        head.grid(row=0, column=0, sticky="ew")
+        head.columnconfigure(1, weight=1)
+        label(head, "◇ 原文" if editable else "◇ 译文", "Heading").grid(row=0, column=0, sticky="w")
+        if editable:
+            label(head, textvariable=self.count, kind="Small").grid(row=0, column=1, sticky="w", padx=px(9))
+            self.paste_button = button(head, "粘贴", self.paste)
+            self.paste_button.grid(row=0, column=2)
+            self.clear_button = button(head, "清空", self.clear)
+            self.clear_button.grid(row=0, column=3)
+        else:
+            self.status = Plaque(head, self.theme, "status")
+            self.status.grid(row=0, column=1, sticky="w", padx=px(6))
+            self.copy_button = button(head, "复制", self.copy_translation, "Copy")
+            self.copy_button.grid(row=0, column=2)
+        frame(card, "Border", height=1).grid(row=1, column=0, sticky="ew", pady=(px(11), px(6)))
+        body = frame(card)
+        body.grid(row=2, column=0, sticky="nsew")
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(0, weight=1)
+        text = tk.Text(body, width=1, height=1, wrap="char", undo=editable, maxundo=100,
+                       font=(self.theme.family, 12), padx=px(3), pady=px(7), insertwidth=px(1.5),
+                       spacing1=3, spacing2=3, spacing3=6, relief="flat", bd=0, highlightthickness=0,
+                       state="normal" if editable else "disabled", takefocus=True)
+        text.grid(row=0, column=0, sticky="nsew")
+        bar = ttk.Scrollbar(body, orient="vertical", command=text.yview)
+        bar.grid(row=0, column=1, sticky="ns")
+        bar.grid_remove()
+
+        def scroll(first, last):
+            bar.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                bar.grid_remove()
+            else:
+                bar.grid()
+
+        text.configure(yscrollcommand=scroll)
+        if editable:
+            self.editor = text
+            self.source_hint = label(text, SOURCE_HINT, "Hint", justify="left", anchor="nw")
+            self.source_hint.bind("<Button-1>", lambda e: text.focus_set())
+            text.bind("<Configure>", lambda e: self.source_hint.configure(wraplength=max(1, e.width - px(14))))
+            text.bind("<<Modified>>", self._edited)
+        else:
+            self.output = text
+            self.output_hint = label(text, "译文将显示在这里", "Hint")
+
+    def _footer(self):
+        px = self.theme.px
+        self.rule_bottom = Ornament(self.page, self.theme, "middle")
+        self.rule_bottom.grid(row=3, column=0, sticky="ew", pady=(px(9), px(2)))
+        row = frame(self.page, "Paper")
+        row.grid(row=4, column=0, sticky="ew")
+        row.columnconfigure(1, weight=1)
+        label(row, "Ctrl+Enter 翻译 · Ctrl+Shift+C 复制译文 · Esc 取消", "Small", "Paper").grid(row=0, column=0)
+        self.notice_label = label(row, kind="Small", surface="Paper", textvariable=self.notice, anchor="e")
+        self.notice_label.grid(row=0, column=1, sticky="ew", padx=(px(12), 0))
+
+    def _wire_shortcuts(self):
+        for key, action in (("<Control-Return>", self.translate), ("<Control-KP_Enter>", self.translate),
+                            ("<Control-Shift-C>", self.copy_translation), ("<Escape>", self.cancel)):
+            def invoke(event, callback=action):
+                callback()
+                return "break"
+            # 在文本类处理回车或复制选区前先处理工作台快捷键。
+            for widget in (self.editor, self.output, self.root):
+                widget.bind(key, invoke)
+        for widget in (self.editor, self.output):
+            widget.bind("<Tab>", lambda e: self._tab(e.widget, False))
+            widget.bind("<Shift-Tab>", lambda e: self._tab(e.widget, True))
+
+    @staticmethod
+    def _tab(widget, backward):
+        (widget.tk_focusPrev() if backward else widget.tk_focusNext()).focus_set()
+        return "break"
+
+    def _initial_sash(self, event):
+        if event.width > 2:
+            self.panes.unbind("<Configure>")
+            self.panes.sashpos(0, event.width // 2 - self.theme.px(7))
+
+    def _mapped(self, event):
+        if event.widget is self.root:
+            self.theme.titlebar(self.root)
+            if self.need_focus:
+                self.need_focus = False
+                self._later("focus", 0, self.editor.focus_force)
+
+    def _later(self, key, ms, callback):
+        self._unschedule(key)
+        def run():
+            self.timers.pop(key, None)
+            callback()
+        self.timers[key] = self.root.after(ms, run)
+
+    def _unschedule(self, key):
+        job = self.timers.pop(key, None)
+        if job is not None:
+            self.root.after_cancel(job)
+
+    def _paint(self):
+        for rule in (self.rule_left, self.rule_right, self.rule_bottom):
+            rule.draw()
+        self.theme.text_colors(self.editor)
+        self.theme.text_colors(self.output)
+        self.theme_button.configure(text="夜间" if self.theme.name == "day" else "日间")
+        self.notice_label.configure(foreground=self.theme.colors[self.notice_ink])
+        self._draw_direction()
+        self._draw_engine()
+        self.status.draw()
+        self.theme.titlebar(self.root)
+        if self.dialog is not None:
+            self.dialog.apply_theme()
+
+    def _draw_direction(self):
+        for key, plate in self.plates.items():
+            plate.selected = key == self.direction.get()
+            plate.draw()
+
+    def _draw_engine(self):
+        env = self.environments.get("local_model", {})
+        ready = bool(env.get("available"))
+        caption = ENGINE_NAMES["local_model"]
+        if ready:
+            accel = env.get("acceleration")
+            if accel == "gpu":
+                caption += " · GPU"
+            elif accel == "cpu":
+                caption += " · CPU"
+        self.pill.ready = ready
+        self.pill.set_caption(caption)
+
+    def _save(self, changes):
+        try:
+            storage.save_settings(changes, self.data_dir, desktop=True)
+        except (OSError, ValueError) as exc:
+            self.toast(str(exc), gentle=True)
+            return False
+        self.settings.update(changes)
+        return True
+
+    def toggle_theme(self):
+        name = "night" if self.theme.name == "day" else "day"
+        if self._save({"theme": name}):
+            self.theme.apply(name)
+            self._paint()
+
+    def open_settings(self):
+        from .gui_dialogs import EngineDialog
+        if self.dialog is None:
+            self.dialog = EngineDialog(self)
+        self.dialog.window.lift()
+        return self.dialog
+
+    def apply_settings(self, changes):
+        changes = {k: v for k, v in changes.items() if v != self.settings[k]}
+        release = "local_model_path" in changes
+        if not self._save(changes):
+            return False
+        if changes:
+            self._invalidate(release_model=release)
+            self._show_result(None)
+            self._ensure_probe("local_model")
+        self.toast("模型设置已保存")
+        return True
+
+    def _ensure_probe(self, mode="local_model", force=False):
+        if mode != "local_model" or mode in self.probing:
+            return
+        if not force and mode in self.environments:
+            return
+        self.probing.add(mode)
+        self.environments.pop(mode, None)
+        self._draw_engine()
+        self._spawn(_probe, self.mailbox, mode, force)
+
+    def _focus_plate(self, name):
+        self.set_direction(name)
+        self.plates[name].focus_set()
+        return "break"
+
+    def set_direction(self, name):
+        if name != self.direction.get():
+            self.direction.set(name)
+            self._invalidate()
+            self._draw_direction()
+            self._show_result(None)
+
+    def _sync_source(self):
+        px = self.theme.px
+        if self.source:
+            self.source_hint.place_forget()
+        else:
+            self.source_hint.place(x=px(7), y=px(7)+3, relwidth=1, width=-px(11))
+        self.count.set(f"{count_characters(self.source)} 字")
+        self.clear_button.state(["!disabled"] if self.source else ["disabled"])
+        self.go.state(["!disabled"] if self.active is None else ["disabled"])
+
+    def _edited(self, event=None):
+        if self.closing or not self.editor.edit_modified():
+            return
+        self.editor.edit_modified(False)
+        value = self.editor.get("1.0", "end-1c")
+        if value != self.source:
+            self.source = value
+            self._invalidate()
+            self._sync_source()
+            self._show_result(None)
+
+    def set_source(self, value):
+        self.editor.replace("1.0", "end-1c", value)
+        self.editor.mark_set("insert", "end-1c")
+        self._edited()
+
+    def clear(self):
+        self.set_source("")
+        self.editor.focus_set()
+
+    def paste(self):
+        try:
+            value = self.root.clipboard_get()
+        except tk.TclError:
+            self.toast("剪贴板中没有可粘贴的文字", gentle=True)
+            return
+        self.set_source(value.replace("\r\n", "\n").replace("\r", "\n"))
+        self.editor.focus_set()
+
+    def translate(self):
+        self._edited()
+        if self.closing or self.active is not None:
+            return
+        if not self.source.strip():
+            self.editor.focus_set()
+            self.toast("请先输入或粘贴原文")
+            return
+        params = self.settings | {"direction": self.direction.get(), "style": "auto", "aggressiveness": "standard",
+                                  "mode": "local_model", "fallback_to_local": False}
+        options = storage.translation_options(params, (), "local_model")
+        self.active = threading.Event()
+        self.active_mode = "local_model"
+        self.started = time.monotonic()
+        self._draw_engine()
+        self.go.state(["disabled"])
+        self.swap_button.state(["disabled"])
+        self.stop_button.pack(side="right", padx=(0, self.theme.px(7)))
+        self._elapsed()
+        self._spawn(_translate, self.mailbox, self.active, self.source, options, self.stopping)
+
+    def _elapsed(self):
+        self.go.configure(text=f"翻译中 {time.monotonic() - self.started:.1f}s")
+        self._later("elapsed", 100, self._elapsed)
+
+    def _idle(self):
+        self.active = None
+        self._unschedule("elapsed")
+        self.go.configure(text="翻译")
+        self.stop_button.pack_forget()
+        self.go.state(["!disabled"])
+        self.swap_button.state(["!disabled"] if self.result else ["disabled"])
+        self._draw_engine()
+
+    def _invalidate(self, *, release_model=False):
+        if self.active is not None:
+            self.active.set()
+            release_model = True
+            self._idle()
+        if release_model:
+            self._release_model()
+
+    def cancel(self):
+        if self.active is not None:
+            self._invalidate()
+            self.toast("已取消翻译", gentle=True)
+
+    def _show_result(self, result):
+        self.result = result
+        text = result["translatedText"] if result else ""
+        self.output.configure(state="normal")
+        self.output.replace("1.0", "end-1c", text)
+        self.output.configure(state="disabled")
+        self.output.yview_moveto(0)
+        if text:
+            self.output_hint.place_forget()
+            direction, metrics = result["direction"], result["metrics"]
+            caption = ("已识别：" if self.direction.get() == "auto" else "") + DIRECTION_NAMES[direction]
+            if direction == "to_dragon":
+                caption += f" · {STYLE_NAMES_BY_DIRECTION[direction][result['style']]} · 注水 +{metrics['expansionRatio']}%"
+            else:
+                caption += f" · 脱水 {metrics['compressionRatio']}%"
+            self.status.set_caption(caption)
+            self.status.grid()
+        else:
+            self.status.grid_remove()
+            self.output_hint.place(relx=.5, rely=.5, anchor="center")
+        for control in (self.copy_button, self.swap_button):
+            control.state(["!disabled"] if text else ["disabled"])
+        self._draw_engine()
+
+    def swap(self):
+        if not self.result or self.active is not None:
+            return
+        text = self.result["translatedText"]
+        previous = self.result["direction"]
+        self.set_direction("to_dragon" if previous == "to_plain" else "to_plain")
+        self.set_source(text)
+        self.editor.focus_set()
+        self.toast("已互换方向")
+        self.translate()
+
+    def copy_translation(self):
+        if self.result:
+            try:
+                self.root.clipboard_clear()
+                self.root.clipboard_append(self.result["translatedText"])
+            except tk.TclError:
+                self.toast("剪贴板正忙，请再试一次", gentle=True)
+            else:
+                self.toast("已复制")
+
+    def toast(self, message, gentle=False):
+        self.notice.set(message)
+        self.notice_ink = "rose" if gentle else "accent"
+        self.notice_label.configure(foreground=self.theme.colors[self.notice_ink])
+        started = time.monotonic()
+        def fade():
+            progress = min(1, max(0, (time.monotonic() - started - 2.5) / .5))
+            p = self.theme.colors
+            ink, bg = (bytes.fromhex(p[k][1:]) for k in (self.notice_ink, "paper"))
+            color = bytes(round(a + (b-a)*progress) for a, b in zip(ink, bg))
+            self.notice_label.configure(foreground="#" + color.hex())
+            if progress < 1:
+                self._later("toast", 40, fade)
+            else:
+                self.notice.set("")
+        self._later("toast", 2500, fade)
+
+    def _spawn(self, target, *args):
+        worker = threading.Thread(target=target, args=args)
+        self.workers.append(worker)
+        worker.start()
+        return worker
+
+    def _poll(self):
+        self.workers = [worker for worker in self.workers if worker.is_alive()]
+        while True:
+            try:
+                kind, token, data = self.mailbox.get_nowait()
+            except Empty:
+                break
+            if kind == "probe":
+                self.probing.discard(token)
+                self.environments[token] = data
+                self._draw_engine()
+                if self.dialog is not None:
+                    self.dialog.update_environment(token)
+            else:
+                self._edited()
+                if token is self.active and not token.is_set():
+                    self._idle()
+                    if kind == "result":
+                        self._show_result(data)
+                    else:
+                        self.toast(data, gentle=True)
+        self._later("mail", 35, self._poll)
+
+    def _release_model(self):
+        if self.stopping is None or not self.stopping.is_alive():
+            self.stopping = self._spawn(_stop_model)
+
+    def _shutdown(self):
+        if self.closing:
+            return
+        self.closing = True
+        if self.active is not None:
+            self.active.set()
+        self._release_model()
+        for key in list(self.timers):
+            self._unschedule(key)
+        # 设置在操作时逐项合并保存，退出时不以旧快照覆盖其他窗口刚保存的选项。
+        with suppress(OSError):
+            storage.save_settings({}, self.data_dir, desktop=True)
+
+    def close(self):
+        if self.closing:
+            return
+        self._shutdown()
+        self.root.withdraw()
+        if self.dialog is not None:
+            self.dialog.close()
+        def finish():
+            if any(worker.is_alive() for worker in self.workers):
+                self._later("close", 25, finish)
+            else:
+                self.root.destroy()
+        finish()
+
+    def _destroyed(self, event):
+        if event.widget is self.root:
+            self._shutdown()
+
+
+def launch_gui():
+    enable_high_dpi()
+    root = tk.Tk()
+    app = Workbench(root)
+    try:
+        root.mainloop()
+    finally:
+        app._shutdown()
+        for worker in app.workers:
+            worker.join()

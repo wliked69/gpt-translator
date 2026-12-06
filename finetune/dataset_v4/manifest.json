@@ -1,0 +1,33 @@
+{
+  "groupC_autoDirectionOk": "93/100",
+  "train": {
+    "total": 557,
+    "to_plain": 331,
+    "to_dragon": 226,
+    "sourceGroups": {
+      "to_plain:groupC_nested": 88,
+      "to_dragon:groupB_v3": 226,
+      "to_plain:groupB_v3": 140,
+      "to_plain:groupA": 103
+    },
+    "avgPlainInChars": 223.9,
+    "avgPlainOutChars": 26.1,
+    "avgDragonInChars": 30.1,
+    "avgDragonOutChars": 177.2
+  },
+  "val": {
+    "total": 60,
+    "to_plain": 36,
+    "to_dragon": 24,
+    "sourceGroups": {
+      "to_plain:groupA": 18,
+      "to_plain:groupB_v3": 6,
+      "to_dragon:groupB_v3": 24,
+      "to_plain:groupC_nested": 12
+    },
+    "avgPlainInChars": 262.8,
+    "avgPlainOutChars": 24.3,
+    "avgDragonInChars": 21.5,
+    "avgDragonOutChars": 170.3
+  }
+}

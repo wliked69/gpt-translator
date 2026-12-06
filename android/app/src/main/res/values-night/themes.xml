@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LongyuTranslator" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/longyu_accent</item>
+        <item name="colorOnPrimary">@color/longyu_on_accent</item>
+        <item name="colorSurface">@color/longyu_card</item>
+        <item name="colorOnSurface">@color/longyu_ink</item>
+        <item name="android:colorBackground">@color/longyu_paper</item>
+        <item name="android:statusBarColor">@color/longyu_paper</item>
+        <item name="android:navigationBarColor">@color/longyu_paper</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Longyu.BottomSheet</item>
+    </style>
+</resources>

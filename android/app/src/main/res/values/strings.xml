@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GPT 龙语翻译器</string>
+    <string name="source_hint">粘贴 GPT 的话，或输入一句大白话……（自动识别方向）</string>
+    <string name="output_hint">译文将显示在这里</string>
+    <string name="dir_auto">自动识别</string>
+    <string name="dir_to_plain">龙语→人话</string>
+    <string name="dir_to_dragon">人话→龙语</string>
+</resources>

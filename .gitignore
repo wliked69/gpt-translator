@@ -1,0 +1,48 @@
+# Python & PyInstaller
+__pycache__/
+*.py[cod]
+*$py.class
+.build/
+dist/
+build/
+*.spec
+*.exe
+*.dll
+
+# 模型权重、离线运行时与二进制产物（大文件通过 GitHub Releases 分发）
+models/
+runtime/
+*.gguf
+*.gguf.part*
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# 微调环境、基座权重、缓存与外部工具源码
+finetune/.venv/
+finetune/.cache/
+finetune/base_model/
+finetune/base_model_4b/
+finetune/adapter/
+finetune/adapter_v4_4b_ep2/
+finetune/archive/
+finetune/llama_tools/
+finetune/imatrix*.gguf
+finetune/train_metrics*.json
+
+# Android 构建缓存、签名与编译产物
+android/local.properties
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+*.apk
+*.aab
+*.so
+*.keystore
+*.jks
+
+# 仅保留 Gradle Wrapper 必需的 jar
+!android/gradle/wrapper/gradle-wrapper.jar

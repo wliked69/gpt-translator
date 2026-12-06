@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1:1 复刻桌面白龙娘设定稿日间配色 -->
+    <color name="longyu_paper">#FCFBFD</color>
+    <color name="longyu_card">#FFFFFF</color>
+    <color name="longyu_soft">#F3EFFA</color>
+    <color name="longyu_tint">#EAE3F6</color>
+    <color name="longyu_line">#D7CEE9</color>
+    <color name="longyu_edge">#B8AAD6</color>
+    <color name="longyu_accent">#6E5D94</color>
+    <color name="longyu_hover">#5A497E</color>
+    <color name="longyu_on_accent">#FFFFFF</color>
+    <color name="longyu_ink">#342B47</color>
+    <color name="longyu_muted">#7D7294</color>
+    <color name="longyu_hint">#978CA8</color>
+    <color name="longyu_blush">#FBEAE7</color>
+    <color name="longyu_rose">#9A5364</color>
+    <color name="longyu_ready">#3B8A63</color>
+</resources>
