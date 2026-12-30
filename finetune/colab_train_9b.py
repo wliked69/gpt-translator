@@ -126,9 +126,10 @@ def assistant_loss(model, examples, pad_id, device):
     mask = torch.tensor(attention, dtype=torch.long, device=device)
     shifted = torch.tensor(labels, dtype=torch.long, device=device)[:, 1:]
     supervised = shifted.ne(-100)
-    hidden = model.model(input_ids=ids, attention_mask=mask, use_cache=False).last_hidden_state[:, :-1][supervised]
+    core = model.get_base_model() if hasattr(model, "get_base_model") else model
+    hidden = core.model(input_ids=ids, attention_mask=mask, use_cache=False).last_hidden_state[:, :-1][supervised]
     targets = shifted[supervised]
-    projection = model.get_output_embeddings()
+    projection = core.get_output_embeddings()
 
     def summed_loss(states, target_ids):
         return F.cross_entropy(projection(states).float(), target_ids, reduction="sum")
