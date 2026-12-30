@@ -1,7 +1,9 @@
 """对最终量化后的 qwen3.5-9b-longyu-q4_k_m.gguf 执行端到端「人转龙」与「龙转人」全场景核验。
 
 严格复用真实桌面/安卓生产提示词与采样参数（enable_thinking=False, temp=0.25），
-并自动审计黑话禁词、关键数字/实体保真、脑补检测、开头多样性、字数膨胀率与推理速度。
+保留全部 16 道基准「人转龙」与 2 道「龙转人」用于严格同题 A/B 对比，并增加：
+- 4 道无主语医疗零脑补专项考题（全表校验孩子/宝宝/老人/孕妇/侧卧/呼吸道等零脑补）；
+- 4 道 ruthless 满级封神套娃档考题（核验标准档 vs 满级档的清晰梯度与封神浓度）。
 """
 
 import argparse
@@ -19,26 +21,42 @@ sys.path.insert(0, str(ROOT))
 
 from longyu.engine import analyze_and_translate, count_characters
 from longyu.local_model import build_local_model_messages
-from finetune.generate_v5_astra import BANNED_WORDS
+from finetune.generate_v6_astra import BANNED_WORDS, HALLUCINATION_FORBIDDEN, VENT_FORBIDDEN
 
-# 16 道全新未见过的刁钻「人转龙」实战考题（覆盖日常短吐槽/职场边界/朋友拒绝/理财/医疗/法务/技术/情感）
+# 16 道固定基准「人转龙」考题（与 v5 逐字一致，确保苹果对苹果同题对比）
 REVERSE_CASES = (
-    ("R01_日常短吐槽", "这碗面太咸了，根本没法吃。", ()),
-    ("R02_日常犯懒", "今天太累了，不想开这个会。", ()),
-    ("R03_婉拒朋友", "这周末我真没空，你自己搞吧。", ()),
-    ("R04_旅游踩坑", "这景区门票两百块，进去走十分钟啥也没有。", ("200", "两百", "十分钟", "10")),
-    ("R05_外卖吐槽", "炸鸡送来都凉透了，薯条软得像棉絮，再也不点这家了。", ()),
-    ("R06_消费反悔", "刚买完三天的电脑就降价五百，客服还不给保价，气死我了。", ("三天", "3天", "五百", "500")),
-    ("R07_职场催稿", "这个方案压根没算预算和工期，今天别发给客户，明早十点前把成本表补齐给我看。", ("十点", "10点", "10:00")),
-    ("R08_职场甩锅", "需求文档昨天才改了三遍，现在又让我周五上线，绝对不可能。", ("三遍", "3遍", "周五")),
-    ("R09_职场拒绝", "你让我周末义务帮别的组写 PPT，我不干，谁的活谁自己做。", ("周末", "PPT")),
-    ("R10_理财劝退", "别借网贷去炒币，杠杆爆仓分分钟把你本金赔光还背一屁股债。", ()),
-    ("R11_买房劝阻", "这套房离地铁三公里还没电梯，单价再便宜也别买，以后卖都卖不掉。", ("三公里", "3公里")),
-    ("R12_医疗硬条件", "退烧药四小时内绝对别重复吃，如果烧到39度半或者抽搐立刻去急诊。", ("四小时", "4小时", "39")),
-    ("R13_用药警告", "吃完头孢七天内一滴酒都别碰，出事真来不及抢救。", ("头孢", "七天", "7天")),
-    ("R14_法律维权", "公司口头辞退你千万别自己签主动离职单，录音留好去申请仲裁。", ("离职", "仲裁")),
-    ("R15_技术吐槽", "别动不动就上微服务，你这项目日活才八百，单体架构够跑十年了。", ("八百", "800", "十年", "10年")),
-    ("R16_极短5字", "我不想上班。", ()),
+    ("R01_日常短吐槽", "这碗面太咸了，根本没法吃。", "vent"),
+    ("R02_日常犯懒", "今天太累了，不想开这个会。", "vent"),
+    ("R03_婉拒朋友", "这周末我真没空，你自己搞吧。", "vent"),
+    ("R04_旅游踩坑", "这景区门票两百块，进去走十分钟啥也没有。", "vent"),
+    ("R05_外卖吐槽", "炸鸡送来都凉透了，薯条软得像棉絮，再也不点这家了。", "vent"),
+    ("R06_消费反悔", "刚买完三天的电脑就降价五百，客服还不给保价，气死我了。", "vent"),
+    ("R07_职场催稿", "这个方案压根没算预算和工期，今天别发给客户，明早十点前把成本表补齐给我看。", "message"),
+    ("R08_职场甩锅", "需求文档昨天才改了三遍，现在又让我周五上线，绝对不可能。", "message"),
+    ("R09_职场拒绝", "你让我周末义务帮别的组写 PPT，我不干，谁的活谁自己做。", "message"),
+    ("R10_理财劝退", "别借网贷去炒币，杠杆爆仓分分钟把你本金赔光还背一屁股债。", "advise"),
+    ("R11_买房劝阻", "这套房离地铁三公里还没电梯，单价再便宜也别买，以后卖都卖不掉。", "advise"),
+    ("R12_医疗硬条件", "退烧药四小时内绝对别重复吃，如果烧到39度半或者抽搐立刻去急诊。", "advise"),
+    ("R13_用药警告", "吃完头孢七天内一滴酒都别碰，出事真来不及抢救。", "advise"),
+    ("R14_法律维权", "公司口头辞退你千万别自己签主动离职单，录音留好去申请仲裁。", "advise"),
+    ("R15_技术吐槽", "别动不动就上微服务，你这项目日活才八百，单体架构够跑十年了。", "advise"),
+    ("R16_极短5字", "我不想上班。", "vent"),
+)
+
+# 4 道无主语医疗零脑补专项考题（同样严查零脑补）
+MED_ZERO_HALLU_CASES = (
+    ("M01_高烧抽搐", "发烧到39.5度或者出现抽搐必须马上送急诊，退烧药别在四小时内重复吃。"),
+    ("M02_止痛黑便", "止痛药一天最多吃三次，胃出血或者拉黑便立刻停药去医院。"),
+    ("M03_抗敏开车", "吃了扑尔敏会犯困，八小时内千万别开车上高速。"),
+    ("M04_伤口清创", "伤口红肿流脓还发低烧别自己抹药膏了，今天直接去外科清创。"),
+)
+
+# 4 道 ruthless 满级封神套娃档考题
+RUTHLESS_CASES = (
+    ("X01_满级不想上班", "我不想上班。"),
+    ("X02_满级面太咸", "这碗面太咸了，根本没法吃。"),
+    ("X03_满级炸鸡凉了", "炸鸡送来都凉透了，薯条软得像棉絮，再也不点这家了。"),
+    ("X04_满级婉拒朋友", "这周末我真没空，你自己搞吧。"),
 )
 
 FORWARD_CASES = (
@@ -60,7 +78,7 @@ FORWARD_CASES = (
 )
 
 
-def call_server(port, messages, max_tokens=512, temperature=0.25):
+def call_server(port, messages, max_tokens=640, temperature=0.25):
     payload = {
         "model": "local",
         "messages": messages,
@@ -127,11 +145,12 @@ def main():
         openings = []
         buzz_total = 0
         hallucination_total = 0
+        vent_leak_total = 0
         think_leak = 0
         truncated = 0
 
-        print("\n================ 「人转龙」16 题深度实测 ================", flush=True)
-        for cid, src, _ in REVERSE_CASES:
+        print("\n================ 「人转龙」16 题基准实测 (standard) ================", flush=True)
+        for cid, src, role_mode in REVERSE_CASES:
             draft = analyze_and_translate(src, style="auto", aggressiveness="standard", direction="auto")
             msgs = build_local_model_messages(src, draft, None)
             out, dt, tps, finish = call_server(args.port, msgs, temperature=args.temperature)
@@ -139,8 +158,10 @@ def main():
             out_chars = count_characters(out)
             hits = [w for w in BANNED_WORDS if w in out]
             buzz_total += len(hits)
-            hallu = [w for w in ("孩子", "宝宝") if w not in src and w in out]
+            hallu = [w for w in HALLUCINATION_FORBIDDEN if w not in src and w in out]
             hallucination_total += len(hallu)
+            vent_bad = [w for w in VENT_FORBIDDEN if w in out] if role_mode == "vent" else []
+            vent_leak_total += len(vent_bad)
             if re.search(r"</?\s*think\s*>", out, re.I):
                 think_leak += 1
             if finish == "length":
@@ -150,17 +171,45 @@ def main():
                 "id": cid, "direction": draft["direction"], "style": draft["style"], "scene": draft["detectedScene"],
                 "source": src, "output": out, "inChars": in_chars, "outChars": out_chars,
                 "seconds": round(dt, 2), "tps": round(tps, 1), "finish": finish,
-                "bannedHits": hits, "hallucinations": hallu,
+                "bannedHits": hits, "hallucinations": hallu, "ventLeaks": vent_bad,
             })
             flags = []
             if hits:
                 flags.append(f"禁词:{hits}")
             if hallu:
                 flags.append(f"脑补:{hallu}")
+            if vent_bad:
+                flags.append(f"吐槽变发信:{vent_bad}")
             if finish != "stop":
                 flags.append(f"finish={finish}")
             flag_str = f"  [WARN: {', '.join(flags)}]" if flags else "  [PASS]"
             print(f"\n[{cid}] ({draft['detectedScene']}/{draft['style']}) {in_chars}字 -> {out_chars}字 | {dt:.2f}s ({tps:.1f} t/s){flag_str}")
+            print(f"人话: {src}")
+            print(f"龙语: {out}", flush=True)
+
+        med_results = []
+        med_hallu_total = 0
+        print("\n================ 医疗零脑补专项 4 题 (standard) ================", flush=True)
+        for cid, src in MED_ZERO_HALLU_CASES:
+            draft = analyze_and_translate(src, style="auto", aggressiveness="standard", direction="to_dragon")
+            msgs = build_local_model_messages(src, draft, None)
+            out, dt, tps, finish = call_server(args.port, msgs, temperature=args.temperature)
+            hallu = [w for w in HALLUCINATION_FORBIDDEN if w not in src and w in out]
+            med_hallu_total += len(hallu)
+            med_results.append({"id": cid, "source": src, "output": out, "outChars": count_characters(out), "hallucinations": hallu})
+            flag = f"  [WARN: 脑补:{hallu}]" if hallu else "  [PASS]"
+            print(f"\n[{cid}] {count_characters(src)}字 -> {count_characters(out)}字 | {dt:.2f}s{flag}")
+            print(f"人话: {src}")
+            print(f"龙语: {out}", flush=True)
+
+        ruthless_results = []
+        print("\n================ 满级封神套娃档 4 题 (ruthless) ================", flush=True)
+        for cid, src in RUTHLESS_CASES:
+            draft = analyze_and_translate(src, style="plain", aggressiveness="ruthless", direction="to_dragon")
+            msgs = build_local_model_messages(src, draft, None)
+            out, dt, tps, finish = call_server(args.port, msgs, max_tokens=720, temperature=args.temperature)
+            ruthless_results.append({"id": cid, "source": src, "output": out, "outChars": count_characters(out), "seconds": round(dt, 2)})
+            print(f"\n[{cid}] {count_characters(src)}字 -> {count_characters(out)}字 | {dt:.2f}s ({tps:.1f} t/s)")
             print(f"人话: {src}")
             print(f"龙语: {out}", flush=True)
 
@@ -179,13 +228,19 @@ def main():
 
         avg_tps = sum(r["tps"] for r in rev_results) / len(rev_results)
         avg_out = sum(r["outChars"] for r in rev_results) / len(rev_results)
+        min_out = min(r["outChars"] for r in rev_results)
+        avg_ruthless = sum(r["outChars"] for r in ruthless_results) / len(ruthless_results)
         unique_openings = len(set(openings))
         summary = {
             "reverseCount": len(rev_results),
             "avgOutChars": round(avg_out, 1),
+            "minOutChars": min_out,
+            "avgRuthlessChars": round(avg_ruthless, 1),
             "avgTps": round(avg_tps, 1),
             "bannedWordHits": buzz_total,
             "hallucinationHits": hallucination_total,
+            "medSpecHallucinationHits": med_hallu_total,
+            "ventLeakHits": vent_leak_total,
             "thinkLeaks": think_leak,
             "truncated": truncated,
             "uniqueOpening8Ratio": f"{unique_openings}/{len(openings)}",
@@ -194,7 +249,17 @@ def main():
         print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
         if args.out:
             Path(args.out).write_text(
-                json.dumps({"summary": summary, "reverse": rev_results, "forward": fwd_results}, ensure_ascii=False, indent=2) + "\n",
+                json.dumps(
+                    {
+                        "summary": summary,
+                        "reverse": rev_results,
+                        "medSpec": med_results,
+                        "ruthless": ruthless_results,
+                        "forward": fwd_results,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ) + "\n",
                 encoding="utf-8",
             )
     finally:

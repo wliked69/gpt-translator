@@ -313,7 +313,8 @@ def cmd_train(args):
         train_loss = ep_loss_sum / ep_tokens
         val_loss = evaluate(adapter, val_samples, micro, pad_id, device)
         ep_sec = round(perf_counter() - t_ep, 1)
-        ckpt_dir = out_dir / f"adapter_v5_9b_ep{epoch}"
+        tag = args.version_tag
+        ckpt_dir = out_dir / f"adapter_{tag}_9b_ep{epoch}"
         adapter.save_pretrained(ckpt_dir, safe_serialization=True)
         tokenizer.save_pretrained(ckpt_dir)
         print(f"=== Epoch {epoch} Done ({ep_sec}s): train_loss={train_loss:.4f}, val_loss={val_loss:.4f} -> {ckpt_dir} ===", flush=True)
@@ -329,14 +330,16 @@ def cmd_train(args):
             best_loss = val_loss
             best_ckpt = ckpt_dir
 
+    tag = args.version_tag
     report["bestCheckpoint"] = str(best_ckpt)
     report["bestValLoss"] = round(best_loss, 5)
-    (out_dir / "train_metrics_v5_9b.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    metrics_name = f"train_metrics_{tag}_9b.json"
+    (out_dir / metrics_name).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     if args.drive_dir:
         drv = Path(args.drive_dir)
         drv.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(out_dir / "train_metrics_v5_9b.json", drv / "train_metrics_v5_9b.json")
+        shutil.copy2(out_dir / metrics_name, drv / metrics_name)
         for ep_info in report["epochs"]:
             src = Path(ep_info["checkpoint"])
             dst = drv / src.name
@@ -349,13 +352,14 @@ def cmd_train(args):
 def cmd_eval(args):
     device = torch.device("cuda:0")
     out_dir = Path(args.work_dir)
+    tag = args.version_tag
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     base_model, _, _ = load_model_for_training(args.model_id, device)
     base_model.eval()
 
-    ckpts = sorted(out_dir.glob("adapter_v5_9b_ep*"))
+    ckpts = sorted(out_dir.glob(f"adapter_{tag}_9b_ep*"))
     if not ckpts:
-        raise RuntimeError(f"在 {out_dir} 中找不到任何 adapter_v5_9b_ep* 检查点")
+        raise RuntimeError(f"在 {out_dir} 中找不到任何 adapter_{tag}_9b_ep* 检查点")
 
     drafts = [analyze_and_translate(text, style="auto", aggressiveness="standard", direction="auto") for _, _, text in WILD_CASES]
     results = []
@@ -382,7 +386,7 @@ def cmd_eval(args):
             r = row[ckpt.name]
             print(f"{ckpt.name}: ({r['chars']}字) {r['output']}")
 
-    eval_path = out_dir / "v5_9b_ab_comparison.json"
+    eval_path = out_dir / f"{tag}_9b_ab_comparison.json"
     eval_path.write_text(json.dumps({"cases": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.drive_dir:
         drv = Path(args.drive_dir)
@@ -461,9 +465,10 @@ def split_for_github_release(gguf_path, out_dir, repo="wliked69/gpt-translator",
 
 def cmd_export(args):
     work = Path(args.work_dir)
+    tag = args.version_tag
     adapter_dir = Path(args.adapter) if args.adapter else None
     if adapter_dir is None:
-        metrics = json.loads((work / "train_metrics_v5_9b.json").read_text(encoding="utf-8"))
+        metrics = json.loads((work / f"train_metrics_{tag}_9b.json").read_text(encoding="utf-8"))
         adapter_dir = Path(metrics["bestCheckpoint"])
     print(f"使用 LoRA 检查点导出: {adapter_dir}", flush=True)
 
@@ -482,7 +487,7 @@ def cmd_export(args):
     keep_original_mtp(merged_dir, base_local)
     del merged, adapted, base
 
-    llama_dir = work / "llama.cpp"
+    llama_dir = Path(args.llama_dir) if args.llama_dir else (work / "llama.cpp")
     if not llama_dir.is_dir():
         print("2/4 克隆最新 llama.cpp 并仅编译 llama-quantize / llama-imatrix…", flush=True)
         subprocess.run(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)], check=True)
@@ -505,10 +510,10 @@ def cmd_export(args):
         ], check=True)
 
     f16_gguf = work / "qwen3.5-9b-longyu-f16.gguf"
-    imatrix_path = work / "imatrix_9b_v5.gguf"
+    imatrix_path = work / f"imatrix_9b_{tag}.gguf"
     final_gguf = work / f"qwen3.5-9b-longyu-{args.quant.lower()}.gguf"
 
-    print("3/4 转换为 F16 GGUF（--no-mtp）并运行 GPU 加速 imatrix 校准…", flush=True)
+    print(f"3/4 转换为 F16 GGUF（--no-mtp）并运行 GPU 加速 imatrix 校准（{args.imatrix_chunks} 块）…", flush=True)
     subprocess.run([
         sys.executable, str(llama_dir / "convert_hf_to_gguf.py"),
         str(merged_dir), "--outfile", str(f16_gguf), "--outtype", "f16", "--no-mtp",
@@ -517,7 +522,7 @@ def cmd_export(args):
     tok = AutoTokenizer.from_pretrained(merged_dir)
     calib = work / "imatrix_calib_rendered.txt"
     calib_samples = []
-    for split_name, limit in (("val.jsonl", 999), ("train.jsonl", 80)):
+    for split_name, limit in (("val.jsonl", 999), ("train.jsonl", 220)):
         src_file = Path(args.dataset_dir) / split_name
         if src_file.is_file():
             rows = [json.loads(line)["messages"] for line in src_file.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -534,7 +539,7 @@ def cmd_export(args):
         str(imatrix_bin), "-m", str(f16_gguf), "-f", str(calib),
         "-o", str(imatrix_path), "-ngl", "99",
         "-c", "512", "-b", "512", "-ub", "512",
-        "--chunks", "64", "--parse-special", "--no-ppl",
+        "--chunks", str(args.imatrix_chunks), "--parse-special", "--no-ppl",
     ], check=True)
 
     print(f"4/4 量化导出 {final_gguf.name} …", flush=True)
@@ -548,19 +553,20 @@ def cmd_export(args):
     size_gb = final_gguf.stat().st_size / (1024 ** 3)
     print(f"=== 导出完成：{final_gguf} ({size_gb:.2f} GiB) ===", flush=True)
 
+    parts_dir = work / f"release_parts_9b_{tag}"
     if args.split_release:
-        split_for_github_release(final_gguf, work / "release_parts_9b_v5")
+        split_for_github_release(final_gguf, parts_dir, tag=f"models-{tag}-9b")
 
     if args.drive_dir:
         drv = Path(args.drive_dir)
         drv.mkdir(parents=True, exist_ok=True)
         shutil.copy2(final_gguf, drv / final_gguf.name)
         shutil.copy2(imatrix_path, drv / imatrix_path.name)
-        if (work / "release_parts_9b_v5").is_dir():
-            dst_parts = drv / "release_parts_9b_v5"
+        if parts_dir.is_dir():
+            dst_parts = drv / parts_dir.name
             if dst_parts.exists():
                 shutil.rmtree(dst_parts)
-            shutil.copytree(work / "release_parts_9b_v5", dst_parts)
+            shutil.copytree(parts_dir, dst_parts)
         print(f"=== 已将最终 GGUF 同步至 Google Drive: {drv / final_gguf.name} ===", flush=True)
 
 
@@ -571,6 +577,9 @@ def main():
     p.add_argument("--dataset-dir", default=str(DEFAULT_DATASET))
     p.add_argument("--work-dir", default="/content/longyu_9b_v5")
     p.add_argument("--drive-dir", default="/content/drive/MyDrive/gpt-translator-9b-v5")
+    p.add_argument("--version-tag", default="v5")
+    p.add_argument("--llama-dir", default="", help="可选复用已编译的 llama.cpp 目录，跳过重新编译")
+    p.add_argument("--imatrix-chunks", type=int, default=64)
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--effective-batch", type=int, default=16)
     p.add_argument("--lr", type=float, default=8e-5)

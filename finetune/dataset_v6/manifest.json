@@ -1,0 +1,70 @@
+{
+  "train": {
+    "total": 1183,
+    "to_plain": 481,
+    "to_dragon": 702,
+    "toDragonByAggr": {
+      "gentle": {
+        "count": 37,
+        "avgOutChars": 79.8
+      },
+      "standard": {
+        "count": 485,
+        "avgOutChars": 183.9
+      },
+      "ruthless": {
+        "count": 180,
+        "avgOutChars": 270.4
+      }
+    },
+    "sourceGroups": {
+      "to_dragon:groupD_v5": 180,
+      "to_dragon:groupE_v6": 216,
+      "to_plain:groupA": 103,
+      "to_plain:groupD_v5": 90,
+      "to_plain:groupE_v6": 105,
+      "to_plain:groupB_v5": 95,
+      "to_dragon:groupB_v5": 218,
+      "to_plain:groupC_nested": 88,
+      "to_dragon:groupC_nested": 88
+    },
+    "avgPlainInChars": 221.7,
+    "avgPlainOutChars": 26.6,
+    "avgDragonInChars": 27.3,
+    "avgDragonOutChars": 200.6
+  },
+  "val": {
+    "total": 120,
+    "to_plain": 50,
+    "to_dragon": 70,
+    "toDragonByAggr": {
+      "gentle": {
+        "count": 14,
+        "avgOutChars": 79.4
+      },
+      "standard": {
+        "count": 28,
+        "avgOutChars": 197.6
+      },
+      "ruthless": {
+        "count": 28,
+        "avgOutChars": 271.0
+      }
+    },
+    "sourceGroups": {
+      "to_plain:groupD_v5": 6,
+      "to_dragon:groupC_nested": 12,
+      "to_dragon:groupB_v5": 18,
+      "to_dragon:groupD_v5": 16,
+      "to_dragon:groupE_v6": 24,
+      "to_plain:groupB_v5": 6,
+      "to_plain:groupA": 18,
+      "to_plain:groupC_nested": 12,
+      "to_plain:groupE_v6": 8
+    },
+    "avgPlainInChars": 251.7,
+    "avgPlainOutChars": 25.4,
+    "avgDragonInChars": 24.4,
+    "avgDragonOutChars": 203.3
+  }
+}

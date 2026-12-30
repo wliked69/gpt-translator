@@ -1,0 +1,2165 @@
+{
+  "count": 240,
+  "seeds": [
+    {
+      "id": "E001",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不想出门。"
+    },
+    {
+      "id": "E002",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "今天好困。"
+    },
+    {
+      "id": "E003",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这菜太油了。"
+    },
+    {
+      "id": "E004",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这玩意儿太贵了。"
+    },
+    {
+      "id": "E005",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "不想回消息。"
+    },
+    {
+      "id": "E006",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我懒得动了。"
+    },
+    {
+      "id": "E007",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这奶茶太甜了。"
+    },
+    {
+      "id": "E008",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "今天不想干活。"
+    },
+    {
+      "id": "E009",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这部剧烂尾了。"
+    },
+    {
+      "id": "E010",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "外面太热了，根本不想下楼。"
+    },
+    {
+      "id": "E011",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这件衣服起球起得没法穿了。"
+    },
+    {
+      "id": "E012",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这杯美式酸得像喝醋，我真喝不下去。"
+    },
+    {
+      "id": "E013",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "花八十块吃这顿简餐，感觉纯属冤大头。"
+    },
+    {
+      "id": "E014",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不是不爱运动，我就是一跑步就喘得要命。"
+    },
+    {
+      "id": "E015",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这趟高铁晚点两小时，站台连个坐的地方都没有。"
+    },
+    {
+      "id": "E016",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "虽然他嘴上说替我着想，可听着怎么都像在指手画脚。"
+    },
+    {
+      "id": "E017",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这家网红餐厅除了装修好看，菜的味道真的一言难尽。"
+    },
+    {
+      "id": "E018",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "新买的键盘手感硬得像敲砖头，打半小时字手指就疼。"
+    },
+    {
+      "id": "E019",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这双凉鞋走两步就打滑，下雨天穿简直拿命开玩笑。"
+    },
+    {
+      "id": "E020",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我也想把房间收拾干净，但一看到那堆杂物就头大。"
+    },
+    {
+      "id": "E021",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这个手机壳卖九十九，摸起来跟十块钱地摊货没区别。"
+    },
+    {
+      "id": "E022",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "昨晚睡了九个小时，醒来还是累得不想睁眼。"
+    },
+    {
+      "id": "E023",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这电影预告片把所有笑点都剪完了，正片坐着直打哈欠。"
+    },
+    {
+      "id": "E024",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "外卖备注了不要香菜，结果打开盖子满满一层绿。"
+    },
+    {
+      "id": "E025",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这台笔记本风扇转起来像直升机起飞，开会都不好意思开麦。"
+    },
+    {
+      "id": "E026",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我并不是嫌弃小城市，我只是受不了晚上九点街上就全黑了。"
+    },
+    {
+      "id": "E027",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "买了一箱车厘子，打开底下全是软烂压坏的。"
+    },
+    {
+      "id": "E028",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我其实挺喜欢看书的，就是翻两页就忍不住去摸手机。"
+    },
+    {
+      "id": "E029",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个导航软件天天带我走死胡同，早晚得卸载它。"
+    },
+    {
+      "id": "E030",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "楼下施工队早上七点就开始电钻响，周末补觉全泡汤了。"
+    },
+    {
+      "id": "E031",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这家理发店办卡前笑脸相迎，办完卡预约每次都说排满了。"
+    },
+    {
+      "id": "E032",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不讨厌聚会，但超过六个人的局我待一小时就想逃。"
+    },
+    {
+      "id": "E033",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这锅煎蛋次次粘底，洗锅比吃蛋花的时间还长。"
+    },
+    {
+      "id": "E034",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不是觉得自己多聪明，只是有些问题真的搜一下就有答案。"
+    },
+    {
+      "id": "E035",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这台新电视开机先看三十秒广告，花钱买了个广告牌回家。"
+    },
+    {
+      "id": "E036",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这包薯片拆开三分之二都是空气，吃五口就没了。"
+    },
+    {
+      "id": "E037",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这游戏氪金抽卡概率低得离谱，冲了六百啥都没出。"
+    },
+    {
+      "id": "E038",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不是不想学英语，只是背完五十个单词第二天能忘四十五个。"
+    },
+    {
+      "id": "E039",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这班公交车平时一趟接一趟，我赶时间的时候半小时不来一辆。"
+    },
+    {
+      "id": "E040",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "虽然大家都夸这道甜品高级，但我吃着就是一股香精味。"
+    },
+    {
+      "id": "E041",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这件羽绒服钻绒钻得我毛衣上全是白毛，彻底不想穿了。"
+    },
+    {
+      "id": "E042",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这空调遥控器按键失灵，调个温度得按十几下。"
+    },
+    {
+      "id": "E043",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个网盘不开会员下载速度只有五十KB，纯属逼人充钱。"
+    },
+    {
+      "id": "E044",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我倒不排斥相亲，但一上来就查户口问房问车真的很下头。"
+    },
+    {
+      "id": "E045",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这盒草莓上面一层又大又红，底下全是发青的小果子。"
+    },
+    {
+      "id": "E046",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不是说熬夜好，只是白天没时间独处，晚上才觉得时间是自己的。"
+    },
+    {
+      "id": "E047",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这耳机宣传续航三十小时，我开降噪撑死用不到十二小时。"
+    },
+    {
+      "id": "E048",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这把雨伞收起来比哑铃还沉，塞包里肩膀都勒疼了。"
+    },
+    {
+      "id": "E049",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "民宿照片看着窗明几净，进门一股霉味还隔音奇差。"
+    },
+    {
+      "id": "E050",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我也知道少喝奶茶健康，但下午三点不来一杯就觉得少了点什么。"
+    },
+    {
+      "id": "E051",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这个充电线买来不到两周接口就接触不良，质量糊弄人。"
+    },
+    {
+      "id": "E052",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我承认他拍照技术不错，但修图修得连我亲妈都认不出来了。"
+    },
+    {
+      "id": "E053",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个健身博主推荐的动作我跟着练两天，膝盖疼了一礼拜。"
+    },
+    {
+      "id": "E054",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这双袜子洗了一次就松得一直往鞋里滑，走路别扭死了。"
+    },
+    {
+      "id": "E055",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "景区里一瓶矿泉水卖十二块，摆明了欺负游客没地儿买。"
+    },
+    {
+      "id": "E056",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不反对开源精神，但把半成品丢上来连文档都不写太坑人了。"
+    },
+    {
+      "id": "E057",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这个输入法老自动帮我改错词，打一句话得删三遍。"
+    },
+    {
+      "id": "E058",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "其实我没生气，我只是突然觉得再解释也没什么意思了。"
+    },
+    {
+      "id": "E059",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这款旗舰机拍照偏色偏得厉害，拍夕阳直接给我拍成荧光橙。"
+    },
+    {
+      "id": "E060",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "刚洗完车不到两小时就下泥点子雨，白花四十块钱。"
+    },
+    {
+      "id": "E061",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个语音转文字功能识别错一半，我还不如自己敲键盘快。"
+    },
+    {
+      "id": "E062",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不是社恐，我只是懒得跟不熟的人尬聊天气和房价。"
+    },
+    {
+      "id": "E063",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这碗牛肉面里一共就三片薄得透光的牛肉，卖三十八太黑了。"
+    },
+    {
+      "id": "E064",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我知道早睡早起很自律，但我实在舍不得放下还没看完的小说。"
+    },
+    {
+      "id": "E065",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这台加湿器开一晚上桌子全湿了，房间湿度还是没上去。"
+    },
+    {
+      "id": "E066",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这支中性笔写不到三行就断墨，甩半天还甩我一手黑。"
+    },
+    {
+      "id": "E067",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这家影院3D眼镜还要单花十五块买，票价里压根不包。"
+    },
+    {
+      "id": "E068",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我并不是否定努力的意义，只是方向错了越拼越白费劲。"
+    },
+    {
+      "id": "E069",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这个自动感应垃圾桶走过就乱开，真想扔垃圾时反而不动了。"
+    },
+    {
+      "id": "E070",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "虽然大家都说这款香氛治愈，但我闻五分钟就有点晕香。"
+    },
+    {
+      "id": "E071",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这支电动牙刷刚过保修期一个月就充不进电，卡点坏得真准。"
+    },
+    {
+      "id": "E072",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这袋吐司边干得像嚼纸板，涂两层果酱都救不回来。"
+    },
+    {
+      "id": "E073",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个所谓AI修图把背景里的路人P成了三个脑袋，吓死人。"
+    },
+    {
+      "id": "E074",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不是吝啬，只是花三百块买个塑料摆件我实在过不去心里那道坎。"
+    },
+    {
+      "id": "E075",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这双拖鞋沾点水就臭得没法进门，穿一周直接扔了。"
+    },
+    {
+      "id": "E076",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我也想保持乐观，但连着三个月项目黄了换谁都提不起劲。"
+    },
+    {
+      "id": "E077",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个智能门锁识别指纹十次有六次失败，我还不如掏钥匙快。"
+    },
+    {
+      "id": "E078",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "外卖送晚了四十多分钟，汤全洒在塑料袋里，面坨成一块。"
+    },
+    {
+      "id": "E079",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这本畅销理财书翻来覆去就一句少花钱多存钱，纯凑字数。"
+    },
+    {
+      "id": "E080",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我并不是讨厌他，只是每次听他炫耀年薪我都想赶紧换话题。"
+    },
+    {
+      "id": "E081",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不想参加这个局。"
+    },
+    {
+      "id": "E082",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这菜真难吃。"
+    },
+    {
+      "id": "E083",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "我懒得做饭。"
+    },
+    {
+      "id": "E084",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "别买这个。"
+    },
+    {
+      "id": "E085",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "今天不想说话。"
+    },
+    {
+      "id": "E086",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这价格抢钱呢。"
+    },
+    {
+      "id": "E087",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我彻底摆烂了。"
+    },
+    {
+      "id": "E088",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这电影看得我如坐针毡。"
+    },
+    {
+      "id": "E089",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "楼上装修吵得我脑壳疼。"
+    },
+    {
+      "id": "E090",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这套教程讲得稀碎，越看越迷糊。"
+    },
+    {
+      "id": "E091",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我买了块机械表，结果每天慢半分钟。"
+    },
+    {
+      "id": "E092",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这个框架文档写得跟天书一样，初学者根本没法上手。"
+    },
+    {
+      "id": "E093",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "我只是想安安静静吃顿午饭，别拉我聊公司八卦。"
+    },
+    {
+      "id": "E094",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这台咖啡机占了半个台面，半年我就用过三次。"
+    },
+    {
+      "id": "E095",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我学会骑公路车了，但上坡还是喘成狗。"
+    },
+    {
+      "id": "E096",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这款降噪豆掉线掉得怀疑人生，坐地铁听歌一卡一卡的。"
+    },
+    {
+      "id": "E097",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "这碗拌面咸得发苦，喝两杯水都压不下去。"
+    },
+    {
+      "id": "E098",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "别把什么小项目都往容器集群里塞，一台云主机两百块就搞定了。"
+    },
+    {
+      "id": "E099",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我并不是嫌弃免费版，只是弹十个付费窗实在让人没法用。"
+    },
+    {
+      "id": "E100",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这本小说前半段封神，后半段水字数水得我直接跳结局。"
+    },
+    {
+      "id": "E101",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不借你这两万块钱，咱俩关系还没铁到那份上。"
+    },
+    {
+      "id": "E102",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "你别拿亲戚关系压我，这事我就是帮不了。"
+    },
+    {
+      "id": "E103",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这周末我要在家补觉，谁叫我去爬山我都不去。"
+    },
+    {
+      "id": "E104",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不会免费帮你做这个网站，最少三周工作量，要么按市场价签合同要么找别人。"
+    },
+    {
+      "id": "E105",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不打算替你做担保，征信出问题谁替我负责。"
+    },
+    {
+      "id": "E106",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "别再把你的旧家具往我家塞了，我屋里连下脚的地儿都没了。"
+    },
+    {
+      "id": "E107",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不想进那个拼单群，每天几百条消息吵得烦。"
+    },
+    {
+      "id": "E108",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "你让我垫付这八千块团建费，我不垫，走公司对公打款去。"
+    },
+    {
+      "id": "E109",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "我不参加下个月的同学聚会，去了也是互相攀比。"
+    },
+    {
+      "id": "E110",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "别找我内推了，你简历连基本要求都没达标，推了我也尴尬。"
+    },
+    {
+      "id": "E111",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这需求改了五版又退回第一版，纯属拿开发当猴耍。"
+    },
+    {
+      "id": "E112",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "天天开两小时站会，真正写代码的时间全被切碎了。"
+    },
+    {
+      "id": "E113",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "老板既要零成本又要三天上线还要零Bug，这不扯淡吗。"
+    },
+    {
+      "id": "E114",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这破代码注释一行没有，变量全叫a1、a2，接手的人真倒霉。"
+    },
+    {
+      "id": "E115",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "别拿PPT里的增长曲线忽悠人了，真实留存率跌到8%了。"
+    },
+    {
+      "id": "E116",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "明明是产品文档写漏了边界条件，出事倒怪测试没测出来。"
+    },
+    {
+      "id": "E117",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "项目都快截止了才临时换技术栈，这版本绝对准时交不了。"
+    },
+    {
+      "id": "E118",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这份周报模板有十二张表，填表格比干活还费劲。"
+    },
+    {
+      "id": "E119",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "每次提加薪就聊情怀画大饼，离职倒给新人开高30%的工资。"
+    },
+    {
+      "id": "E120",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "这台测试服务器内存才4G，跑两个服务就崩，根本没法测压。"
+    },
+    {
+      "id": "E121",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "别碰那个号称月息5%的民间理财，那是庞氏骗局，本金进去就出不来。"
+    },
+    {
+      "id": "E122",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "手头没留够六个月生活费之前，千万别把全部积蓄拿去买股票。"
+    },
+    {
+      "id": "E123",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "这只基金三年亏了45%还收1.5%管理费，别再盲目补仓了。"
+    },
+    {
+      "id": "E124",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "买车贷款一定要算真实年化利率，销售嘴里的月息三厘折算下来其实将近7%。"
+    },
+    {
+      "id": "E125",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "别跟风买郊区商住公寓，水电商用、税费奇高，将来二手根本没人接盘。"
+    },
+    {
+      "id": "E126",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "信用卡最低还款看着轻松，日息万分之五复利滚起来年化超过18%，能全额还就别分期。"
+    },
+    {
+      "id": "E127",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "别听直播间喊单追高热点概念股，等你冲进去大资金正好撤退。"
+    },
+    {
+      "id": "E128",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "签租房分期合同前看清放款机构，别稀里糊涂背上一笔消费贷。"
+    },
+    {
+      "id": "E129",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "这笔加盟费要二十万还没任何营收保底，加盟了就是给总部交学费。"
+    },
+    {
+      "id": "E130",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "手里的闲钱如果半年内要用，就放货币基金或定期，别拿去博短线波动。"
+    },
+    {
+      "id": "E131",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "公司逼你签自愿放弃社保承诺书是违法的，签了也无效，留好证据去投诉。"
+    },
+    {
+      "id": "E132",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "借钱给朋友超过五千块务必写借条并走银行转账备注借款，微信口头答应打官司很难认。"
+    },
+    {
+      "id": "E133",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "房东没提前通知就擅自换锁扣押金，直接报警并保留租房合同和转账记录。"
+    },
+    {
+      "id": "E134",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "买二手车合同必须白纸黑字写明无重大事故无泡水无火烧，口头保证出事根本不作数。"
+    },
+    {
+      "id": "E135",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "签竞业协议没写明离职后每月按标准发补偿金，别轻易落笔签字。"
+    },
+    {
+      "id": "E136",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "试用期不签劳动合同满一个月可以主张双倍工资，记得把考勤截图和工作邮件备份下来。"
+    },
+    {
+      "id": "E137",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "网上买东西商家寄错货还让你自付运费退回，直接申请平台介入别妥协。"
+    },
+    {
+      "id": "E138",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "签装修合同时把材料品牌型号和增项上限写死，别信口头说的全包一口价。"
+    },
+    {
+      "id": "E139",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "公司无故降薪40%逼你走人属于变相辞退，不要主动提离职，书面明确表示不同意降薪。"
+    },
+    {
+      "id": "E140",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "合伙开店哪怕再熟也要签书面合伙协议，把出资比例、分红和退出机制提前定死。"
+    },
+    {
+      "id": "E141",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "布洛芬六小时内别重复吃，如果持续高烧超过39度或者出现抽搐立刻去急诊。"
+    },
+    {
+      "id": "E142",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "对乙酰氨基酚一天最多别超过四次，叠加吃复方感冒药很容易把肝吃伤。"
+    },
+    {
+      "id": "E143",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "吃甲硝唑期间以及停药七天内绝对不能沾酒，哪怕含酒精的饮料也不行。"
+    },
+    {
+      "id": "E144",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "胸口闷痛还连着左肩发麻，别自己扛着等天亮，马上去医院查心电图。"
+    },
+    {
+      "id": "E145",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "抗生素必须按疗程吃完，症状刚轻一点就擅自停药特别容易复发并产生耐药。"
+    },
+    {
+      "id": "E146",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "突发剧烈头痛伴随呕吐或者看东西重影，别吃止痛药糊弄过去，立即挂急诊。"
+    },
+    {
+      "id": "E147",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "吃了第一代抗过敏药会犯困，服药后六小时内别开车也别操作危险机器。"
+    },
+    {
+      "id": "E148",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "血压计测之前至少静坐五分钟，刚爬完楼梯就量出来的数据根本不准。"
+    },
+    {
+      "id": "E149",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "别信网上偏方拿醋泡脚治脚气，皮肤破口了这么泡只会感染化脓。"
+    },
+    {
+      "id": "E150",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "降压药要每天固定时间吃，不能今天头不晕就漏服、明天血压高了又一次吃两片。"
+    },
+    {
+      "id": "E151",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "阿司匹林肠溶片必须整片吞服，掰开或者嚼碎吃会严重刺激胃黏膜。"
+    },
+    {
+      "id": "E152",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "发烧到39度半如果伴随意识模糊或呼吸急促，别等退烧药起效，直接去急诊科。"
+    },
+    {
+      "id": "E153",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "被生锈铁钉扎深了别只贴个创可贴，二十四小时内要去医院清创并评估打破伤风。"
+    },
+    {
+      "id": "E154",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "连着拉肚子超过两天还伴有高烧或便血，别只喝白开水硬扛，赶紧去医院查大便常规。"
+    },
+    {
+      "id": "E155",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "含伪麻黄碱的感冒药会升高血压，高血压患者买药前一定要看清成分表。"
+    },
+    {
+      "id": "E156",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "拔完智齿二十四小时内千万别刷牙漱口，也别用吸管喝水，把血凝块吸掉了会疼到怀疑人生。"
+    },
+    {
+      "id": "E157",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "眼药水开封超过一个月就别往眼睛里滴了，哪怕瓶里还剩大半瓶也要扔掉。"
+    },
+    {
+      "id": "E158",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "空腹血糖测之前至少八小时不能吃东西，早上喝杯牛奶再去抽血结果全作废。"
+    },
+    {
+      "id": "E159",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "扭伤脚踝前四十八小时先冰敷消肿，别一上来就抹红花油使劲揉。"
+    },
+    {
+      "id": "E160",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "吃完药半小时内如果嘴唇肿胀、起大片风团或者喘不上气，这是严重过敏，立刻去急诊。"
+    },
+    {
+      "id": "E161",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "安眠药不能跟酒精混着吃，两样叠加抑制呼吸非常危险。"
+    },
+    {
+      "id": "E162",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "皮肤烫伤起水泡别自己拿针挑破，也别涂牙膏酱油，用流动冷水冲十五分钟以上。"
+    },
+    {
+      "id": "E163",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "阿莫西林属于青霉素类，对青霉素过敏的人绝对不能吃，买药时务必核对。"
+    },
+    {
+      "id": "E164",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "体检报告查出肺结节8毫米还带毛刺，别自己上网吓自己也别不管，拿原始CT片找胸外科看。"
+    },
+    {
+      "id": "E165",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "降糖药漏服了千万别在下顿直接加倍补吃，容易把血糖压太低导致昏迷。"
+    },
+    {
+      "id": "E166",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "隐形眼镜每天佩戴尽量别超过八小时，绝对不要戴着过夜睡觉。"
+    },
+    {
+      "id": "E167",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "突然一侧脸歪、说话含糊或者一只手抬不起来，哪怕几分钟后缓解了也要立刻打120。"
+    },
+    {
+      "id": "E168",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "吃他汀类降脂药期间少吃西柚，会影响药物代谢增加肌肉酸痛风险。"
+    },
+    {
+      "id": "E169",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "别拿双氧水和酒精反复往大伤口里灌，既疼又伤新生组织，用生理盐水冲洗和碘伏消毒就行。"
+    },
+    {
+      "id": "E170",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "耳朵进水发闷别拿棉签拼命往里捅，容易把耳屎顶深甚至划伤耳道。"
+    },
+    {
+      "id": "E171",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "连着咳嗽超过三周吃普通止咳糖浆一点没好转，别再瞎买药了，去拍个胸片查清楚原因。"
+    },
+    {
+      "id": "E172",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "氯雷他定每天吃一片就够了，痒得厉害也别自己一天吞三片。"
+    },
+    {
+      "id": "E173",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "被猫狗咬出血哪怕伤口很小，立刻用肥皂水冲洗十五分钟并尽快去打狂犬疫苗。"
+    },
+    {
+      "id": "E174",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "长期失眠别自己找人代购不明成分的助眠软糖，去医院睡眠门诊查明诱因更靠谱。"
+    },
+    {
+      "id": "E175",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "胃镜检查前一天晚上十点以后必须禁食禁水，不然胃里残留食物不仅看不清还容易呛咳。"
+    },
+    {
+      "id": "E176",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "补铁剂最好别跟浓茶或咖啡一起吞，鞣酸会明显降低铁的吸收率。"
+    },
+    {
+      "id": "E177",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "流鼻血时别仰着头往鼻子里塞卫生纸，低头捏住鼻翼压迫十分钟才对。"
+    },
+    {
+      "id": "E178",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "含激素的药膏不能当面霜长期往脸上涂，连续用超过两周容易把皮肤变薄发红。"
+    },
+    {
+      "id": "E179",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "感冒发烧出大汗时别盖三层厚被子硬捂，散热不出去反而可能把体温闷得更高。"
+    },
+    {
+      "id": "E180",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "做完剧烈运动别立刻蹲下不动或者猛灌冰水，慢走五分钟让心率降下来再小口补水。"
+    },
+    {
+      "id": "E181",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "止痛贴膏一天贴别超过十二小时，贴到皮肤发痒起红疹立刻撕下来。"
+    },
+    {
+      "id": "E182",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "发烧期间如果出现抽搐或者体温升到40度，千万别拖到第二天，立刻送急诊处理。"
+    },
+    {
+      "id": "E183",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "维生素D和钙片不是吃越多越好，过量补充反而会增加肾结石风险。"
+    },
+    {
+      "id": "E184",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "鱼刺卡喉咙别大口吞米饭馒头也别喝醋，越咽扎得越深，直接去耳鼻喉科取。"
+    },
+    {
+      "id": "E185",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "做核磁共振前把身上所有金属饰品、钥匙和磁卡全拿干净，体内有金属植入物必须提前告知。"
+    },
+    {
+      "id": "E186",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "熬夜后心脏突突乱跳还发慌，当天别再猛灌美式咖啡和能量饮料了。"
+    },
+    {
+      "id": "E187",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "外伤出血不止别拿烟灰面粉往伤口上按，用干净纱布直接用力按压止血并尽快就医。"
+    },
+    {
+      "id": "E188",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "滴耳液使用前最好先在手心捂温两分钟，太凉的药水滴进去容易引起头晕。"
+    },
+    {
+      "id": "E189",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "advise",
+      "plain": "别因为查出来尿酸高就彻底不喝水只吃止痛药，每天喝够两千毫升白开水更关键。"
+    },
+    {
+      "id": "E190",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "roleMode": "advise",
+      "plain": "头孢类药物停药后七天内连酒心巧克力和料酒菜都别碰，双硫仑反应发作起来极其凶险。"
+    },
+    {
+      "id": "E191",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "刚买五天的耳机就便宜了三百，问客服还不给退差价，真是气人。"
+    },
+    {
+      "id": "E192",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "快递丢了半个月，客服天天只会复读正在加急核实，一点实质进展没有。"
+    },
+    {
+      "id": "E193",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "买完家电三天官网直降八百，找客服保价居然说优惠券不算降价，太离谱了。"
+    },
+    {
+      "id": "E194",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "机票退改签收我70%手续费，找客服申诉半天连人工都接不进去。"
+    },
+    {
+      "id": "E195",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "商家发错尺码还让我自己垫运费寄回去，客服嘴硬死不认错。"
+    },
+    {
+      "id": "E196",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "手机屏幕用了两周出现绿线，售后客服张口就说是我自己摔的，纯属推卸责任。"
+    },
+    {
+      "id": "E197",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "物业费涨了20%，电梯坏三天没人修，找管家只会回收到。"
+    },
+    {
+      "id": "E198",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "老板嘴上说扁平化管理，结果买盒二十块的曲别针都要三级审批。"
+    },
+    {
+      "id": "E199",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "HR面试时答应的十四薪，发offer时轻飘飘变成看业绩浮动，太坑了。"
+    },
+    {
+      "id": "E200",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "宽带装完测速连套餐的一半都跑不到，打客服电话让我重启路由器三次，根本没用。"
+    },
+    {
+      "id": "E201",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "酒店预订写着免费取消，临时退房客服却扣了我两百违约金，气炸了。"
+    },
+    {
+      "id": "E202",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "外卖少送了一杯饮料，商家和骑手互相推诿，平台客服只赔我三块钱红包。"
+    },
+    {
+      "id": "E203",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "健身房教练天天推销私教课，拒绝三次了还追着我发微信，烦死人。"
+    },
+    {
+      "id": "E204",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "新装的空调外机嗡嗡震得窗台响，售后上门看两眼说声音在正常范围，敷衍得不行。"
+    },
+    {
+      "id": "E205",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "租车还车时门店非说轮毂多了条划痕扣我五百，明明提车照片里早就有了。"
+    },
+    {
+      "id": "E206",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "产品经理天天拍脑袋提需求，上线没人用又回头嫌开发做得慢。"
+    },
+    {
+      "id": "E207",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "干洗店把我羊绒大衣洗缩水了一圈，店长还不承认，说本来就这尺码。"
+    },
+    {
+      "id": "E208",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "信用卡莫名其妙被扣了三百六十块年费，找客服折腾一小时才肯退回。"
+    },
+    {
+      "id": "E209",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "演唱会抢到票被强行退单，客服说系统异常只给十块补偿券，谁稀罕啊。"
+    },
+    {
+      "id": "E210",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "物业把小区公共车位全包给外来车辆，业主回家反倒没地方停。"
+    },
+    {
+      "id": "E211",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "网购生鲜收到全化冻发臭了，商家客服非要我把臭鱼寄回去才给退款。"
+    },
+    {
+      "id": "E212",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "4S店保养本来八百块的项目，销售硬给我塞了一千二的清洗套餐。"
+    },
+    {
+      "id": "E213",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "培训班刚交完钱态度就180度大转弯，说好的名师授课换成了实习生。"
+    },
+    {
+      "id": "E214",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "领导周五晚上八点丢过来一份五十页PPT让我周一早会讲，简直不把人当人。"
+    },
+    {
+      "id": "E215",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "roleMode": "vent",
+      "plain": "手机流量套餐到期自动续了个一百二十八的高价包，运营商连条像样的提醒都没发。"
+    },
+    {
+      "id": "E216",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "电影院空调坏了闷得像蒸笼，找经理退票只肯送张下次满五十减十的券。"
+    },
+    {
+      "id": "E217",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "快递员连电话都不打就把两千块的包裹扔在门卫室，丢了算谁的。"
+    },
+    {
+      "id": "E218",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "网购沙发延迟发货二十天，问客服每次都说明天发出，已经听腻了。"
+    },
+    {
+      "id": "E219",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "同事自己没写完文档，在周会上当着老板面暗示是我接口给晚了，真恶心。"
+    },
+    {
+      "id": "E220",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "roleMode": "vent",
+      "plain": "充了会员看剧还是满屏贴片广告，找客服居然跟我说那叫推荐内容不算广告。"
+    },
+    {
+      "id": "E221",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "这份合同少了附件三的验收标准，麻烦今天下午四点前补齐发我，不然法务没法审。"
+    },
+    {
+      "id": "E222",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "你刚加的这两个页面不在本期排期里，这周五上不了线，最快下周四安排。"
+    },
+    {
+      "id": "E223",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "需求文档这周已经改了四版，如果现在继续大改，下周一的提测时间必须往后顺延三天。"
+    },
+    {
+      "id": "E224",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "我周日家里有事没法替你值班，麻烦你提前找组里其他同事协调一下。"
+    },
+    {
+      "id": "E225",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "这版报价漏算了9%的增值税，先别发给客户，核对修正完再发我确认。"
+    },
+    {
+      "id": "E226",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "手头三个项目都在冲刺，我没法接你们组临时转过来的数据清洗活儿，请直接找数据团队排期。"
+    },
+    {
+      "id": "E227",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "下午三点的会我前面还有客户评审，大概率会晚到十五分钟，你们先按议程开不用等我。"
+    },
+    {
+      "id": "E228",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "测试账号一直没开通权限，我没法验收支付流程，麻烦今天17:00前帮我配好。"
+    },
+    {
+      "id": "E229",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "这个外包模块核心接口报错率超过15%，目前达不到上线门槛，必须打回修完复测再发版。"
+    },
+    {
+      "id": "E230",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "你发来的统计表里三季度营收重复加了两次，麻烦重新核一下原始明细再发我。"
+    },
+    {
+      "id": "E231",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "这批宣传图分辨率太低印出来会糊，麻烦明早十点前换成300dpi的原图发邮箱。"
+    },
+    {
+      "id": "E232",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "在没有拿到书面审批单之前，我不能直接把生产库导出权限开给你，请先走完线上申请流程。"
+    },
+    {
+      "id": "E233",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "我明天下午请半天事假去办证件，线上告警已转交给老周盯着，急事直接打我电话。"
+    },
+    {
+      "id": "E234",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "这个活动方案还没列预算明细和人力分工，今天别发给合作方，明早九点前补齐给我看。"
+    },
+    {
+      "id": "E235",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "别再把口头聊的想法当成已确认需求了，以后所有改动请统一补进工单里，没入单的不排开发。"
+    },
+    {
+      "id": "E236",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "报销凭证缺了酒店水单和电子发票，财务刚退回来了，周五下班前补交不然这月发不出款。"
+    },
+    {
+      "id": "E237",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "明天给甲方的演示稿第6页数据跟财务报表对不上，今晚八点前改准了发群里，别临场翻车。"
+    },
+    {
+      "id": "E238",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "老板，同时压四个高优先级需求我一个人确实扛不住，麻烦您帮我定出第一和第二顺位，剩下的我往后排。"
+    },
+    {
+      "id": "E239",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "接口文档少写了token刷新规则，前端现在卡住了，麻烦今天中午前更新完同步一下。"
+    },
+    {
+      "id": "E240",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "roleMode": "message",
+      "plain": "客户刚又改了首页头图和文案，今天肯定来不及发版，最早推到周三下午上线。"
+    }
+  ]
+}
