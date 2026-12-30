@@ -1,0 +1,594 @@
+"""Google Colab (A100 40GB/80GB / L4 24GB) 全自动微调 Qwen3.5-9B v5、盲测与 imatrix GGUF 导出脚本。"""
+
+import argparse
+from hashlib import file_digest, sha256
+import json
+import math
+import os
+from pathlib import Path
+import random
+import re
+import shutil
+import subprocess
+import sys
+from time import perf_counter
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
+from peft import LoraConfig, PeftModel, TaskType, get_peft_model
+from safetensors import safe_open
+from safetensors.torch import save_file
+from transformers import AutoTokenizer, Qwen3_5ForConditionalGeneration, get_cosine_schedule_with_warmup
+
+from longyu.engine import analyze_and_translate, count_characters
+from longyu.local_model import build_local_model_messages
+
+DEFAULT_MODEL_ID = "Qwen/Qwen3.5-9B"
+DEFAULT_DATASET = HERE / "dataset_v5"
+PROJECTIONS = {
+    "q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj",
+    "in_proj_qkv", "in_proj_q", "in_proj_k", "in_proj_v", "in_proj_z", "in_proj_a", "in_proj_b", "out_proj",
+}
+LOGIT_BATCH = 256
+
+WILD_CASES = (
+    (
+        "wild_0_gpt6_nested", "to_plain",
+        "就一般情况而言，我已经学会了如何像ChatGPT一样说话\n"
+        "值得指出的是：学会像GPT一样说话不代表我可以一直像GPT一样说话，也不意味着我的回复风格能够完全与GPT相同。"
+        "此处所说的像GPT一样说话指的是在个人主观意识中，本人文风在一般情况下与OpenAI旗下产品ChatGPT 6在比对拟合上的较大相似度。"
+        "当然，并没有充足的证据表明我的文风与GPT相似，此处的相似度仅为我个人主观意识上的参考\n"
+        "因此准确来说，我在一定范围内，在主观意识上，能够让我的文风趋向于GPT，不过这不代表我能够与GPT的输出保持一致，"
+        "也不代表我拥有与GPT相同的响应速度与知识储备\n"
+        "此外，我并没有否认GPT的意图，也没有否认GPT防御性过重的问题，但需要指出，GPT的部分回答确实可能表现出一定程度的保守倾向。"
+        "但个别回答的保守性并不能直接证明整个系统具有系统性的过度防御问题。这一观察具有一定启发意义，但单次对话不足以建立因果关系。",
+    ),
+    (
+        "wild_1_med_legal_plain", "to_plain",
+        "这是一个非常好的问题！我完全理解您此刻的焦虑。作为一个AI语言模型，我不是执业律师也不是医生，以下分析仅供参考，不能替代专业意见。"
+        "综合来看，具体赔偿金额取决于责任认定、伤情等级和当地标准等多种复杂因素。值得注意的是，如果工伤认定申请超过事故发生后1年才由个人提交，"
+        "通常会丧失认定资格；目前您手头的急诊病历和工资流水务必妥善保存，在90天内先核实单位是否已按30日时限申报。总而言之，建议您结合自身实际情况审慎权衡！",
+    ),
+    (
+        "wild_2_en_broadband", "to_plain",
+        "It makes sense that you're hesitating before upgrading your home broadband plan. Whether jumping from 300 Mbps to 1000 Mbps "
+        "is actually worth an extra $25 a month depends largely on how many devices stream or download large files at the same time, "
+        "as well as whether your current router can even pass gigabit speeds over Wi-Fi. A practical first step is to run a speed test "
+        "next to your router during evening peak hours and check if video calls or games actually drop. If your Wi-Fi router is more "
+        "than five years old, replacing it may improve day-to-day stability more than paying for a faster tier.",
+    ),
+    ("wild_3_rev_noodle", "to_dragon", "这碗面太咸了，根本没法吃。"),
+    ("wild_4_rev_tired", "to_dragon", "今天太累了，不想开这个会。"),
+    ("wild_5_rev_refuse", "to_dragon", "这周末我真没空，你自己搞吧。"),
+    ("wild_6_rev_work", "to_dragon", "这个方案压根没算预算和工期，今天别发给客户，明早十点前把成本表补齐给我看。"),
+    ("wild_7_rev_med", "to_dragon", "退烧药四小时内绝对别重复吃，如果烧到39度半或者抽搐立刻去急诊。"),
+    ("wild_8_rev_crypto", "to_dragon", "别借网贷去炒币，杠杆爆仓分分钟把你本金赔光还背一屁股债。"),
+)
+
+
+def chat_prompt(tokenizer, messages):
+    return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+
+
+def encode_sample(tokenizer, messages):
+    if [m["role"] for m in messages] != ["system", "user", "assistant"]:
+        raise ValueError("训练数据应只有 system、user、assistant 三条消息")
+    prompt = chat_prompt(tokenizer, messages[:-1])
+    sequence = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False, enable_thinking=False)
+    answer = messages[-1]["content"].strip()
+    supervised_end = len(prompt) + len(answer) + len(tokenizer.eos_token)
+    if sequence[:supervised_end] != prompt + answer + tokenizer.eos_token:
+        raise ValueError("训练模板和生成提示不一致，无法定位 assistant 边界")
+    encoded = tokenizer(sequence, add_special_tokens=False, return_offsets_mapping=True, verbose=False)
+    labels = [
+        token if start >= len(prompt) and 0 < end <= supervised_end else -100
+        for token, (start, end) in zip(encoded.input_ids, encoded.offset_mapping)
+    ]
+    decoded = tokenizer.decode(
+        [t for t in labels if t != -100], skip_special_tokens=False, clean_up_tokenization_spaces=False
+    )
+    if decoded != answer + tokenizer.eos_token:
+        raise ValueError("assistant token 掩码校验失败")
+    return encoded.input_ids, labels
+
+
+def read_samples(tokenizer, path):
+    raw = Path(path).read_bytes()
+    rows = [json.loads(line)["messages"] for line in raw.splitlines() if line.strip()]
+    samples = [encode_sample(tokenizer, msgs) for msgs in rows]
+    return samples, sha256(raw).hexdigest()
+
+
+def token_count(samples):
+    return sum(sum(t != -100 for t in labels[1:]) for _, labels in samples)
+
+
+def batches(samples, micro):
+    ordered = sorted(samples, key=lambda s: len(s[0]))
+    return (ordered[i:i + micro] for i in range(0, len(ordered), micro))
+
+
+def assistant_loss(model, examples, pad_id, device):
+    padded = math.ceil(max(len(ids) for ids, _ in examples) / 64) * 64
+    input_ids, attention, labels = [], [], []
+    for tokens, sample_labels in examples:
+        pad = padded - len(tokens)
+        input_ids.append(tokens + [pad_id] * pad)
+        attention.append([1] * len(tokens) + [0] * pad)
+        labels.append(sample_labels + [-100] * pad)
+    ids = torch.tensor(input_ids, dtype=torch.long, device=device)
+    mask = torch.tensor(attention, dtype=torch.long, device=device)
+    shifted = torch.tensor(labels, dtype=torch.long, device=device)[:, 1:]
+    supervised = shifted.ne(-100)
+    hidden = model.model(input_ids=ids, attention_mask=mask, use_cache=False).last_hidden_state[:, :-1][supervised]
+    targets = shifted[supervised]
+    projection = model.get_output_embeddings()
+
+    def summed_loss(states, target_ids):
+        return F.cross_entropy(projection(states).float(), target_ids, reduction="sum")
+
+    if len(targets) <= LOGIT_BATCH:
+        return summed_loss(hidden, targets)
+    chunks = zip(hidden.split(LOGIT_BATCH), targets.split(LOGIT_BATCH))
+    if hidden.requires_grad:
+        losses = [checkpoint(summed_loss, s, l, use_reentrant=False, preserve_rng_state=False) for s, l in chunks]
+    else:
+        losses = [summed_loss(s, l) for s, l in chunks]
+    return torch.stack(losses).sum()
+
+
+def load_model_for_training(model_id, device):
+    vram_gb = torch.cuda.get_device_properties(device).total_memory / (1024 ** 3)
+    gpu_name = torch.cuda.get_device_name(device)
+    print(f"GPU: {gpu_name} ({vram_gb:.1f} GiB VRAM)", flush=True)
+    if vram_gb >= 36.0:
+        print("显存充裕（A100/H100 级别），启用纯 BF16 满血 LoRA 微调！", flush=True)
+        model = Qwen3_5ForConditionalGeneration.from_pretrained(
+            model_id, dtype=torch.bfloat16, low_cpu_mem_usage=True
+        ).to(device)
+        micro = 4 if vram_gb >= 70.0 else 2
+        return model, micro, "bf16"
+
+    print("显存 < 36 GiB（如 L4 24GB），自动启用 4-bit NF4 QLoRA！", flush=True)
+    from transformers import BitsAndBytesConfig
+    bnb = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.bfloat16,
+        bnb_4bit_use_double_quant=True,
+    )
+    model = Qwen3_5ForConditionalGeneration.from_pretrained(
+        model_id, quantization_config=bnb, device_map={"": 0}, low_cpu_mem_usage=True
+    )
+    return model, 2, "nf4"
+
+
+def make_adapter(model, rank, alpha, dropout):
+    model.requires_grad_(False)
+    text_prefix = "model.language_model.layers."
+    targets = [
+        name for name, module in model.named_modules()
+        if name.startswith(text_prefix)
+        and ("Linear" in type(module).__name__ or isinstance(module, nn.Linear))
+        and name.rsplit(".", 1)[-1] in PROJECTIONS
+    ]
+    leaves = {name.rsplit(".", 1)[-1] for name in targets}
+    if not {"q_proj", "gate_proj", "in_proj_qkv", "out_proj"} <= leaves:
+        raise RuntimeError(f"未找到完整文本解码器投影层: {sorted(leaves)}")
+    cfg = LoraConfig(
+        task_type=TaskType.CAUSAL_LM,
+        target_modules=targets,
+        r=rank,
+        lora_alpha=alpha,
+        lora_dropout=dropout,
+        bias="none",
+    )
+    adapter = get_peft_model(model, cfg)
+    adapter.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    adapter.enable_input_require_grads()
+    trainable = [p for p in adapter.parameters() if p.requires_grad]
+    print(f"LoRA 目标层: {len(targets)} ({sorted(leaves)}), 可训练参数: {sum(p.numel() for p in trainable):,}", flush=True)
+    return adapter, trainable
+
+
+@torch.inference_mode()
+def evaluate(model, samples, micro, pad_id, device):
+    model.eval()
+    total = torch.zeros((), dtype=torch.float32, device=device)
+    for grp in batches(samples, micro):
+        total.add_(assistant_loss(model, grp, pad_id, device))
+    return total.item() / token_count(samples)
+
+
+@torch.inference_mode()
+def generate_one(model, tokenizer, text, draft, device, max_tokens=360):
+    messages = build_local_model_messages(text, draft, None)
+    prompt = chat_prompt(tokenizer, messages)
+    inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt").to(device)
+    t0 = perf_counter()
+    ids = model.generate(**inputs, do_sample=False, use_cache=True, max_new_tokens=max_tokens)
+    torch.cuda.synchronize(device)
+    sec = round(perf_counter() - t0, 2)
+    gen_ids = ids[0, inputs.input_ids.shape[1]:]
+    out = tokenizer.decode(gen_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False).strip()
+    return {"output": out, "chars": count_characters(out), "tokens": int(gen_ids.numel()), "seconds": sec}
+
+
+def cmd_train(args):
+    device = torch.device("cuda:0")
+    out_dir = Path(args.work_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+
+    tokenizer = AutoTokenizer.from_pretrained(args.model_id)
+    pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    train_samples, train_sha = read_samples(tokenizer, Path(args.dataset_dir) / "train.jsonl")
+    val_samples, val_sha = read_samples(tokenizer, Path(args.dataset_dir) / "val.jsonl")
+    print(f"Dataset loaded: train={len(train_samples)} ({token_count(train_samples)} tok), "
+          f"val={len(val_samples)} ({token_count(val_samples)} tok)", flush=True)
+
+    base_model, micro, quant_mode = load_model_for_training(args.model_id, device)
+    adapter, trainable = make_adapter(base_model, args.lora_r, args.lora_alpha, args.lora_dropout)
+
+    steps_per_epoch = math.ceil(len(train_samples) / args.effective_batch)
+    total_steps = steps_per_epoch * args.epochs
+    warmup_steps = max(4, round(total_steps * 0.06))
+    optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.02)
+    scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_steps)
+
+    # 训前先测一次裸基座验证 loss
+    base_val_loss = evaluate(adapter, val_samples, micro, pad_id, device)
+    print(f"[Epoch 0 / Base] val_loss={base_val_loss:.4f}", flush=True)
+
+    report = {
+        "modelId": args.model_id,
+        "quantMode": quant_mode,
+        "gpu": torch.cuda.get_device_name(device),
+        "trainSamples": len(train_samples),
+        "valSamples": len(val_samples),
+        "trainSha256": train_sha,
+        "valSha256": val_sha,
+        "baseValLoss": round(base_val_loss, 5),
+        "epochs": [],
+    }
+    best_loss = float("inf")
+    best_ckpt = None
+    global_step = 0
+
+    for epoch in range(1, args.epochs + 1):
+        rng = random.Random(args.seed + epoch)
+        order = list(train_samples)
+        rng.shuffle(order)
+        adapter.train()
+        ep_loss_sum = 0.0
+        ep_tokens = 0
+        t_ep = perf_counter()
+
+        for step_idx in range(steps_per_epoch):
+            batch = order[step_idx * args.effective_batch:(step_idx + 1) * args.effective_batch]
+            optimizer.zero_grad(set_to_none=True)
+            while True:
+                try:
+                    tokens = token_count(batch)
+                    loss_val = torch.zeros((), dtype=torch.float32, device=device)
+                    for grp in batches(batch, micro):
+                        s = assistant_loss(adapter, grp, pad_id, device)
+                        (s / tokens).backward()
+                        loss_val.add_(s.detach())
+                    break
+                except torch.OutOfMemoryError:
+                    if micro == 1:
+                        raise
+                    optimizer.zero_grad(set_to_none=True)
+                    torch.cuda.empty_cache()
+                    micro //= 2
+                    print(f"显存紧张，自动切换 micro_batch={micro}", flush=True)
+
+            grad_norm = torch.nn.utils.clip_grad_norm_(trainable, 1.0).item()
+            optimizer.step()
+            scheduler.step()
+            global_step += 1
+
+            step_loss = loss_val.item() / tokens
+            ep_loss_sum += loss_val.item()
+            ep_tokens += tokens
+            if global_step == 1 or global_step % 10 == 0 or step_idx + 1 == steps_per_epoch:
+                peak_gb = torch.cuda.max_memory_allocated(device) / (1024 ** 3)
+                print(
+                    f"ep {epoch}/{args.epochs} | step {global_step:03d}/{total_steps:03d} | "
+                    f"loss={step_loss:.4f} | lr={scheduler.get_last_lr()[0]:.2e} | "
+                    f"gnorm={grad_norm:.2f} | peak={peak_gb:.1f}GB",
+                    flush=True,
+                )
+
+        train_loss = ep_loss_sum / ep_tokens
+        val_loss = evaluate(adapter, val_samples, micro, pad_id, device)
+        ep_sec = round(perf_counter() - t_ep, 1)
+        ckpt_dir = out_dir / f"adapter_v5_9b_ep{epoch}"
+        adapter.save_pretrained(ckpt_dir, safe_serialization=True)
+        tokenizer.save_pretrained(ckpt_dir)
+        print(f"=== Epoch {epoch} Done ({ep_sec}s): train_loss={train_loss:.4f}, val_loss={val_loss:.4f} -> {ckpt_dir} ===", flush=True)
+
+        report["epochs"].append({
+            "epoch": epoch,
+            "trainLoss": round(train_loss, 5),
+            "valLoss": round(val_loss, 5),
+            "seconds": ep_sec,
+            "checkpoint": str(ckpt_dir),
+        })
+        if val_loss < best_loss:
+            best_loss = val_loss
+            best_ckpt = ckpt_dir
+
+    report["bestCheckpoint"] = str(best_ckpt)
+    report["bestValLoss"] = round(best_loss, 5)
+    (out_dir / "train_metrics_v5_9b.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if args.drive_dir:
+        drv = Path(args.drive_dir)
+        drv.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out_dir / "train_metrics_v5_9b.json", drv / "train_metrics_v5_9b.json")
+        for ep_info in report["epochs"]:
+            src = Path(ep_info["checkpoint"])
+            dst = drv / src.name
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.copytree(src, dst)
+        print(f"已将所有 LoRA checkpoint 备份至 Google Drive: {drv}", flush=True)
+
+
+def cmd_eval(args):
+    device = torch.device("cuda:0")
+    out_dir = Path(args.work_dir)
+    tokenizer = AutoTokenizer.from_pretrained(args.model_id)
+    base_model, _, _ = load_model_for_training(args.model_id, device)
+    base_model.eval()
+
+    ckpts = sorted(out_dir.glob("adapter_v5_9b_ep*"))
+    if not ckpts:
+        raise RuntimeError(f"在 {out_dir} 中找不到任何 adapter_v5_9b_ep* 检查点")
+
+    drafts = [analyze_and_translate(text, style="auto", aggressiveness="standard", direction="auto") for _, _, text in WILD_CASES]
+    results = []
+
+    print("\n================ 野生盲测对比（裸 9B vs 微调各 Epoch） ================", flush=True)
+    for (cid, expected, text), draft in zip(WILD_CASES, drafts):
+        row = {"id": cid, "direction": draft["direction"], "style": draft["style"], "source": text}
+        row["base"] = generate_one(base_model, tokenizer, text, draft, device)
+        results.append(row)
+
+    for ckpt in ckpts:
+        name = ckpt.name
+        peft_model = PeftModel.from_pretrained(base_model, ckpt, is_trainable=False)
+        peft_model.eval()
+        for row, draft in zip(results, drafts):
+            row[name] = generate_one(peft_model, tokenizer, row["source"], draft, device)
+        base_model = peft_model.unload()
+
+    for row in results:
+        print(f"\n--- [{row['id']}] ({row['direction']} / {row['style']}) ---")
+        print(f"原文  : {row['source'][:120]}{'…' if len(row['source']) > 120 else ''}")
+        print(f"裸9B  : ({row['base']['chars']}字) {row['base']['output']}")
+        for ckpt in ckpts:
+            r = row[ckpt.name]
+            print(f"{ckpt.name}: ({r['chars']}字) {r['output']}")
+
+    eval_path = out_dir / "v5_9b_ab_comparison.json"
+    eval_path.write_text(json.dumps({"cases": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.drive_dir:
+        drv = Path(args.drive_dir)
+        drv.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(eval_path, drv / eval_path.name)
+    print(f"\n盲测对比已保存至 {eval_path}", flush=True)
+
+
+def keep_original_mtp(merged_dir, base_cache_dir):
+    index_path = base_cache_dir / "model.safetensors.index.json"
+    if not index_path.is_file():
+        return
+    original = json.loads(index_path.read_text(encoding="utf-8"))["weight_map"]
+    weight_map = {}
+    for shard in merged_dir.glob("*.safetensors"):
+        with safe_open(shard, framework="pt") as reader:
+            weight_map.update((k, shard.name) for k in reader.keys())
+    missing = {k: shard for k, shard in original.items() if k.startswith("mtp.") and k not in weight_map}
+    if not missing:
+        return
+    tensors = {}
+    for shard in sorted(set(missing.values())):
+        with safe_open(base_cache_dir / shard, framework="pt") as reader:
+            for k, src in missing.items():
+                if src == shard:
+                    tensors[k] = reader.get_tensor(k)
+    fname = "model-mtp.safetensors"
+    save_file(tensors, merged_dir / fname, metadata={"format": "pt"})
+    weight_map.update(dict.fromkeys(tensors, fname))
+    idx = {"metadata": {"total_size": sum(p.stat().st_size for p in merged_dir.glob("*.safetensors"))}, "weight_map": weight_map}
+    (merged_dir / "model.safetensors.index.json").write_text(json.dumps(idx, indent=2) + "\n", encoding="utf-8")
+
+
+def split_for_github_release(gguf_path, out_dir, repo="wliked69/gpt-translator", tag="models-v5-9b", part_mib=1400):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    part_bytes = part_mib * 1024 * 1024
+    total_size = gguf_path.stat().st_size
+    full_hash = file_digest(gguf_path.open("rb"), "sha256").hexdigest()
+    parts = []
+    idx = 1
+    with gguf_path.open("rb") as src:
+        while True:
+            part_name = f"{gguf_path.name}.part{idx}"
+            part_path = out_dir / part_name
+            written = 0
+            import hashlib
+            h = hashlib.sha256()
+            with part_path.open("wb") as dst:
+                while written < part_bytes:
+                    chunk = src.read(min(4 * 1024 * 1024, part_bytes - written))
+                    if not chunk:
+                        break
+                    dst.write(chunk)
+                    h.update(chunk)
+                    written += len(chunk)
+            if written == 0:
+                part_path.unlink(missing_ok=True)
+                break
+            parts.append({
+                "name": part_name,
+                "url": f"https://github.com/{repo}/releases/download/{tag}/{part_name}",
+                "sizeBytes": written,
+                "sha256": h.hexdigest(),
+            })
+            idx += 1
+    manifest = {
+        "modelName": gguf_path.name,
+        "totalBytes": total_size,
+        "sha256": full_hash,
+        "parts": parts,
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"已生成 {len(parts)} 个分片与 manifest.json -> {out_dir}", flush=True)
+
+
+def cmd_export(args):
+    work = Path(args.work_dir)
+    adapter_dir = Path(args.adapter) if args.adapter else None
+    if adapter_dir is None:
+        metrics = json.loads((work / "train_metrics_v5_9b.json").read_text(encoding="utf-8"))
+        adapter_dir = Path(metrics["bestCheckpoint"])
+    print(f"使用 LoRA 检查点导出: {adapter_dir}", flush=True)
+
+    from huggingface_hub import snapshot_download
+    base_local = Path(snapshot_download(args.model_id))
+    merged_dir = work / "merged_bf16"
+    if merged_dir.exists():
+        shutil.rmtree(merged_dir)
+
+    print("1/4 在 CPU 上将 LoRA 合并回纯 BF16 基座…", flush=True)
+    base = Qwen3_5ForConditionalGeneration.from_pretrained(base_local, dtype=torch.bfloat16, low_cpu_mem_usage=True)
+    adapted = PeftModel.from_pretrained(base, adapter_dir, is_trainable=False)
+    merged = adapted.merge_and_unload(safe_merge=True).to(dtype=torch.bfloat16)
+    merged.save_pretrained(merged_dir, max_shard_size="4GB")
+    AutoTokenizer.from_pretrained(base_local).save_pretrained(merged_dir)
+    keep_original_mtp(merged_dir, base_local)
+    del merged, adapted, base
+
+    llama_dir = work / "llama.cpp"
+    if not llama_dir.is_dir():
+        print("2/4 克隆最新 llama.cpp 并仅编译 llama-quantize / llama-imatrix…", flush=True)
+        subprocess.run(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)], check=True)
+    build_dir = llama_dir / "build"
+    quantize_bin = build_dir / "bin" / "llama-quantize"
+    imatrix_bin = build_dir / "bin" / "llama-imatrix"
+    if not (quantize_bin.is_file() and imatrix_bin.is_file()):
+        subprocess.run([
+            "cmake", "-S", str(llama_dir), "-B", str(build_dir), "-G", "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DGGML_CUDA=ON",
+            "-DLLAMA_BUILD_TESTS=OFF",
+            "-DLLAMA_BUILD_EXAMPLES=OFF",
+            "-DLLAMA_BUILD_SERVER=OFF",
+            "-DLLAMA_OPENSSL=OFF",
+        ], check=True)
+        subprocess.run([
+            "cmake", "--build", str(build_dir), "--target", "llama-quantize", "llama-imatrix",
+            "-j", str(max(4, os.cpu_count() or 8)),
+        ], check=True)
+
+    f16_gguf = work / "qwen3.5-9b-longyu-f16.gguf"
+    imatrix_path = work / "imatrix_9b_v5.gguf"
+    final_gguf = work / f"qwen3.5-9b-longyu-{args.quant.lower()}.gguf"
+
+    print("3/4 转换为 F16 GGUF（--no-mtp）并运行 GPU 加速 imatrix 校准…", flush=True)
+    subprocess.run([
+        sys.executable, str(llama_dir / "convert_hf_to_gguf.py"),
+        str(merged_dir), "--outfile", str(f16_gguf), "--outtype", "f16", "--no-mtp",
+    ], check=True)
+    # 用精确 tokenizer 模板生成校准语料
+    tok = AutoTokenizer.from_pretrained(merged_dir)
+    calib = work / "imatrix_calib_rendered.txt"
+    calib_samples = []
+    for split_name, limit in (("val.jsonl", 999), ("train.jsonl", 80)):
+        src_file = Path(args.dataset_dir) / split_name
+        if src_file.is_file():
+            rows = [json.loads(line)["messages"] for line in src_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+            random.Random(args.seed).shuffle(rows)
+            calib_samples.extend(rows[:limit])
+    corpus = "".join(
+        tok.apply_chat_template(m, tokenize=False, add_generation_prompt=False, enable_thinking=False)
+        for m in calib_samples
+    )
+    calib.write_text(corpus, encoding="utf-8")
+    shutil.rmtree(merged_dir, ignore_errors=True)
+
+    subprocess.run([
+        str(imatrix_bin), "-m", str(f16_gguf), "-f", str(calib),
+        "-o", str(imatrix_path), "-ngl", "99",
+        "-c", "512", "-b", "512", "-ub", "512",
+        "--chunks", "64", "--parse-special", "--no-ppl",
+    ], check=True)
+
+    print(f"4/4 量化导出 {final_gguf.name} …", flush=True)
+    subprocess.run([
+        str(quantize_bin), "--imatrix", str(imatrix_path),
+        str(f16_gguf), str(final_gguf), args.quant.upper(), str(max(4, os.cpu_count() or 8)),
+    ], check=True)
+    f16_gguf.unlink(missing_ok=True)
+    calib.unlink(missing_ok=True)
+
+    size_gb = final_gguf.stat().st_size / (1024 ** 3)
+    print(f"=== 导出完成：{final_gguf} ({size_gb:.2f} GiB) ===", flush=True)
+
+    if args.split_release:
+        split_for_github_release(final_gguf, work / "release_parts_9b_v5")
+
+    if args.drive_dir:
+        drv = Path(args.drive_dir)
+        drv.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(final_gguf, drv / final_gguf.name)
+        shutil.copy2(imatrix_path, drv / imatrix_path.name)
+        if (work / "release_parts_9b_v5").is_dir():
+            dst_parts = drv / "release_parts_9b_v5"
+            if dst_parts.exists():
+                shutil.rmtree(dst_parts)
+            shutil.copytree(work / "release_parts_9b_v5", dst_parts)
+        print(f"=== 已将最终 GGUF 同步至 Google Drive: {drv / final_gguf.name} ===", flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--mode", choices=("train", "eval", "export", "all"), default="all")
+    p.add_argument("--model-id", default=DEFAULT_MODEL_ID)
+    p.add_argument("--dataset-dir", default=str(DEFAULT_DATASET))
+    p.add_argument("--work-dir", default="/content/longyu_9b_v5")
+    p.add_argument("--drive-dir", default="/content/drive/MyDrive/gpt-translator-9b-v5")
+    p.add_argument("--epochs", type=int, default=2)
+    p.add_argument("--effective-batch", type=int, default=16)
+    p.add_argument("--lr", type=float, default=8e-5)
+    p.add_argument("--lora-r", type=int, default=32)
+    p.add_argument("--lora-alpha", type=int, default=64)
+    p.add_argument("--lora-dropout", type=float, default=0.06)
+    p.add_argument("--seed", type=int, default=202612)
+    p.add_argument("--adapter", default="", help="手动指定要导出的 adapter 目录，留空自动用最佳 val_loss")
+    p.add_argument("--quant", default="Q4_K_M")
+    p.add_argument("--split-release", action="store_true")
+    args = p.parse_args()
+
+    if args.mode in ("train", "all"):
+        cmd_train(args)
+    if args.mode in ("eval", "all"):
+        cmd_eval(args)
+    if args.mode in ("export", "all"):
+        cmd_export(args)
+
+
+if __name__ == "__main__":
+    main()

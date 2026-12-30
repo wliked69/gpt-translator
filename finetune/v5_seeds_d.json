@@ -1,0 +1,1604 @@
+{
+  "seeds": [
+    {
+      "id": "D001",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这碗面太咸了，根本没法吃。"
+    },
+    {
+      "id": "D002",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我觉得这部新电影挺难看的，纯属浪费两小时。"
+    },
+    {
+      "id": "D003",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "今天太累了，我实在不想出门聚餐。"
+    },
+    {
+      "id": "D004",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我学会做红烧肉了，但卖相还是挺丑的。"
+    },
+    {
+      "id": "D005",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这家网红奶茶店排一小时队纯属交智商税。"
+    },
+    {
+      "id": "D006",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "最近天天熬夜刷手机，白天困得睁不开眼。"
+    },
+    {
+      "id": "D007",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我并不是讨厌猫，我只是受不了满沙发猫毛。"
+    },
+    {
+      "id": "D008",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这双鞋看着好看，磨脚磨得我走不到五百米。"
+    },
+    {
+      "id": "D009",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "外面下大雨了，今天快递估计到不了。"
+    },
+    {
+      "id": "D010",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "他这个人平时挺客气，但一到出钱就装糊涂。"
+    },
+    {
+      "id": "D011",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "plain": "这个景点门票卖一百八，里面就两块破石头。"
+    },
+    {
+      "id": "D012",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "我有点想辞职，但房贷还没还完不敢动。"
+    },
+    {
+      "id": "D013",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我觉得这歌前奏还行，副歌难听得要命。"
+    },
+    {
+      "id": "D014",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "这款手机广告吹得天花乱坠，实际续航掉电飞快。"
+    },
+    {
+      "id": "D015",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "早高峰地铁挤成罐头，天天通勤真折磨人。"
+    },
+    {
+      "id": "D016",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我承认他很努力，但做出来的东西确实不好用。"
+    },
+    {
+      "id": "D017",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这空调开了两小时屋里还是热的，肯定缺氟了。"
+    },
+    {
+      "id": "D018",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "周末只想在家躺着，谁叫我我都不想去。"
+    },
+    {
+      "id": "D019",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我不是不会做饭，我只是懒得洗锅刷碗。"
+    },
+    {
+      "id": "D020",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "plain": "这外卖图片看着一大碗，送来连半盒都没装满。"
+    },
+    {
+      "id": "D021",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "每次放假前都很兴奋，真放假了又不知道干嘛。"
+    },
+    {
+      "id": "D022",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "这游戏画质确实顶，但玩法重复得让人想睡觉。"
+    },
+    {
+      "id": "D023",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "健身房办了两年卡，我总共就去过四次。"
+    },
+    {
+      "id": "D024",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "grand_trivial",
+      "plain": "楼上凌晨两点还在拖椅子，吵得我睡不着。"
+    },
+    {
+      "id": "D025",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我买了个三千块的耳机，听起来跟两百块的没差多少。"
+    },
+    {
+      "id": "D026",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "剪完这个发型我后悔死了，丑得不想照镜子。"
+    },
+    {
+      "id": "D027",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这咖啡苦得像中药，加两包糖都压不住。"
+    },
+    {
+      "id": "D028",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我英文阅读凑合能看懂，一开口就全卡壳。"
+    },
+    {
+      "id": "D029",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "plain": "这 App 广告关都关不掉，点叉还给我跳商城。"
+    },
+    {
+      "id": "D030",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "买完才发现降价两百块，心里膈应得很。"
+    },
+    {
+      "id": "D031",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我不是说他错了，我只是觉得他讲得太绕了。"
+    },
+    {
+      "id": "D032",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "天气预报说今天晴天，结果出门被淋成落汤鸡。"
+    },
+    {
+      "id": "D033",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "这猫看着黏人，其实只是饿了想讨罐头。"
+    },
+    {
+      "id": "D034",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我觉得自己写字比以前快了，但还是经常写错别字。"
+    },
+    {
+      "id": "D035",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "酒店照片拍得像五星级，进去连热水都不稳。"
+    },
+    {
+      "id": "D036",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "一到周一早上就心情低落，完全不想打开电脑。"
+    },
+    {
+      "id": "D037",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我不反对你买这台车，但后期保养确实不便宜。"
+    },
+    {
+      "id": "D038",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "plain": "这自助餐两百九一位，海鲜全是冻得硬邦邦的。"
+    },
+    {
+      "id": "D039",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "朋友天天找我吐槽同一个前任，我实在听腻了。"
+    },
+    {
+      "id": "D040",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我觉得大城市机会是多，但生活成本太劝退了。"
+    },
+    {
+      "id": "D041",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "这个所谓智能扫地机天天被电线缠住，还得我伺候它。"
+    },
+    {
+      "id": "D042",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "grand_trivial",
+      "plain": "烤肉吃撑了，今晚绝对不再吃夜宵。"
+    },
+    {
+      "id": "D043",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我没说 AI 没用，但让它直接写完不检查肯定出洋相。"
+    },
+    {
+      "id": "D044",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "连着下了五天雨，衣服晾在阳台全捂臭了。"
+    },
+    {
+      "id": "D045",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这把椅子坐半小时腰就疼，完全不值八百块。"
+    },
+    {
+      "id": "D046",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "他虽然嘴上说随便，但每次选的店他都要挑刺。"
+    },
+    {
+      "id": "D047",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "plain": "花钱买了会员还要看专属广告，吃相太难看了。"
+    },
+    {
+      "id": "D048",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "家里老人总爱转发养生谣言，说了也不听。"
+    },
+    {
+      "id": "D049",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我确实喜欢旅游，但一想到节假日人挤人就不想动。"
+    },
+    {
+      "id": "D050",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "这快递在分拣中心卡了三天没动静，估计丢件了。"
+    },
+    {
+      "id": "D051",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "grand_trivial",
+      "plain": "冰箱里的牛奶过保质期两天了，赶紧扔了吧。"
+    },
+    {
+      "id": "D052",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我不否认早起有好处，但我晚上十一点前根本睡不着。"
+    },
+    {
+      "id": "D053",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "邻居在楼道堆满纸箱，走路都得侧着身子过。"
+    },
+    {
+      "id": "D054",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "新买的雨伞第一天刮风就翻骨了，质量太差。"
+    },
+    {
+      "id": "D055",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "这本畅销书吹得很神，翻完发现全是车轱辘话。"
+    },
+    {
+      "id": "D056",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "grand_trivial",
+      "plain": "理发师根本听不懂稍微修一点，一剪刀把我刘海剃没了。"
+    },
+    {
+      "id": "D057",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "每次立志早睡，结果躺床上刷短视频又刷到两点。"
+    },
+    {
+      "id": "D058",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我倒不觉得贵的就一定好，但太便宜的八成踩坑。"
+    },
+    {
+      "id": "D059",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "这个充电宝标着两万毫安，给手机充两次就见底了。"
+    },
+    {
+      "id": "D060",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "今天状态太差，啥正事都没干进去。"
+    },
+    {
+      "id": "D061",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "这活儿本来就不归我管，你直接找后端老张吧。"
+    },
+    {
+      "id": "D062",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "明天下午三点前把定稿发我，超时我就只能先用旧版交差了。"
+    },
+    {
+      "id": "D063",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "这个会开了两小时啥结论都没定，纯属大家互相甩锅。"
+    },
+    {
+      "id": "D064",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "周六我有私人安排，没法来加班，周一早上九点优先处理。"
+    },
+    {
+      "id": "D065",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "新来的方案看起来很花哨，但预算根本没写清楚，落地不了。"
+    },
+    {
+      "id": "D066",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "文档里漏了第 4 步的账号权限说明，麻烦今天下班前补上。"
+    },
+    {
+      "id": "D067",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "你同时塞给我三个紧急需求，我一个人肯定干不完，你定个先后顺序吧。"
+    },
+    {
+      "id": "D068",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "客户临时改了配色和文案，周五肯定上不了线，最早推到下周二。"
+    },
+    {
+      "id": "D069",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我不是反对重构，但距离大促只剩 5 天动核心代码太冒险了。"
+    },
+    {
+      "id": "D070",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "你发来的 Excel 公式全错位了，重新核对完再发我。"
+    },
+    {
+      "id": "D071",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "上次演示翻车主要是测试环境没同步最新配置，不是前端的锅。"
+    },
+    {
+      "id": "D072",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "这事没经过主管签字我不能直接放行，请你先走完审批流程。"
+    },
+    {
+      "id": "D073",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "他汇报时把别人的功劳全算自己头上，真正出问题时人找不着了。"
+    },
+    {
+      "id": "D074",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "下午两点半的评审我可能晚到十分钟，你们先讲第一部分不用等我。"
+    },
+    {
+      "id": "D075",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "天天晚上十点在群里发工作消息，搞得大家神经都很紧张。"
+    },
+    {
+      "id": "D076",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "报价单少算了 6% 的税费，先别发给甲方，改完我再看一眼。"
+    },
+    {
+      "id": "D077",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "靠堆人加班赶出来的版本全是 Bug，回头修补花的时间更多。"
+    },
+    {
+      "id": "D078",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "这个功能开发量太大，这期肯定做不进去了，先挪到下个月。"
+    },
+    {
+      "id": "D079",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我认可你提的大方向，但具体执行步骤写得太虚了没法干。"
+    },
+    {
+      "id": "D080",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "麻烦把会议纪要和负责人名单今天 18:00 前发群里，别拖到明天。"
+    },
+    {
+      "id": "D081",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "每次快下班才丢过来一个急活，谁遇上都一肚子火。"
+    },
+    {
+      "id": "D082",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "素材图清晰度太低放大全是马赛克，换一套高清原图发我。"
+    },
+    {
+      "id": "D083",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "线上告警响了一晚上没人看，值班表形同虚设，必须立刻整改。"
+    },
+    {
+      "id": "D084",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "我目前手里两个项目都在收尾，实在腾不出手帮你们写这段脚本。"
+    },
+    {
+      "id": "D085",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "不是我爱挑刺，这页 PPT 里三组数据互相打架，发出去要出丑的。"
+    },
+    {
+      "id": "D086",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "报销单缺少电子发票和打车行程单，周四前补齐不然这月打不了款。"
+    },
+    {
+      "id": "D087",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "跨部门沟通全靠猜，谁都不愿意把话说死，办事效率低得要命。"
+    },
+    {
+      "id": "D088",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "这个外包团队代码质量太差，验收过不了，必须打回去返工。"
+    },
+    {
+      "id": "D089",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "靠拍脑袋定下来的 300% 增长目标根本不现实，团队士气都被打击没了。"
+    },
+    {
+      "id": "D090",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "周三上午我要去医院复查请假半天，有急事打我手机，微信可能看不及时。"
+    },
+    {
+      "id": "D091",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我没说不能改方案，但不能改完三次最后又让我改回第一版。"
+    },
+    {
+      "id": "D092",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "接口文档和实际返回值对不上，少传了 userId 字段，赶紧修一下。"
+    },
+    {
+      "id": "D093",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "这个老系统代码没人敢动，谁改谁背锅，早晚得彻底重写。"
+    },
+    {
+      "id": "D094",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "我这周四休年假，交接文档已经发你邮箱了，这两天有问题先问小李。"
+    },
+    {
+      "id": "D095",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "老板光画大饼不涨薪，老员工都走得差不多了。"
+    },
+    {
+      "id": "D096",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "设计稿字体太小老人根本看不清，字号至少放大两号再给我确认。"
+    },
+    {
+      "id": "D097",
+      "scene": "workplace",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "虽然这次活动曝光量看着不错，但实际转化成交只有 12 单，血亏。"
+    },
+    {
+      "id": "D098",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "合同里的违约金条款明显偏向对方，法务没改完之前绝对不能盖章。"
+    },
+    {
+      "id": "D099",
+      "scene": "workplace",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "新同事上手还需要一点时间，先别把最难的模块直接压给他。"
+    },
+    {
+      "id": "D100",
+      "scene": "workplace",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "别再私聊口头改需求了，所有变更统一写进需求单里，不然我不认。"
+    },
+    {
+      "id": "D101",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "这周末我真没空帮你搬家，你还是找货拉拉吧。"
+    },
+    {
+      "id": "D102",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "五万块钱我真借不了，我自己最近手头也很紧。"
+    },
+    {
+      "id": "D103",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "我不能把公司内部账号密码发给你，这是明令禁止的。"
+    },
+    {
+      "id": "D104",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我不会帮你写这份假病假条，这种事被查出来两边都完蛋。"
+    },
+    {
+      "id": "D105",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "这单优惠力度已经到底了，实在没法再给你打折了。"
+    },
+    {
+      "id": "D106",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "我不方便替你做担保人，这种签字担责的事我一概不接。"
+    },
+    {
+      "id": "D107",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "免费画一套商业海报真不行，要画就按正常报价 3000 元走。"
+    },
+    {
+      "id": "D108",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "我不想参加相亲局，别再帮我乱介绍对象了。"
+    },
+    {
+      "id": "D109",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "这个破解软件我不能发给你，你去官网买正版吧。"
+    },
+    {
+      "id": "D110",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "我没法帮你代写毕业论文，查重和学术不端的后果你承担不起。"
+    },
+    {
+      "id": "D111",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "今晚酒局我就不去了，最近医生叮嘱我必须戒酒。"
+    },
+    {
+      "id": "D112",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "我家房子不打算便宜租给亲戚，免得以后扯皮伤和气。"
+    },
+    {
+      "id": "D113",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "这张门票是我自己花钱抢的，不打算转让，抱歉。"
+    },
+    {
+      "id": "D114",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "我不能帮你绕过实名认证和风控审核，这种违规操作绝对不做。"
+    },
+    {
+      "id": "D115",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "你让我顺路绕 20 公里去机场接人实在太远了，打个网约车更方便。"
+    },
+    {
+      "id": "D116",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "不要再拉我进各种拼团砍价群了，我退群不是针对你。"
+    },
+    {
+      "id": "D117",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "这台相机我自己明天要用，真没法借给你带去旅游。"
+    },
+    {
+      "id": "D118",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "我暂时不想借宿在朋友家，还是自己订个酒店自在点。"
+    },
+    {
+      "id": "D119",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "已经超过 7 天无理由退货期且拆封使用过，按规定确实没法退。"
+    },
+    {
+      "id": "D120",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我没办法替你向领导隐瞒数据出错的事，早晚都会暴露的。"
+    },
+    {
+      "id": "D121",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "gentle",
+      "flavor": "polite_dodge",
+      "plain": "宠物店寄养名额满了，这周日实在接不了你家狗狗。"
+    },
+    {
+      "id": "D122",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "我不能提供任何教人套现或刷单的方法，这属于明确违规。"
+    },
+    {
+      "id": "D123",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "你发的这个砍一刀链接我不点，也别天天群发给我了。"
+    },
+    {
+      "id": "D124",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "这事我帮不上忙，我在这边根本不认识能说上话的人。"
+    },
+    {
+      "id": "D125",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "源码属于公司商业资产，离职后我一份也没留，没法发你。"
+    },
+    {
+      "id": "D126",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "今天太晚了就不视频通话了，有事直接打字说吧。"
+    },
+    {
+      "id": "D127",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "ruthless",
+      "flavor": "polite_dodge",
+      "plain": "不接受先试用三个月再谈薪资这种条件，我决定放弃这个 offer。"
+    },
+    {
+      "id": "D128",
+      "scene": "refusal",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "我不赞成你拿我的名义去注册账号，这事绝对不行。"
+    },
+    {
+      "id": "D129",
+      "scene": "refusal",
+      "style": "tldr",
+      "aggressiveness": "standard",
+      "flavor": "polite_dodge",
+      "plain": "周末同学会我就不凑热闹了，祝你们玩得开心。"
+    },
+    {
+      "id": "D130",
+      "scene": "refusal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "不能替你开具与实际消费不符的发票，财务审核过不了。"
+    },
+    {
+      "id": "D131",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "别借网贷去炒币，杠杆爆仓分分钟把本金赔光还背一屁股债。"
+    },
+    {
+      "id": "D132",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "这个年化 18% 保本保息的理财肯定是骗局，千万别把养老钱投进去。"
+    },
+    {
+      "id": "D133",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "你现在月薪八千，贷款买三十五万的豪车纯属给自己找罪受。"
+    },
+    {
+      "id": "D134",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "买房别光看单价便宜，通勤两小时和周边没医院以后会让你崩溃。"
+    },
+    {
+      "id": "D135",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "股票已经套牢 40% 了，别再盲目借钱补仓，先止损保命吧。"
+    },
+    {
+      "id": "D136",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "cautious_acad",
+      "plain": "信用卡分期手续费折算下来年化快 15% 了，能全额还就别分期。"
+    },
+    {
+      "id": "D137",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "这只基金去年涨得猛不代表今年还能涨，追高进场大概率接盘。"
+    },
+    {
+      "id": "D138",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "手头至少留出 6 个月生活费当应急金，剩下的闲钱再考虑投资。"
+    },
+    {
+      "id": "D139",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "empathy_water",
+      "plain": "加盟这家奶茶品牌要交 25 万加盟费还不保客流，十有八九赔光。"
+    },
+    {
+      "id": "D140",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "买重疾险先把健康告知如实填清楚，隐瞒病史以后出险一分不赔。"
+    },
+    {
+      "id": "D141",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "房租涨了 800 块加上物业费，这间老破小性价比已经彻底没了。"
+    },
+    {
+      "id": "D142",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "双十一先涨价再满减的套路太多，没刚需千万别凑单乱买。"
+    },
+    {
+      "id": "D143",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "朋友拉你合伙开餐厅让你出 30 万占股 20% 还不让你看账，绝对不能干。"
+    },
+    {
+      "id": "D144",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "提前还 20 万房贷能省不少利息，但如果会把应急钱掏空就先别还。"
+    },
+    {
+      "id": "D145",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "黄金现在处于历史高位，全仓梭哈万一回调你会整宿睡不着。"
+    },
+    {
+      "id": "D146",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "二手车水太深，不找第三方查出险记录和泡水情况千万别交定金。"
+    },
+    {
+      "id": "D147",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "那些收费 9980 元教你副业月入十万的课全是割韭菜，别交智商税。"
+    },
+    {
+      "id": "D148",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "装修预算报 15 万，最后没 22 万根本装不完，一定要提前留余地。"
+    },
+    {
+      "id": "D149",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "为了省两百块买没有售后保障的翻新机，坏一次修的钱比省的多三倍。"
+    },
+    {
+      "id": "D150",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "不要把全部身家押在单一行业股票上，哪怕你觉得它稳赚不赔。"
+    },
+    {
+      "id": "D151",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "办美容院两万块充值卡风险太大，老板哪天跑路你找谁哭去。"
+    },
+    {
+      "id": "D152",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "cautious_acad",
+      "plain": "买机票先看清楚退改签扣费比例，廉航行李额另算往往更贵。"
+    },
+    {
+      "id": "D153",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "这小区物业费一平米收 6 块，电梯天天坏垃圾也没人清，太坑了。"
+    },
+    {
+      "id": "D154",
+      "scene": "finance",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "如果开发商拿不出预售许可证，周日下午绝对别付那 5 万定金。"
+    },
+    {
+      "id": "D155",
+      "scene": "finance",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "每个月工资刚发下来还完花呗就见底，必须立刻记账戒掉冲动消费。"
+    },
+    {
+      "id": "D156",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "退烧药四小时内绝对别重复吃，如果烧到 39.5 度或者抽搐立刻去急诊。"
+    },
+    {
+      "id": "D157",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "吃了头孢类抗生素七天内绝对不能喝酒，会出人命的。"
+    },
+    {
+      "id": "D158",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "你连续失眠半个月还心慌，别硬扛着吃褪黑素了，赶紧挂个专科看看。"
+    },
+    {
+      "id": "D159",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "网上卖的三无祖传偏方千万别往伤口上敷，感染烂了更麻烦。"
+    },
+    {
+      "id": "D160",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "cautious_acad",
+      "plain": "抽血体检前需要空腹 8 到 12 小时，早上别吃早饭也别喝含糖饮料。"
+    },
+    {
+      "id": "D161",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "血压降下来了也绝对不能自己停降压药，停药反跳容易中风。"
+    },
+    {
+      "id": "D162",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "剧烈胸痛冒冷汗还放射到左肩，别上网查症状了，立刻打 120。"
+    },
+    {
+      "id": "D163",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "体检报告查出肺结节 4 毫米先别吓自己，半年后找医生复查 CT 就行。"
+    },
+    {
+      "id": "D164",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "复方感冒药里大多含对乙酰氨基酚，跟退烧药一起吃容易伤肝。"
+    },
+    {
+      "id": "D165",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "智齿反复发炎肿得张不开嘴，等消炎之后还是早点拔掉省心。"
+    },
+    {
+      "id": "D166",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "普通病毒性感冒吃阿莫西林根本没用，乱吃抗生素还会耐药。"
+    },
+    {
+      "id": "D167",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "刚做完近视激光手术一个月内别揉眼睛也别游泳，感染就麻烦了。"
+    },
+    {
+      "id": "D168",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "天天低头玩手机超过六小时，颈椎曲度都变直了，赶紧改姿势多抬头。"
+    },
+    {
+      "id": "D169",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "胃镜查出幽门螺杆菌阳性需要按疗程连吃 14 天药，中间别漏服。"
+    },
+    {
+      "id": "D170",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "靠节食一天只吃一个苹果瘦得快，但很快会掉头发反弹得更狠。"
+    },
+    {
+      "id": "D171",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "cautious_acad",
+      "plain": "脚踝扭伤前 48 小时应该冰敷消肿，千万别立刻拿红花油猛揉热敷。"
+    },
+    {
+      "id": "D172",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "空腹血糖连续两次超过 7.0 就必须去内分泌科确诊，别不当回事。"
+    },
+    {
+      "id": "D173",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "孩子误吞了纽扣电池一分钟都不能等，不要催吐，马上送医院急诊。"
+    },
+    {
+      "id": "D174",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "医生还没改周四上午 10:30 的复诊号，没收到短信通知就照常去。"
+    },
+    {
+      "id": "D175",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "戴隐形眼镜千万别过夜睡觉，角膜缺氧发炎严重会损伤视力。"
+    },
+    {
+      "id": "D176",
+      "scene": "medical",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "保健品不是药，拿鱼油和维生素替代医生开的降脂药太危险了。"
+    },
+    {
+      "id": "D177",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "cautious_acad",
+      "plain": "被流浪猫抓出血别心存侥幸，24 小时内去疾控中心打狂犬疫苗。"
+    },
+    {
+      "id": "D178",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "高尿酸痛风发作期别喝啤酒也别喝老火肉汤，不然疼得下不了床。"
+    },
+    {
+      "id": "D179",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "耳鸣持续超过三天还没缓解，尽早挂耳鼻喉科别错过最佳治疗期。"
+    },
+    {
+      "id": "D180",
+      "scene": "medical",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "眼药水开封超过 28 天哪怕没用完也要扔掉，继续滴容易细菌感染。"
+    },
+    {
+      "id": "D181",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "租房合同里没写清楚家电自然损坏谁来修，退房时房东肯定扣你押金。"
+    },
+    {
+      "id": "D182",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "公司口头让你明天别来了却不给书面辞退通知，千万别自己写离职申请。"
+    },
+    {
+      "id": "D183",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "借钱给别人超过两万一定要写借条走银行转账，备注借款两个字。"
+    },
+    {
+      "id": "D184",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "签竞业协议之前看清楚有没有按月发补偿金，不给钱的条款没那么容易约束你。"
+    },
+    {
+      "id": "D185",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "聊天记录和转账截图别删，保留原始手机载体，光截图上法庭可能不被认。"
+    },
+    {
+      "id": "D186",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "cautious_acad",
+      "plain": "交通事故对方全责但想私了给五百块，没去 4S 店定损前别急着签协议。"
+    },
+    {
+      "id": "D187",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "工伤认定个人申请必须在事故发生后 1 年内提交，过期基本就没资格了。"
+    },
+    {
+      "id": "D188",
+      "scene": "legal",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "试用期公司不给交社保是违法的，哪怕签了自愿放弃社保声明也无效。"
+    },
+    {
+      "id": "D189",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "买二手房签完意向金协议就想反悔，定金大概率要不回来，签字前想清楚。"
+    },
+    {
+      "id": "D190",
+      "scene": "legal",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "遇到商家霸王条款写着概不退换，直接留好凭证打 12315 投诉。"
+    },
+    {
+      "id": "D191",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "接口变慢先去查数据库慢查询和索引，别动不动就上微服务和消息队列。"
+    },
+    {
+      "id": "D192",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "生产环境代码没写单测也没做备份就直接跑删表脚本，出事谁都救不了。"
+    },
+    {
+      "id": "D193",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "nested_hedge",
+      "plain": "把所有报错都用空的 try-catch 吞掉，排查故障的时候能把人逼疯。"
+    },
+    {
+      "id": "D194",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "cautious_acad",
+      "plain": "家里千兆宽带跑不满先换掉你那台用了六年的老路由器，别急着加钱升级套餐。"
+    },
+    {
+      "id": "D195",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "grand_trivial",
+      "plain": "这个软件界面改版之后把常用按钮藏进三级菜单里，越改越难用。"
+    },
+    {
+      "id": "D196",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "gentle",
+      "flavor": "empathy_water",
+      "plain": "重要照片至少存一份在移动硬盘里，手机突然主板烧了哭都来不及。"
+    },
+    {
+      "id": "D197",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "笔记本散热口堵满灰尘导致降频卡顿，清灰换硅脂比买新电脑划算多了。"
+    },
+    {
+      "id": "D198",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "ruthless",
+      "flavor": "cautious_acad",
+      "plain": "所有账号都用同一个简单密码，一个网站泄密你全网账号都得被盗。"
+    },
+    {
+      "id": "D199",
+      "scene": "general",
+      "style": "plain",
+      "aggressiveness": "standard",
+      "flavor": "empathy_water",
+      "plain": "刚学编程别上来就啃两千页大部头，先动手写两个能跑的小工具更有用。"
+    },
+    {
+      "id": "D200",
+      "scene": "general",
+      "style": "sharp",
+      "aggressiveness": "standard",
+      "flavor": "nested_hedge",
+      "plain": "把几十行简单逻辑硬拆成八层抽象工厂类，除了显得复杂没有任何好处。"
+    }
+  ]
+}
