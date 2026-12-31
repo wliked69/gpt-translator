@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from longyu.engine import analyze_and_translate, count_characters
 from longyu.local_model import build_local_model_messages
-from finetune.generate_v6_astra import BANNED_WORDS, HALLUCINATION_FORBIDDEN, VENT_FORBIDDEN
+from finetune.generate_v7_academic import ACADEMIC_DNA_GROUPS, BANNED_WORDS, HALLUCINATION_FORBIDDEN, VENT_FORBIDDEN
 
 # 16 道固定基准「人转龙」考题（与 v5 逐字一致，确保苹果对苹果同题对比）
 REVERSE_CASES = (
@@ -167,10 +167,12 @@ def main():
             if finish == "length":
                 truncated += 1
             openings.append(out[:8])
+            acad_dna = sum(1 for rx in ACADEMIC_DNA_GROUPS if rx.search(out))
             rev_results.append({
                 "id": cid, "direction": draft["direction"], "style": draft["style"], "scene": draft["detectedScene"],
                 "source": src, "output": out, "inChars": in_chars, "outChars": out_chars,
                 "seconds": round(dt, 2), "tps": round(tps, 1), "finish": finish,
+                "academicDnaScore": acad_dna,
                 "bannedHits": hits, "hallucinations": hallu, "ventLeaks": vent_bad,
             })
             flags = []
@@ -231,11 +233,15 @@ def main():
         min_out = min(r["outChars"] for r in rev_results)
         avg_ruthless = sum(r["outChars"] for r in ruthless_results) / len(ruthless_results)
         unique_openings = len(set(openings))
+        acad_pass = sum(1 for r in rev_results if r["academicDnaScore"] >= 3)
+        avg_acad = sum(r["academicDnaScore"] for r in rev_results) / len(rev_results)
         summary = {
             "reverseCount": len(rev_results),
             "avgOutChars": round(avg_out, 1),
             "minOutChars": min_out,
             "avgRuthlessChars": round(avg_ruthless, 1),
+            "avgAcademicDnaScore": round(avg_acad, 2),
+            "academicDnaPassRatio": f"{acad_pass}/{len(rev_results)}",
             "avgTps": round(avg_tps, 1),
             "bannedWordHits": buzz_total,
             "hallucinationHits": hallucination_total,
