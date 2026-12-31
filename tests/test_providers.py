@@ -611,6 +611,17 @@ class LocalModelDetectionTests(DirectoryCase):
         self.assertTrue(all(m["sizeBytes"] == 4 for m in info["models"]))
         self.assertEqual((info["defaultModelName"], info["defaultModelPath"]), ("longyu-A.gguf", str(directory / "longyu-A.gguf")))
 
+    def test_微调模型优先按参数规模降序默认选择(self):
+        self.binary("runtime/llama-server.exe")
+        for name in ("qwen3.5-4b-longyu-q4_k_m.gguf", "qwen3.5-9b-longyu-q4_k_m.gguf", "qwen3.5-14b-base.gguf"):
+            self.binary(f"models/{name}")
+        info = detect_local_model_environment(self.directory)
+        self.assertEqual(
+            [m["name"] for m in info["models"]],
+            ["qwen3.5-9b-longyu-q4_k_m.gguf", "qwen3.5-4b-longyu-q4_k_m.gguf", "qwen3.5-14b-base.gguf"],
+        )
+        self.assertEqual(info["defaultModelName"], "qwen3.5-9b-longyu-q4_k_m.gguf")
+
     def test_打包根目录自定义模型目录和缺失说明(self):
         binary = self.binary("runtime/llama-server.exe")
         with patch.object(sys, "frozen", True, create=True), patch.object(sys, "executable", str(self.directory / "龙语.exe")):

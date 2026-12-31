@@ -52,6 +52,12 @@ _INTEGRATED_GPU_RE = re.compile(
     re.IGNORECASE,
 )
 _GPU_BACKEND_GLOBS = ("ggml-vulkan.*", "ggml-cuda.*", "ggml-hip.*", "ggml-sycl.*", "ggml-metal.*")
+_PARAM_BILLIONS_RE = re.compile(r"(?:^|[-_.])(\d+(?:\.\d+)?)b(?=$|[-_.])", re.IGNORECASE)
+
+
+def _model_param_billions(name):
+    match = _PARAM_BILLIONS_RE.search(name or "")
+    return float(match.group(1)) if match else 0.0
 
 
 def _backend_name(device_id):
@@ -244,7 +250,7 @@ def detect_local_model_environment(base_dir=None, runtime_path=None, models_dir=
     except OSError:
         return {"available": False, "runtimePath": binary, "modelsDir": str(directory), "models": [],
                 "defaultModelPath": None, "defaultModelName": None, "reason": "无法读取模型目录，请检查目录权限。"}
-    models.sort(key=lambda m: (not m["isFinetuned"], m["name"].casefold(), m["name"]))
+    models.sort(key=lambda m: (not m["isFinetuned"], -_model_param_billions(m["name"]), m["name"].casefold(), m["name"]))
     missing = []
     if not binary:
         missing.append("未找到 llama-server，请将离线模型运行时放入 runtime 目录。")
