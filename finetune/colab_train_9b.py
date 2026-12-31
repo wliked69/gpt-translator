@@ -156,18 +156,22 @@ def load_model_for_training(model_id, device):
         micro = 4 if vram_gb >= 70.0 else 2
         return model, micro, "bf16"
 
-    print("显存 < 36 GiB（如 L4 24GB），自动启用 4-bit NF4 QLoRA！", flush=True)
+    major, _ = torch.cuda.get_device_capability(device)
+    compute_dtype = torch.bfloat16 if major >= 8 else torch.float16
+    mode_tag = "nf4-bf16" if major >= 8 else "nf4-fp16"
+    print(f"显存 < 36 GiB（sm_{major}x），自动启用 4-bit NF4 QLoRA ({compute_dtype})！", flush=True)
     from transformers import BitsAndBytesConfig
     bnb = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16,
+        bnb_4bit_compute_dtype=compute_dtype,
         bnb_4bit_use_double_quant=True,
     )
     model = Qwen3_5ForConditionalGeneration.from_pretrained(
-        model_id, quantization_config=bnb, device_map={"": 0}, low_cpu_mem_usage=True
+        model_id, quantization_config=bnb, dtype=compute_dtype, device_map={"": 0}, low_cpu_mem_usage=True
     )
-    return model, 2, "nf4"
+    micro = 2 if vram_gb >= 20.0 else 1
+    return model, micro, mode_tag
 
 
 def make_adapter(model, rank, alpha, dropout):
@@ -545,9 +549,12 @@ def cmd_export(args):
     calib.write_text(corpus, encoding="utf-8")
     shutil.rmtree(merged_dir, ignore_errors=True)
 
+    vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
+    imatrix_ngl = "99" if vram_gb >= 20.0 else ("20" if vram_gb >= 14.0 else "0")
+    print(f"imatrix GPU offload: -ngl {imatrix_ngl} (VRAM={vram_gb:.1f} GiB)", flush=True)
     subprocess.run([
         str(imatrix_bin), "-m", str(f16_gguf), "-f", str(calib),
-        "-o", str(imatrix_path), "-ngl", "99",
+        "-o", str(imatrix_path), "-ngl", imatrix_ngl,
         "-c", "512", "-b", "512", "-ub", "512",
         "--chunks", str(args.imatrix_chunks), "--parse-special", "--no-ppl",
     ], check=True)
