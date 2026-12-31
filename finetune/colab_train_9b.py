@@ -465,11 +465,21 @@ def split_for_github_release(gguf_path, out_dir, repo="wliked69/gpt-translator",
 
 def cmd_export(args):
     work = Path(args.work_dir)
+    work.mkdir(parents=True, exist_ok=True)
     tag = args.version_tag
     adapter_dir = Path(args.adapter) if args.adapter else None
     if adapter_dir is None:
-        metrics = json.loads((work / f"train_metrics_{tag}_9b.json").read_text(encoding="utf-8"))
+        metrics_file = work / f"train_metrics_{tag}_9b.json"
+        if not metrics_file.is_file() and args.drive_dir:
+            drv_metrics = Path(args.drive_dir) / f"train_metrics_{tag}_9b.json"
+            if drv_metrics.is_file():
+                metrics_file = drv_metrics
+        metrics = json.loads(metrics_file.read_text(encoding="utf-8"))
         adapter_dir = Path(metrics["bestCheckpoint"])
+        if not adapter_dir.is_dir() and args.drive_dir:
+            drv_adapter = Path(args.drive_dir) / adapter_dir.name
+            if drv_adapter.is_dir():
+                adapter_dir = drv_adapter
     print(f"使用 LoRA 检查点导出: {adapter_dir}", flush=True)
 
     from huggingface_hub import snapshot_download
