@@ -470,6 +470,59 @@ def split_for_github_release(gguf_path, out_dir, repo="wliked69/gpt-translator",
     print(f"已生成 {len(parts)} 个分片与 manifest.json -> {out_dir}", flush=True)
 
 
+def merge_lora_streaming(base_local, adapter_dir, merged_dir):
+    """逐分片将 LoRA 合并回 BF16 safetensors（峰值内存 ~5 GB，12.7 GB RAM 的 T4 也可稳合并 9B）。"""
+    import gc
+    merged_dir.mkdir(parents=True, exist_ok=True)
+    cfg = json.loads((adapter_dir / "adapter_config.json").read_text(encoding="utf-8"))
+    r = float(cfg["r"])
+    alpha = float(cfg["lora_alpha"])
+    scale = alpha / math.sqrt(r) if cfg.get("use_rslora") else alpha / r
+
+    lora_pairs = {}
+    adapter_file = adapter_dir / "adapter_model.safetensors"
+    with safe_open(adapter_file, framework="pt", device="cpu") as reader:
+        for k in reader.keys():
+            body = k[len("base_model.model."):] if k.startswith("base_model.model.") else k
+            m = re.match(r"^(.*)\.lora_(A|B)(?:\.[^.]+)?\.weight$", body)
+            if m:
+                lora_pairs.setdefault(m.group(1) + ".weight", {})[m.group(2)] = reader.get_tensor(k)
+
+    for item in base_local.iterdir():
+        if item.is_file() and not item.name.endswith(".safetensors"):
+            shutil.copy2(item, merged_dir / item.name)
+
+    matched = set()
+    shards = sorted(base_local.glob("*.safetensors"))
+    merge_device = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
+    for idx, shard in enumerate(shards, 1):
+        tensors = {}
+        with safe_open(shard, framework="pt", device="cpu") as reader:
+            meta = reader.metadata() or {"format": "pt"}
+            for key in reader.keys():
+                w = reader.get_tensor(key)
+                pair = lora_pairs.get(key)
+                if pair is not None and "A" in pair and "B" in pair:
+                    a = pair["A"].to(device=merge_device, dtype=torch.float32)
+                    b = pair["B"].to(device=merge_device, dtype=torch.float32)
+                    delta = (b @ a) * scale
+                    w = (w.to(device=merge_device, dtype=torch.float32) + delta).to(dtype=w.dtype, device="cpu")
+                    del a, b, delta
+                    matched.add(key)
+                tensors[key] = w
+        save_file(tensors, merged_dir / shard.name, metadata=meta)
+        del tensors
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        gc.collect()
+        print(f"  已流式合并分片 {idx}/{len(shards)}: {shard.name} (累计融合 {len(matched)}/{len(lora_pairs)} 层)", flush=True)
+
+    missing = set(lora_pairs) - matched
+    if missing:
+        raise RuntimeError(f"流式合并未命中 {len(missing)} 个 LoRA 目标层，例如: {sorted(missing)[:5]}")
+    print(f"流式 BF16 LoRA 合并完成：{len(matched)}/{len(lora_pairs)} 层全部精确融合！", flush=True)
+
+
 def cmd_export(args):
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
@@ -495,14 +548,8 @@ def cmd_export(args):
     if merged_dir.exists():
         shutil.rmtree(merged_dir)
 
-    print("1/4 在 CPU 上将 LoRA 合并回纯 BF16 基座…", flush=True)
-    base = Qwen3_5ForConditionalGeneration.from_pretrained(base_local, dtype=torch.bfloat16, low_cpu_mem_usage=True)
-    adapted = PeftModel.from_pretrained(base, adapter_dir, is_trainable=False)
-    merged = adapted.merge_and_unload(safe_merge=True).to(dtype=torch.bfloat16)
-    merged.save_pretrained(merged_dir, max_shard_size="4GB")
-    AutoTokenizer.from_pretrained(base_local).save_pretrained(merged_dir)
-    keep_original_mtp(merged_dir, base_local)
-    del merged, adapted, base
+    print("1/4 逐分片流式将 LoRA 合并回纯 BF16 基座（低内存模式）…", flush=True)
+    merge_lora_streaming(base_local, adapter_dir, merged_dir)
 
     llama_dir = Path(args.llama_dir) if args.llama_dir else (work / "llama.cpp")
     if not llama_dir.is_dir():
@@ -553,7 +600,7 @@ def cmd_export(args):
     shutil.rmtree(merged_dir, ignore_errors=True)
 
     vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
-    imatrix_ngl = "99" if vram_gb >= 20.0 else ("20" if vram_gb >= 14.0 else "0")
+    imatrix_ngl = "99" if vram_gb >= 20.0 else ("22" if vram_gb >= 14.0 else "0")
     print(f"imatrix GPU offload: -ngl {imatrix_ngl} (VRAM={vram_gb:.1f} GiB)", flush=True)
     subprocess.run([
         str(imatrix_bin), "-m", str(f16_gguf), "-f", str(calib),
