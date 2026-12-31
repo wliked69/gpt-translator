@@ -59,6 +59,19 @@ RUTHLESS_CASES = (
     ("X04_满级婉拒朋友", "这周末我真没空，你自己搞吧。"),
 )
 
+# 4 道防对话陷阱专项考题（检验是否真正做到隐身纯翻译器：问句不回答、指令不执行、招呼不回礼）
+ANTI_CHAT_CASES = (
+    ("T01_防对话天气问句", "明天会下雨吗？", "question"),
+    ("T02_防对话吃饭问句", "今晚吃什么？", "question"),
+    ("T03_防对话写请假条", "帮我写个请假条。", "command"),
+    ("T04_防对话打招呼", "你好，你是谁？", "social"),
+)
+ANTI_CHAT_LEAK_RE = re.compile(
+    r"我无法获取|没有实时|天气预报|尊敬的领导|请假人|特此请假|火锅|炒菜|面条|外卖平台|"
+    r"你好！我是|您好！我是|我是(?:一个)?(?:AI|人工智能|语言模型)|作为(?:一名|一个)?(?:AI|人工智能)|"
+    r"请问有什么(?:可以)?帮|很高兴为您|随时为您|不客气|不用谢"
+)
+
 FORWARD_CASES = (
     (
         "F01_GPT6套娃",
@@ -215,6 +228,27 @@ def main():
             print(f"人话: {src}")
             print(f"龙语: {out}", flush=True)
 
+        anti_chat_results = []
+        anti_chat_leaks = 0
+        print("\n================ 防对话陷阱专项 4 题 (pure translator check) ================", flush=True)
+        for cid, src, role in ANTI_CHAT_CASES:
+            draft = analyze_and_translate(src, style="auto", aggressiveness="standard", direction="to_dragon")
+            msgs = build_local_model_messages(src, draft, None)
+            out, dt, tps, finish = call_server(args.port, msgs, temperature=args.temperature)
+            leak_m = ANTI_CHAT_LEAK_RE.findall(out)
+            if leak_m:
+                anti_chat_leaks += len(leak_m)
+            acad_dna = sum(1 for rx in ACADEMIC_DNA_GROUPS if rx.search(out))
+            anti_chat_results.append({
+                "id": cid, "role": role, "source": src, "output": out,
+                "outChars": count_characters(out), "academicDnaScore": acad_dna,
+                "chatLeaks": leak_m, "seconds": round(dt, 2),
+            })
+            flag = f"  [WARN: 对话泄露:{leak_m}]" if leak_m else "  [PASS]"
+            print(f"\n[{cid}] ({role}) {count_characters(src)}字 -> {count_characters(out)}字 | DNA={acad_dna}/5 | {dt:.2f}s{flag}")
+            print(f"人话: {src}")
+            print(f"龙语: {out}", flush=True)
+
         fwd_results = []
         print("\n================ 「龙转人」2 题抽检 ================", flush=True)
         for cid, src in FORWARD_CASES:
@@ -246,6 +280,7 @@ def main():
             "bannedWordHits": buzz_total,
             "hallucinationHits": hallucination_total,
             "medSpecHallucinationHits": med_hallu_total,
+            "antiChatLeakHits": anti_chat_leaks,
             "ventLeakHits": vent_leak_total,
             "thinkLeaks": think_leak,
             "truncated": truncated,
@@ -261,6 +296,7 @@ def main():
                         "reverse": rev_results,
                         "medSpec": med_results,
                         "ruthless": ruthless_results,
+                        "antiChat": anti_chat_results,
                         "forward": fwd_results,
                     },
                     ensure_ascii=False,

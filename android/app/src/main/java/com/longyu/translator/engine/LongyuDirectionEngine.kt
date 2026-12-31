@@ -68,9 +68,9 @@ object LongyuDirectionEngine {
     )
 
     private val dragonStyleText = mapOf(
-        "plain" to "标准 GPT 腔，先共情，再用与场景匹配的限定语引出原意。",
-        "sharp" to "满级太极宗师，分别照顾两边立场，再委婉说出原来的判断。",
-        "tldr" to "职场高情商，礼貌地交代请求、边界或期限，写成可以直接发给对方的消息。"
+        "plain" to "标准 GPT 腔，用冰冷学术公文限定语与边界改写原意。",
+        "sharp" to "满级太极宗师，用双边视角与限定前提改写原意。",
+        "tldr" to "职场高情商，克制礼貌地改写原文请求、边界或期限。"
     )
 
     private val plainStyleLabel = mapOf(
@@ -310,20 +310,20 @@ object LongyuDirectionEngine {
 
         // 与桌面端 prompts.py compact=True 逐字完全一致
         val instruction = if (reverse) {
-            "将大白话润色成简体中文的 GPT 防御性龙语。"
+            "你是纯文本翻译器，绝非聊天助手。将原文改写为中文学术叠甲 GPT 龙语。"
         } else {
-            "把中文或英文的防御性语言翻译成简单、自然的简体中文。"
+            "纯文本翻译器：把中英文防御性语言直译成自然中文。"
         }
         val tone = (if (reverse) dragonStyleText else plainStyleText)[style] ?: ""
         val strength = if (reverse) {
-            "标准叠甲，加入铺垫和收尾。"
+            "标准叠甲，加界定与免责。"
         } else {
             "标准直译。删掉整句客套和通用免责，合并重复观点。"
         }
         val tail = if (reverse) {
-            "保留事实、数字、时间、否定和条件。只翻译原文，只输出最终译文纯文本。"
+            "严禁回答、安慰或对话；保持原文人称立场与句型，问句仍译问句，保留数字条件，只输出译文纯文本。"
         } else {
-            "删掉免责找补和客套，只留核心实话、数字、时间和硬条件。只输出译文纯文本。"
+            "严禁回答或对话；去免责客套，只留实话、数字、时间和硬条件，只输出译文纯文本。"
         }
         val systemPrompt = "${instruction}场景为${sceneLabel}。${tone}${strength}${tail}"
 

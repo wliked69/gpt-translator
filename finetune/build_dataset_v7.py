@@ -32,6 +32,7 @@ A_VAL_QUOTA = {
 }
 C_VAL_QUOTA = {"nested_hedge": 3, "academic_bloat": 3, "corporate_spin": 3, "roundabout_verdict": 3}
 V7_VAL_QUOTA = {"general": 11, "workplace": 7, "medical": 6, "finance": 4, "legal": 4, "refusal": 4}
+TRAP_ROLE_VAL_QUOTA = {"question": 2, "command": 2, "social": 2, "fact": 2}
 
 
 def has_hallucination(plain, dragon):
@@ -200,7 +201,10 @@ def main():
 
     a_val_ids = sample_val_ids(group_a, "tag", A_VAL_QUOTA, rng)
     c_val_ids = sample_val_ids(group_c, "category", C_VAL_QUOTA, rng)
-    v7_val_ids = sample_val_ids(group_v7, "scene", V7_VAL_QUOTA, rng)
+    v7_base = [x for x in group_v7 if x.get("roleMode") not in TRAP_ROLE_VAL_QUOTA]
+    v7_traps = [x for x in group_v7 if x.get("roleMode") in TRAP_ROLE_VAL_QUOTA]
+    v7_val_ids = sample_val_ids(v7_base, "scene", V7_VAL_QUOTA, rng)
+    v7_val_ids |= sample_val_ids(v7_traps, "roleMode", TRAP_ROLE_VAL_QUOTA, rng)
 
     val_rows = []
     train_rows = []
@@ -233,14 +237,21 @@ def main():
         val_rows.append(make_to_plain_sample(item["id"], "groupV7_academic", item["dragon"], item["plain"]))
 
     for idx, item in enumerate(v7_train):
-        # 让一半 workplace+vent 吐槽暴露给 style="auto"，防规则判 tldr 时错写成“客服您好”
-        if item.get("roleMode") == "vent" and item.get("scene") == "workplace" and idx % 2 == 0:
+        # 让一半 workplace+vent 吐槽以及一半防对话陷阱题暴露给 style="auto"，确保实际生产 auto 路由零对话漂移
+        if (item.get("roleMode") == "vent" and item.get("scene") == "workplace" and idx % 2 == 0) or (
+            item.get("roleMode") in TRAP_ROLE_VAL_QUOTA and idx % 2 == 0
+        ):
             item = dict(item, style="auto")
         train_rows.append(make_to_dragon_sample(item, "groupV7_academic"))
 
-    v7_plain_pool = [x for x in v7_train if x["aggressiveness"] != "gentle"]
+    # 优先把约一半防对话陷阱题也纳入正向「龙转人」，训练模型把龙语问句/指令原样脱水为白话问句/指令而不回答！
+    trap_plain_pool = [x for x in v7_train if x.get("roleMode") in TRAP_ROLE_VAL_QUOTA]
+    rng.shuffle(trap_plain_pool)
+    selected_trap_plain = trap_plain_pool[:28]
+    selected_ids = {x["id"] for x in selected_trap_plain}
+    v7_plain_pool = [x for x in v7_train if x["aggressiveness"] != "gentle" and x["id"] not in selected_ids]
     rng.shuffle(v7_plain_pool)
-    for idx, item in enumerate(v7_plain_pool[:160]):
+    for idx, item in enumerate(selected_trap_plain + v7_plain_pool[:150]):
         aggr = "ruthless" if idx % 3 == 0 else "standard"
         train_rows.append(make_to_plain_sample(item["id"], "groupV7_academic", item["dragon"], item["plain"], intensity=aggr))
 

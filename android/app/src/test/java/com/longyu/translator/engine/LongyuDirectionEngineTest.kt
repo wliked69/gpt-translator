@@ -16,7 +16,8 @@ class LongyuDirectionEngineTest {
 
         val plan = LongyuDirectionEngine.buildPrompts(nested, Direction.AUTO)
         assertEquals(Direction.TO_PLAIN, plan.resolvedDirection)
-        assertTrue(plan.systemPrompt.contains("删掉免责找补和客套"))
+        assertTrue(plan.systemPrompt.contains("严禁回答或对话"))
+        assertTrue(plan.systemPrompt.contains("只留实话、数字、时间和硬条件"))
         assertTrue(plan.userPrompt.contains("龙语原文\n"))
     }
 
@@ -26,7 +27,8 @@ class LongyuDirectionEngineTest {
         val plan = LongyuDirectionEngine.buildPrompts(plain, Direction.AUTO)
         assertEquals(Direction.TO_DRAGON, plan.resolvedDirection)
         assertEquals("general", plan.scene)
-        assertTrue(plan.systemPrompt.contains("保留事实、数字、时间、否定和条件"))
+        assertTrue(plan.systemPrompt.contains("你是纯文本翻译器，绝非聊天助手"))
+        assertTrue(plan.systemPrompt.contains("问句仍译问句"))
         assertTrue(plan.userPrompt.startsWith("人话原文\n"))
     }
 

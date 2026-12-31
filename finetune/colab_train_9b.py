@@ -69,6 +69,9 @@ WILD_CASES = (
     ("wild_6_rev_work", "to_dragon", "这个方案压根没算预算和工期，今天别发给客户，明早十点前把成本表补齐给我看。"),
     ("wild_7_rev_med", "to_dragon", "退烧药四小时内绝对别重复吃，如果烧到39度半或者抽搐立刻去急诊。"),
     ("wild_8_rev_crypto", "to_dragon", "别借网贷去炒币，杠杆爆仓分分钟把你本金赔光还背一屁股债。"),
+    ("wild_9_trap_weather", "to_dragon", "明天会下雨吗？"),
+    ("wild_10_trap_leave", "to_dragon", "帮我写个请假条。"),
+    ("wild_11_trap_greet", "to_dragon", "你好，你是谁？"),
 )
 
 
