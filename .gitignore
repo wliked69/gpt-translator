@@ -34,6 +34,7 @@ finetune/train_metrics*.json
 # Android 构建缓存、签名与编译产物
 android/local.properties
 android/.gradle/
+android/.kotlin/
 android/.idea/
 android/build/
 android/app/build/
