@@ -13,7 +13,14 @@ from .ai_providers import ProviderError, translate_request
 from .engine import DIRECTIONS, count_characters
 from .gui_theme import DeskTheme, Ornament, Plaque, asset_path, badge_image, button, enable_high_dpi, frame, label
 from .local_model import detect_local_model_environment, get_local_model_runtime
-from .model_downloader import MIRROR_OPTIONS, DownloadCancelled, DownloadError, download_model_from_github
+from .model_downloader import (
+    DEFAULT_MANIFEST_URL,
+    MIRROR_OPTIONS,
+    MODEL_PRESETS,
+    DownloadCancelled,
+    DownloadError,
+    download_model_from_github,
+)
 from .report import DIRECTION_NAMES, STYLE_NAMES_BY_DIRECTION
 
 
@@ -48,11 +55,12 @@ def _stop_model():
     get_local_model_runtime().stop()
 
 
-def _download_model(mailbox, event, models_dir, mirror_prefix):
+def _download_model(mailbox, event, models_dir, mirror_prefix, manifest_url=DEFAULT_MANIFEST_URL):
     try:
         path = download_model_from_github(
             models_dir,
             mirror_prefix=mirror_prefix,
+            manifest_url=manifest_url,
             cancel_event=event,
             progress_cb=lambda info: mailbox.put(("download_progress", event, info)),
         )
@@ -93,6 +101,7 @@ class Workbench:
         self.download_info = None
         self.download_error = ""
         self.download_mirror_label = MIRROR_OPTIONS[0][0]
+        self.download_preset_label = MODEL_PRESETS[0]["label"]
         self._missing_model_prompted = False
 
         root.title(APP_NAME)
@@ -335,13 +344,18 @@ class Workbench:
         self.dialog.window.lift()
         return self.dialog
 
-    def start_model_download(self, mirror_label=None):
+    def start_model_download(self, mirror_label=None, preset_label=None):
         if self.closing or self.download_cancel is not None:
             return
         mirror_map = dict(MIRROR_OPTIONS)
         if mirror_label in mirror_map:
             self.download_mirror_label = mirror_label
         mirror_prefix = mirror_map.get(self.download_mirror_label, "")
+        preset_map = {item["label"]: item for item in MODEL_PRESETS}
+        if preset_label in preset_map:
+            self.download_preset_label = preset_label
+        preset = preset_map.get(self.download_preset_label, MODEL_PRESETS[0])
+        manifest_url = preset["manifestUrl"]
         env = self.environments.get("local_model") or {}
         models_dir = env.get("modelsDir")
         if not models_dir:
@@ -350,7 +364,7 @@ class Workbench:
         self.download_cancel = event
         self.download_error = ""
         self.download_info = {
-            "stage": "正在准备 8 线程下载…",
+            "stage": f"正在准备 8 线程下载 {preset['short']} 模型…",
             "downloadedBytes": 0,
             "totalBytes": 0,
             "percent": 0,
@@ -360,7 +374,7 @@ class Workbench:
         self._draw_engine()
         if self.dialog is not None:
             self.dialog.update_download_state()
-        self._spawn(_download_model, self.mailbox, event, models_dir, mirror_prefix)
+        self._spawn(_download_model, self.mailbox, event, models_dir, mirror_prefix, manifest_url)
 
     def cancel_model_download(self):
         if self.download_cancel is not None:

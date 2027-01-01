@@ -97,6 +97,20 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/btnSheetSwitchModel"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_btn_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="切换已安装的本地模型"
+            android:textColor="@color/longyu_accent"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/tvSheetDirHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -104,11 +118,26 @@
             android:textColor="@color/longyu_muted"
             android:textSize="11sp" />
 
-        <!-- 下载源选择（直连 / 国内镜像加速） -->
+        <!-- 模型版本选择（4B 轻量版 / 9B 纯翻译旗舰版 v7） -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:text="下载模型版本"
+            android:textColor="@color/longyu_muted"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spModelTier"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="4dp" />
+
+        <!-- 下载源选择（直连 / 国内镜像加速） -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:text="GitHub 下载线路"
             android:textColor="@color/longyu_muted"
             android:textSize="12sp" />
@@ -135,7 +164,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="从 GitHub 下载 4B"
+                android:text="8 线程下载所选模型"
                 android:textColor="@color/longyu_on_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />

@@ -212,8 +212,9 @@ class MainActivity : AppCompatActivity() {
             binding.cardModelBanner.visibility = View.VISIBLE
             if (downloadJob?.isActive != true) {
                 val mirrorLabel = ModelManager.MIRROR_OPTIONS[selectedMirrorIndex()].first
-                binding.tvBannerTitle.text = "未检测到本地 4B 模型（2.55 GB）"
-                binding.tvBannerDesc.text = "当前线路：$mirrorLabel · 支持 8 线程并发分块与断点续传，也可导入本地 GGUF。"
+                val tier = selectedTier()
+                binding.tvBannerTitle.text = "未检测到本地模型（默认 ${tier.shortName} · ${tier.sizeText}）"
+                binding.tvBannerDesc.text = "当前线路：$mirrorLabel · 支持 8 线程并发分块与断点续传，点右上角胶囊可切换 4B / 9B 旗舰版 v7。"
                 binding.pbBannerDownload.visibility = View.GONE
                 binding.tvBannerProgress.visibility = View.GONE
                 binding.btnBannerMirror.visibility = View.VISIBLE
@@ -236,32 +237,46 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun selectedTierIndex(): Int {
+        return prefs.getInt("download_tier_index", 0)
+            .coerceIn(0, ModelManager.MODEL_PRESETS.lastIndex)
+    }
+
+    private fun selectedTier(): ModelManager.ModelPreset =
+        ModelManager.MODEL_PRESETS[selectedTierIndex()]
+
     private fun showMissingModelAutoDialog() {
         val onWifi = isOnUnmeteredWifi()
         val netTip = if (onWifi) {
-            "当前已连接 Wi-Fi，可立即从 GitHub（wliked69/gpt-translator）下载 4B 量化模型（约 2.55 GB，支持断点续传）。"
+            "当前已连接 Wi-Fi，可从 GitHub（wliked69/gpt-translator）8 线程断点续传下载：\n• 4B 轻量版 v4（2.55 GB，推荐 8GB+ 手机）\n• 9B 纯翻译旗舰版 v7（5.29 GB，建议 12GB+ 旗舰手机）"
         } else {
-            "当前未检测到 Wi-Fi，模型约 2.55 GB，建议在 Wi-Fi 下从 GitHub 下载，或直接导入已传到手机里的 GGUF 文件。"
+            "当前未检测到 Wi-Fi，建议在 Wi-Fi 下下载 4B（2.55 GB）或 9B 旗舰版 v7（5.29 GB），也可直接导入手机里的 GGUF 文件。"
         }
         AlertDialog.Builder(this)
             .setTitle("未检测到本地翻译模型")
             .setMessage(netTip)
-            .setPositiveButton("从 GitHub 下载") { _, _ -> startGitHubDownload() }
-            .setNeutralButton("导入本地 GGUF") { _, _ -> launchFilePicker() }
-            .setNegativeButton("稍后", null)
+            .setPositiveButton("下载 4B 轻量版") { _, _ ->
+                prefs.edit().putInt("download_tier_index", 0).apply()
+                startGitHubDownload(ModelManager.MODEL_PRESETS[0])
+            }
+            .setNeutralButton("下载 9B 旗舰版 v7") { _, _ ->
+                prefs.edit().putInt("download_tier_index", 1).apply()
+                startGitHubDownload(ModelManager.MODEL_PRESETS[1])
+            }
+            .setNegativeButton("导入本地 / 稍后", null)
             .show()
     }
 
-    private fun confirmAndDownloadFromGitHub() {
+    private fun confirmAndDownloadFromGitHub(preset: ModelManager.ModelPreset = selectedTier()) {
         if (downloadJob?.isActive == true) return
         if (isOnUnmeteredWifi()) {
-            startGitHubDownload()
+            startGitHubDownload(preset)
             return
         }
         AlertDialog.Builder(this)
             .setTitle("流量下载提示")
-            .setMessage("当前似乎在使用移动数据，4B 模型体积约 2.55 GB。确定继续从 GitHub 下载吗？（支持随时暂停和断点续传）")
-            .setPositiveButton("继续下载") { _, _ -> startGitHubDownload() }
+            .setMessage("当前似乎在使用移动数据，${preset.shortName} 体积约 ${preset.sizeText}。确定继续从 GitHub 下载吗？（支持随时暂停和断点续传）")
+            .setPositiveButton("继续下载") { _, _ -> startGitHubDownload(preset) }
             .setNegativeButton("取消", null)
             .show()
     }
@@ -274,15 +289,18 @@ class MainActivity : AppCompatActivity() {
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
 
-    private fun startGitHubDownload() {
+    private fun startGitHubDownload(preset: ModelManager.ModelPreset = selectedTier()) {
         if (downloadJob?.isActive == true) return
         modelSheet?.dismiss()
-        showTransferUi("正在连接 GitHub 获取模型清单…")
+        showTransferUi("正在连接 GitHub 获取 ${preset.shortName} 清单…")
         val mirrorPrefix = selectedMirrorPrefix()
 
         downloadJob = uiScope.launch {
             try {
-                val installed = modelManager.downloadFromGitHub(mirrorPrefix = mirrorPrefix) { progress ->
+                val installed = modelManager.downloadFromGitHub(
+                    mirrorPrefix = mirrorPrefix,
+                    manifestUrl = preset.manifestUrl
+                ) { progress ->
                     uiScope.launch { renderTransferProgress(progress) }
                 }
                 prefs.edit().putString("selected_model_name", installed.name).apply()
@@ -568,6 +586,17 @@ class MainActivity : AppCompatActivity() {
             updateEnginePillAndBanner()
         }
 
+        val tierLabels = ModelManager.MODEL_PRESETS.map { it.label }
+        val tierAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, tierLabels)
+        sb.spModelTier.adapter = tierAdapter
+        sb.spModelTier.setSelection(selectedTierIndex())
+        sb.spModelTier.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                prefs.edit().putInt("download_tier_index", position).apply()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
         val labels = ModelManager.MIRROR_OPTIONS.map { it.first }
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
         sb.spMirror.adapter = adapter
@@ -579,11 +608,37 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
 
+        sb.btnSheetSwitchModel.setOnClickListener {
+            val models = localModels
+            if (models.size <= 1) return@setOnClickListener
+            val items = models.map { m ->
+                val gb = String.format("%.2f GB", m.sizeBytes / (1024.0 * 1024.0 * 1024.0))
+                "${m.name}（$gb）"
+            }.toTypedArray()
+            val curIdx = models.indexOfFirst { it.name == activeModel?.name }.coerceAtLeast(0)
+            AlertDialog.Builder(this)
+                .setTitle("切换当前使用的本地模型")
+                .setSingleChoiceItems(items, curIdx) { d, which ->
+                    val chosen = models[which]
+                    d.dismiss()
+                    uiScope.launch {
+                        modelEngine.unload()
+                        prefs.edit().putString("selected_model_name", chosen.name).apply()
+                        activeModel = chosen
+                        showNotice("已切换模型：${chosen.name}")
+                        updateEnginePillAndBanner()
+                        refreshBottomSheetUi()
+                    }
+                }
+                .setNegativeButton("取消", null)
+                .show()
+        }
+
         sb.btnSheetRescan.setOnClickListener {
             sb.tvSheetGpuStatus.text = "正在重新检测 Vulkan GPU 与模型…"
             refreshEnvironment(autoPromptIfMissing = false)
         }
-        sb.btnSheetDownload.setOnClickListener { confirmAndDownloadFromGitHub() }
+        sb.btnSheetDownload.setOnClickListener { confirmAndDownloadFromGitHub(selectedTier()) }
         sb.btnSheetImport.setOnClickListener { launchFilePicker() }
         sb.btnSheetDelete.setOnClickListener {
             val target = activeModel ?: return@setOnClickListener
@@ -628,9 +683,11 @@ class MainActivity : AppCompatActivity() {
         if (model != null) {
             val gb = String.format("%.2f GB", model.sizeBytes / (1024.0 * 1024.0 * 1024.0))
             sb.tvSheetModelInfo.text = "当前模型：${model.name}（$gb）"
+            sb.btnSheetSwitchModel.visibility = if (localModels.size > 1) View.VISIBLE else View.GONE
             sb.btnSheetDelete.visibility = View.VISIBLE
         } else {
             sb.tvSheetModelInfo.text = "当前未安装任何 GGUF 模型"
+            sb.btnSheetSwitchModel.visibility = View.GONE
             sb.btnSheetDelete.visibility = View.GONE
         }
 

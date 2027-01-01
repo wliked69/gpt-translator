@@ -23,12 +23,51 @@ import java.security.MessageDigest
  */
 class ModelManager(private val context: Context) {
 
+    data class ModelPreset(
+        val id: String,
+        val label: String,
+        val shortName: String,
+        val sizeText: String,
+        val releaseTag: String,
+        val modelName: String,
+        val manifestUrl: String
+    )
+
     companion object {
         const val GITHUB_REPO = "wliked69/gpt-translator"
         const val RELEASE_TAG = "models-v4"
+        const val RELEASE_TAG_9B = "models-v7-9b"
         const val DEFAULT_MANIFEST_URL =
             "https://github.com/$GITHUB_REPO/releases/download/$RELEASE_TAG/manifest.json"
         const val DEFAULT_MODEL_NAME = "qwen3.5-4b-longyu-q4_k_m.gguf"
+
+        val MODEL_PRESETS: List<ModelPreset> = listOf(
+            ModelPreset(
+                id = "4b-v4",
+                label = "4B 轻量版 v4（2.55 GB · 推荐 8GB+ 手机）",
+                shortName = "4B 轻量版",
+                sizeText = "2.55 GB",
+                releaseTag = RELEASE_TAG,
+                modelName = "qwen3.5-4b-longyu-q4_k_m.gguf",
+                manifestUrl = "https://github.com/$GITHUB_REPO/releases/download/$RELEASE_TAG/manifest.json"
+            ),
+            ModelPreset(
+                id = "9b-v7",
+                label = "9B 纯翻译旗舰版 v7（5.29 GB · 建议 12GB+ 手机）",
+                shortName = "9B 旗舰版",
+                sizeText = "5.29 GB",
+                releaseTag = RELEASE_TAG_9B,
+                modelName = "qwen3.5-9b-longyu-q4_k_m.gguf",
+                manifestUrl = "https://github.com/$GITHUB_REPO/releases/download/$RELEASE_TAG_9B/manifest.json"
+            )
+        )
+
+        private val PARAM_SIZE_REGEX = Regex("(?i)(?:^|[-_.])(\\d+(?:\\.\\d+)?)b(?:[-_.]|$)")
+
+        fun extractParamBillions(name: String): Double {
+            val m = PARAM_SIZE_REGEX.find(name) ?: return 0.0
+            return m.groupValues[1].toDoubleOrNull() ?: 0.0
+        }
 
         val MIRROR_OPTIONS: List<Pair<String, String>> = listOf(
             "GitHub 直连（8线程）" to "",
@@ -118,7 +157,12 @@ class ModelManager(private val context: Context) {
             }
         }
         models.sortWith(
-            compareBy<LocalModelFile>({ !it.isFinetuned }, { it.name.lowercase() }, { it.name })
+            compareBy<LocalModelFile>(
+                { !it.isFinetuned },
+                { -extractParamBillions(it.name) },
+                { it.name.lowercase() },
+                { it.name }
+            )
         )
         return models
     }
@@ -237,6 +281,13 @@ class ModelManager(private val context: Context) {
             chunkSizeBytes = ParallelChunkDownloader.DEFAULT_CHUNK_SIZE_BYTES
         )
 
+        val lowerModel = manifest.modelName.lowercase()
+        val sizeTag = when {
+            lowerModel.contains("9b") -> "9B"
+            lowerModel.contains("4b") -> "4B"
+            else -> "离线"
+        }
+
         manifest.parts.forEachIndexed { index, part ->
             currentCoroutineContext().ensureActive()
             val partFile = File(cacheDir, part.name)
@@ -248,7 +299,7 @@ class ModelManager(private val context: Context) {
             ) { snap ->
                 onProgress(
                     DownloadProgress(
-                        stage = "多线程下载 4B 模型（分片 ${index + 1}/${manifest.parts.size}）",
+                        stage = "多线程下载 $sizeTag 模型（分片 ${index + 1}/${manifest.parts.size}）",
                         downloadedBytes = finishedPriorParts + snap.downloadedBytes,
                         totalBytes = manifest.totalBytes.coerceAtLeast(finishedPriorParts + snap.totalBytes),
                         speedBytesPerSec = snap.speedBytesPerSec,

@@ -13,12 +13,33 @@ from urllib import error, parse, request
 
 
 GITHUB_REPO = "wliked69/gpt-translator"
-RELEASE_TAG = "models-v4"
+RELEASE_TAG = "models-v7-9b"
 DEFAULT_MANIFEST_URL = f"https://github.com/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/manifest.json"
-DEFAULT_MODEL_NAME = "qwen3.5-4b-longyu-q4_k_m.gguf"
+DEFAULT_MODEL_NAME = "qwen3.5-9b-longyu-q4_k_m.gguf"
 DEFAULT_CONCURRENCY = 8
 DEFAULT_CHUNK_SIZE = 16 * 1024 * 1024
-USER_AGENT = "GptLongyuTranslator-Desktop/1.1"
+USER_AGENT = "GptLongyuTranslator-Desktop/1.2"
+
+MODEL_PRESETS = (
+    {
+        "id": "9b-v7",
+        "label": "9B 纯翻译旗舰版 v7（5.29 GB，推荐）",
+        "short": "9B",
+        "tag": "models-v7-9b",
+        "modelName": "qwen3.5-9b-longyu-q4_k_m.gguf",
+        "manifestUrl": f"https://github.com/{GITHUB_REPO}/releases/download/models-v7-9b/manifest.json",
+        "sizeText": "5.29 GB",
+    },
+    {
+        "id": "4b-v4",
+        "label": "4B 轻量版 v4（2.55 GB，低显存）",
+        "short": "4B",
+        "tag": "models-v4",
+        "modelName": "qwen3.5-4b-longyu-q4_k_m.gguf",
+        "manifestUrl": f"https://github.com/{GITHUB_REPO}/releases/download/models-v4/manifest.json",
+        "sizeText": "2.55 GB",
+    },
+)
 
 MIRROR_OPTIONS = (
     ("GitHub 直连（8线程）", ""),
@@ -435,6 +456,9 @@ def download_model_from_github(models_dir, *, mirror_prefix="", manifest_url=DEF
         need_gb = need_bytes / (1024 ** 3)
         raise DownloadError(f"目标磁盘空间不足，请至少预留 {need_gb:.2f} GB 可用空间。")
 
+    model_lower = manifest["modelName"].lower()
+    size_tag = "9B" if "9b" in model_lower else ("4B" if "4b" in model_lower else "离线")
+
     part_files = []
     finished_prior = 0
     for idx, part in enumerate(parts, 1):
@@ -449,7 +473,7 @@ def download_model_from_github(models_dir, *, mirror_prefix="", manifest_url=DEF
             chunk_size=chunk_size,
             cancel_event=cancel_event,
             progress_cb=lambda cur, tot, spd, th, i=idx, prior=finished_prior: report(
-                f"8 线程下载 4B 模型（分片 {i}/{len(parts)}）",
+                f"8 线程下载 {size_tag} 模型（分片 {i}/{len(parts)}）",
                 prior + cur,
                 max(total_bytes, prior + tot),
                 spd,
