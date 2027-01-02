@@ -17,30 +17,30 @@ import zipfile
 GITHUB_REPO = "wliked69/gpt-translator"
 LLAMA_CPP_RELEASES_API = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10"
 LEMONADE_ROCM_RELEASES_API = "https://api.github.com/repos/lemonade-sdk/llamacpp-rocm/releases?per_page=6"
-RELEASE_TAG = "models-v7-9b"
+RELEASE_TAG = "models-v8-9b"
 DEFAULT_MANIFEST_URL = f"https://github.com/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/manifest.json"
 DEFAULT_MODEL_NAME = "qwen3.5-9b-longyu-q4_k_m.gguf"
 DEFAULT_CONCURRENCY = 8
 DEFAULT_CHUNK_SIZE = 16 * 1024 * 1024
-USER_AGENT = "GptLongyuTranslator-Desktop/1.2"
+USER_AGENT = "GptLongyuTranslator-Desktop/1.3"
 
 MODEL_PRESETS = (
     {
-        "id": "9b-v7",
-        "label": "9B 纯翻译旗舰版 v7（5.29 GB，推荐）",
+        "id": "9b-v8",
+        "label": "9B 双向闭环旗舰版 v8（5.29 GB，推荐）",
         "short": "9B",
-        "tag": "models-v7-9b",
+        "tag": "models-v8-9b",
         "modelName": "qwen3.5-9b-longyu-q4_k_m.gguf",
-        "manifestUrl": f"https://github.com/{GITHUB_REPO}/releases/download/models-v7-9b/manifest.json",
+        "manifestUrl": f"https://github.com/{GITHUB_REPO}/releases/download/models-v8-9b/manifest.json",
         "sizeText": "5.29 GB",
     },
     {
-        "id": "4b-v4",
-        "label": "4B 轻量版 v4（2.55 GB，低显存）",
+        "id": "4b-v8",
+        "label": "4B 双向闭环轻量版 v8（2.55 GB，低显存）",
         "short": "4B",
-        "tag": "models-v4",
+        "tag": "models-v8-4b",
         "modelName": "qwen3.5-4b-longyu-q4_k_m.gguf",
-        "manifestUrl": f"https://github.com/{GITHUB_REPO}/releases/download/models-v4/manifest.json",
+        "manifestUrl": f"https://github.com/{GITHUB_REPO}/releases/download/models-v8-4b/manifest.json",
         "sizeText": "2.55 GB",
     },
 )

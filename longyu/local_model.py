@@ -615,7 +615,7 @@ class LocalLlamaRuntime:
         self._use = threading.Lock()
         self._state = threading.Lock()
         self._shutdown = threading.Event()
-        self._child = self._loaded = self._url = self._active_device = None
+        self._child = self._loaded = self._loaded_request = self._url = self._active_device = None
         self._failed_devices = set()
         self._last_stats = {}
         self._last_activity = 0.0
@@ -662,7 +662,7 @@ class LocalLlamaRuntime:
         if self._child is not None:
             _kill_tree(self._child, _WINDOWS, _NO_WINDOW)
             atexit.unregister(self.stop)
-        self._child = self._loaded = self._url = self._active_device = None
+        self._child = self._loaded = self._loaded_request = self._url = self._active_device = None
 
     def stop(self):
         """中断正在加载、推理或排队的请求，清理进程树；此后可重新启动。"""
@@ -717,6 +717,21 @@ class LocalLlamaRuntime:
         return filtered
 
     def _start(self, default_binary, runtimes, model, deadline, event, *, compute_device="auto", force_cpu=False):
+        req_sig = (
+            tuple(runtimes),
+            model,
+            str(compute_device or "auto").strip().lower(),
+            str(os.environ.get("LONGYU_LLAMA_DEVICE", "")).strip().lower(),
+            str(os.environ.get("LONGYU_LLAMA_NGL", "")).strip(),
+        )
+        active_failed = (
+            self._active_device is not None
+            and self._loaded is not None
+            and (self._loaded[0], model, self._active_device["id"]) in self._failed_devices
+        )
+        if (not force_cpu and self._loaded is not None and self._loaded_request == req_sig
+                and not active_failed and self._child is not None and self._child.poll() is None):
+            return
         gpu_chain = self._select_device_chain(
             runtimes, default_binary, model, compute_device=compute_device, force_cpu=force_cpu
         )
@@ -724,6 +739,7 @@ class LocalLlamaRuntime:
         desired_dev_key = gpu_chain[0]["deviceKey"] if gpu_chain else "cpu"
         if (not force_cpu and self._loaded == (desired_binary, model, desired_dev_key)
                 and self._child is not None and self._child.poll() is None):
+            self._loaded_request = req_sig
             return
         self._clear()
         threads = max(1, min(8, os.process_cpu_count() or 1))
@@ -772,6 +788,7 @@ class LocalLlamaRuntime:
                     if self._healthy(deadline, event) and self._child.poll() is None:
                         dev_key = target_device["deviceKey"] if target_device is not None else "cpu"
                         self._loaded = (target_binary, model, dev_key)
+                        self._loaded_request = req_sig
                         self._active_device = target_device
                         self._last_activity = time.monotonic()
                         return

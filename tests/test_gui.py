@@ -596,6 +596,6 @@ class WindowTests(unittest.TestCase):
             self.until(lambda: app.download_cancel is None and app.environments.get("local_model", {}).get("available"))
             self.assertEqual(dl.call_count, 2)
             self.assertEqual(dl.call_args.kwargs["mirror_prefix"], "https://gh-proxy.com/")
-            self.assertIn("models-v7-9b", dl.call_args.kwargs["manifest_url"])
+            self.assertIn("models-v8-9b", dl.call_args.kwargs["manifest_url"])
             self.assertEqual(app.pill.caption, "内置小模型 · GPU")
             self.assertEqual(app.settings["local_model_path"], "qwen3.5-9b-longyu-q4_k_m.gguf")

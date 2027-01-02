@@ -1190,6 +1190,36 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         self.assertEqual((cpu_only["meta"]["acceleration"], cpu_only["meta"]["backend"]), ("cpu", "cpu"))
         self.assertEqual(self.spawn.call_args.args[0][self.spawn.call_args.args[0].index("-ngl") + 1], "0")
 
+    def test_热进程同模型同设备复用时跳过重复设备探测(self):
+        rocm_bin = self.binary("runtime/rocm/llama-server.exe")
+        probe_calls = []
+
+        def counting_probe(bin_path):
+            probe_calls.append(str(bin_path))
+            if str(bin_path) == str(rocm_bin):
+                return [{"id": "ROCm0", "backend": "rocm", "name": "AMD Radeon RX 9070 XT", "totalMiB": 16304,
+                         "freeMiB": 15419, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
+            return [{"id": "Vulkan0", "backend": "vulkan", "name": "AMD Radeon RX 9070 XT", "totalMiB": 16304,
+                     "freeMiB": 15419, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
+
+        host = LocalLlamaRuntime(self.directory, popen_fn=self.spawn, opener_fn=self.http, probe_fn=counting_probe)
+        self.addCleanup(host.stop)
+        with patch.object(local_model, "get_local_model_runtime", return_value=host), patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("LONGYU_LLAMA_DEVICE", None)
+            os.environ.pop("LONGYU_LLAMA_NGL", None)
+            first = self.translate(local_model_options={"compute_device": "rocm::ROCm0"})
+            calls_after_first = len(probe_calls)
+            second = self.translate(local_model_options={"compute_device": "rocm::ROCm0"})
+            self.assertEqual(len(probe_calls), calls_after_first)
+            self.assertEqual((first["meta"]["device"], second["meta"]["device"]), ("ROCm0", "ROCm0"))
+            self.assertEqual(self.spawn.call_count, 1)
+
+            # 切换计算设备后必须重新探测并重启目标后端
+            switched = self.translate(local_model_options={"compute_device": "vulkan::Vulkan0"})
+            self.assertGreater(len(probe_calls), calls_after_first)
+            self.assertEqual((switched["meta"]["backend"], switched["meta"]["device"]), ("vulkan", "Vulkan0"))
+            self.assertEqual(self.spawn.call_count, 2)
+
 
 class DispatchTests(ProviderCase):
     def test_双向决策传给三个引擎且保留请求选项(self):

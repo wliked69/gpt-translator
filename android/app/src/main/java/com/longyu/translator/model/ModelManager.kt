@@ -35,16 +35,16 @@ class ModelManager(private val context: Context) {
 
     companion object {
         const val GITHUB_REPO = "wliked69/gpt-translator"
-        const val RELEASE_TAG = "models-v4"
-        const val RELEASE_TAG_9B = "models-v7-9b"
+        const val RELEASE_TAG = "models-v8-4b"
+        const val RELEASE_TAG_9B = "models-v8-9b"
         const val DEFAULT_MANIFEST_URL =
             "https://github.com/$GITHUB_REPO/releases/download/$RELEASE_TAG/manifest.json"
         const val DEFAULT_MODEL_NAME = "qwen3.5-4b-longyu-q4_k_m.gguf"
 
         val MODEL_PRESETS: List<ModelPreset> = listOf(
             ModelPreset(
-                id = "4b-v4",
-                label = "4B 轻量版 v4（2.55 GB · 推荐 8GB+ 手机）",
+                id = "4b-v8",
+                label = "4B 双向闭环轻量版 v8（2.55 GB · 推荐 8GB+ 手机）",
                 shortName = "4B 轻量版",
                 sizeText = "2.55 GB",
                 releaseTag = RELEASE_TAG,
@@ -52,8 +52,8 @@ class ModelManager(private val context: Context) {
                 manifestUrl = "https://github.com/$GITHUB_REPO/releases/download/$RELEASE_TAG/manifest.json"
             ),
             ModelPreset(
-                id = "9b-v7",
-                label = "9B 纯翻译旗舰版 v7（5.29 GB · 建议 12GB+ 手机）",
+                id = "9b-v8",
+                label = "9B 双向闭环旗舰版 v8（5.29 GB · 建议 12GB+ 手机）",
                 shortName = "9B 旗舰版",
                 sizeText = "5.29 GB",
                 releaseTag = RELEASE_TAG_9B,
