@@ -265,9 +265,44 @@ class WindowTests(unittest.TestCase):
             app.go.invoke()
             self.until(lambda: app.result)
             self.assertEqual((app.result["direction"], app.result["style"], app.result["aggressiveness"]),
-                             ("to_dragon", "tldr", "standard"))
+                             ("to_dragon", "tldr", "ruthless"))
             self.assertEqual((run.call_args.kwargs["mode"], run.call_args.kwargs["fallback_to_local"]),
                              ("local_model", False))
+
+    def test_浓度切换持久化与流式吐字及换个说法重译(self):
+        app = self.app
+        self.until(lambda: "local_model" in app.environments)
+        self.assertEqual(app.aggressiveness.get(), "standard")
+        app.intensity_plates["ruthless"].invoke()
+        self.assertEqual(app.aggressiveness.get(), "ruthless")
+        self.assertEqual(storage.load_settings(self.directory, desktop=True)["aggressiveness"], "ruthless")
+
+        seen_calls = []
+
+        def streaming_translate(text, **options):
+            seen_calls.append(options)
+            local_opts = options.get("local_model_options") or {}
+            cb = local_opts.get("on_stream")
+            if cb:
+                cb("初步草稿")
+            res = fake_local_model_translate(text, **options)
+            res["meta"]["genTps"] = 58.6
+            return res
+
+        with patch("longyu.gui.translate_request", side_effect=streaming_translate):
+            app.set_source(PLAIN)
+            app.go.invoke()
+            self.until(lambda: app.result and app.active is None)
+            self.assertEqual(seen_calls[-1]["aggressiveness"], "ruthless")
+            self.assertIn("58.6 t/s", app.status.caption)
+            self.assertFalse(app.rephrase_button.instate(["disabled"]))
+
+            app.rephrase_button.invoke()
+            self.until(lambda: len(seen_calls) == 2 and app.active is None)
+            re_opts = seen_calls[-1]["local_model_options"]
+            self.assertEqual(re_opts["temperature"], 0.68)
+            self.assertEqual(re_opts["presence_penalty"], 0.25)
+            self.assertIsInstance(re_opts["seed"], int)
 
     def test_最小窗口状态比例与复制按钮均可见(self):
         app, px = self.app, self.app.theme.px
@@ -336,14 +371,20 @@ class WindowTests(unittest.TestCase):
         self.assertFalse(hasattr(d, "fallback_check"))
         self.assertIn("AMD Radeon RX 9070 XT", d.probe_status.cget("text"))
         self.assertEqual(d.model_box.cget("values"), ("甲.gguf", "乙.gguf"))
+        self.assertIn("自动优选", d.device_box.cget("values")[0])
+        self.assertIn("纯 CPU", d.device_box.cget("values")[-1])
         d.local_name.set("乙.gguf")
+        d.compute_device_label.set(d.device_box.cget("values")[-1])
         d.rescan.invoke()
         self.until(lambda: self.gguf.call_count == 2 and "local_model" in app.environments)
+        d.compute_device_label.set(d.device_box.cget("values")[-1])
         d.save_button.invoke()
-        self.assertEqual((app.pill.caption, app.settings["local_model_path"]), ("内置小模型 · GPU", "乙.gguf"))
+        self.until(lambda: "local_model" in app.environments)
+        self.assertEqual((app.pill.caption, app.settings["local_model_path"], app.settings["compute_device"]),
+                         ("内置小模型 · GPU", "乙.gguf", "cpu"))
         saved = storage.load_settings(self.directory, desktop=True)
-        self.assertEqual((saved["mode"], saved["local_model_path"], saved["fallback_to_local"]),
-                         ("local_model", "乙.gguf", False))
+        self.assertEqual((saved["mode"], saved["local_model_path"], saved["compute_device"], saved["fallback_to_local"]),
+                         ("local_model", "乙.gguf", "cpu", False))
 
     def test_缺少离线文件提示清晰且不回退其他引擎(self):
         app = self.app
@@ -412,8 +453,10 @@ class WindowTests(unittest.TestCase):
             self.assertIsNone(app.result)
             app.clear()
 
-    def test_取消小模型异步释放后才能开始下一次推理(self):
+    def test_取消小模型热状态保活且冷加载取消才释放(self):
         app = self.app
+        # 1. 模型尚未加载完成时取消：释放半途进程并等释放完再开始下一次
+        self.runtime.is_loaded = False
         entered, stopped, release = threading.Event(), threading.Event(), threading.Event()
         self.addCleanup(release.set)
         def stop():
@@ -438,6 +481,22 @@ class WindowTests(unittest.TestCase):
             self.until(lambda: app.result)
         next_run.assert_called_once()
         self.runtime.stop.assert_called_once()
+
+        # 2. 热模型已加载时取消：仅中断请求，不杀 llama-server，避免下次 10 秒冷启动
+        self.runtime.is_loaded = True
+        self.runtime.stop.reset_mock()
+        entered2 = threading.Event()
+        def second(text, cancel_event, **options):
+            entered2.set()
+            cancel_event.wait(4)
+            return fake_local_model_translate(text, **options)
+        with patch("longyu.gui.translate_request", side_effect=second):
+            app.set_source(PLAIN)
+            app.go.invoke()
+            self.until(entered2.is_set)
+            app.stop_button.invoke()
+            self.until(lambda: app.active is None)
+        self.runtime.stop.assert_not_called()
 
     def test_关闭窗口异步终止在途任务并等候运行时释放(self):
         app = self.app

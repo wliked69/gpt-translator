@@ -36,6 +36,8 @@ object LlamaNativeBridge {
         userPrompt: String,
         maxTokens: Int,
         temperature: Float,
+        seed: Int,
+        presencePenalty: Float,
         callback: TokenCallback?
     ): String
 

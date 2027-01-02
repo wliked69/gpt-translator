@@ -274,6 +274,53 @@
                     android:text="⇄ 互换"
                     android:textColor="@color/longyu_accent"
                     android:textSize="12sp" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="18dp"
+                    android:layout_marginHorizontal="8dp"
+                    android:background="@color/longyu_line" />
+
+                <TextView
+                    android:id="@+id/btnIntGentle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_btn_soft"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="9dp"
+                    android:text="轻度"
+                    android:textColor="@color/longyu_ink"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/btnIntStandard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_btn_primary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="9dp"
+                    android:text="标准"
+                    android:textColor="@color/longyu_on_accent"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/btnIntRuthless"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_btn_soft"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="9dp"
+                    android:text="满级"
+                    android:textColor="@color/longyu_ink"
+                    android:textSize="11sp" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -427,6 +474,20 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/longyu_accent"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btnRephrase"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_btn_soft"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="换个说法"
+                android:textColor="@color/longyu_muted"
                 android:textSize="11sp" />
 
             <TextView

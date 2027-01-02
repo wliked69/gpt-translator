@@ -16,9 +16,9 @@ import threading
 import time
 from urllib import error, request
 
-from .prompts import parse_ai_translation_response, translation_draft, translation_messages
-from .provider_io import (ProviderError, _SocketGuard, _await_io, _chat_completion, _check_cancel, _check_selection,
-                          _kill_tree, _opener, _timeout)
+from .prompts import parse_ai_translation_response, strip_thinking, translation_draft, translation_messages
+from .provider_io import (ProviderError, _SocketGuard, _await_io, _chat_completion_stream, _check_cancel,
+                          _check_selection, _kill_tree, _opener, _timeout)
 
 
 _WINDOWS = os.name == "nt"
@@ -26,7 +26,8 @@ _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 _TIMEOUT = "等待内置小模型加载或生成译文超时。"
 _DEVICE_CACHE_TTL_SEC = 30.0
 _MIN_GPU_FREE_MIB = 1024
-_VRAM_HEADROOM_MIB = 1024
+_MIN_PARTIAL_GPU_FREE_MIB = 1536
+_VRAM_HEADROOM_MIB = 768
 _UNKNOWN_FREE_EXTRA_MIB = 512
 _DEVICE_CACHE_LOCK = threading.Lock()
 _DEVICE_CACHE = {}
@@ -51,8 +52,18 @@ _INTEGRATED_GPU_RE = re.compile(
     r"\b(?:integrated|igpu|apu|uma)\b",
     re.IGNORECASE,
 )
-_GPU_BACKEND_GLOBS = ("ggml-vulkan.*", "ggml-cuda.*", "ggml-hip.*", "ggml-sycl.*", "ggml-metal.*")
+_GPU_BACKEND_GLOBS = ("ggml-vulkan.*", "ggml-cuda.*", "ggml-hip.*", "ggml-rocm.*", "ggml-sycl.*", "ggml-metal.*")
 _PARAM_BILLIONS_RE = re.compile(r"(?:^|[-_.])(\d+(?:\.\d+)?)b(?=$|[-_.])", re.IGNORECASE)
+_BACKEND_PRIORITY = {"cuda": 3, "rocm": 3, "hip": 3, "metal": 2, "sycl": 2, "vulkan": 1}
+_BACKEND_LABELS = {
+    "cuda": "CUDA",
+    "rocm": "ROCm",
+    "hip": "ROCm",
+    "vulkan": "Vulkan",
+    "sycl": "SYCL",
+    "metal": "Metal",
+    "cpu": "CPU",
+}
 
 
 def _model_param_billions(name):
@@ -63,6 +74,61 @@ def _model_param_billions(name):
 def _backend_name(device_id):
     match = re.match(r"([A-Za-z]+)", device_id or "")
     return match.group(1).lower() if match else "gpu"
+
+
+def _backend_group(backend):
+    lowered = str(backend or "").strip().lower()
+    if lowered in ("rocm", "hip"):
+        return "rocm"
+    if lowered in ("cuda", "vulkan", "sycl", "metal", "cpu"):
+        return lowered
+    if lowered.startswith(("rocm", "hip")):
+        return "rocm"
+    if lowered.startswith("cuda"):
+        return "cuda"
+    if lowered.startswith("vulkan"):
+        return "vulkan"
+    return lowered or "gpu"
+
+
+def _backend_label(backend):
+    group = _backend_group(backend)
+    return _BACKEND_LABELS.get(group, "GPU")
+
+
+def _backend_priority(backend):
+    return _BACKEND_PRIORITY.get(_backend_group(backend), 1)
+
+
+def _device_key(dev):
+    group = dev.get("backendGroup") or _backend_group(dev.get("backend") or dev.get("id"))
+    return f"{group}::{dev.get('id', '')}"
+
+
+def detect_system_gpu_drivers():
+    """纯只读检查操作系统是否具备 CUDA / ROCm(HIP) 驱动库。"""
+    cuda_driver = False
+    rocm_driver = False
+    if _WINDOWS:
+        sys32 = Path(os.environ.get("SystemRoot") or r"C:\Windows") / "System32"
+        with suppress_oserror():
+            cuda_driver = (sys32 / "nvcuda.dll").is_file()
+        with suppress_oserror():
+            rocm_driver = any(sys32.glob("amdhip64*.dll")) or Path(r"C:\Program Files\AMD\ROCm").is_dir()
+    else:
+        with suppress_oserror():
+            cuda_driver = Path("/dev/nvidia0").exists() or Path("/usr/lib/x86_64-linux-gnu/libcuda.so.1").is_file()
+        with suppress_oserror():
+            rocm_driver = Path("/dev/kfd").exists() or Path("/opt/rocm").is_dir()
+    return {"cudaDriver": cuda_driver, "rocmDriver": rocm_driver}
+
+
+class suppress_oserror:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        return exc_type is not None and issubclass(exc_type, OSError)
 
 
 def parse_llama_devices(output):
@@ -82,12 +148,16 @@ def parse_llama_devices(output):
         dev_id, raw_name, total_text, free_text = match.groups()
         name = raw_name.strip()
         backend = _backend_name(dev_id)
+        group = _backend_group(backend)
         is_software = backend in ("cpu", "rpc") or bool(_SOFTWARE_DEVICE_RE.search(name))
         is_discrete = not is_software and bool(_DISCRETE_GPU_RE.search(name))
         is_integrated = not is_software and not is_discrete and bool(_INTEGRATED_GPU_RE.search(name))
         devices.append({
             "id": dev_id,
             "backend": backend,
+            "backendGroup": group,
+            "backendLabel": _backend_label(group),
+            "deviceKey": f"{group}::{dev_id}",
             "name": name,
             "totalMiB": int(total_text),
             "freeMiB": int(free_text) if free_text is not None else None,
@@ -112,7 +182,7 @@ def _runtime_signature(binary_path):
     return (str(binary_path.resolve()), stat.st_mtime_ns, stat.st_size, tuple(extras))
 
 
-def probe_local_model_devices(binary, *, timeout_sec=5, runner=None, use_cache=True):
+def probe_local_model_devices(binary, *, timeout_sec=15, runner=None, use_cache=True):
     """安全探测 llama-server 可用的 GPU 加速设备，失败时静默返回空列表。"""
     if not binary:
         return []
@@ -162,54 +232,192 @@ def probe_local_model_devices(binary, *, timeout_sec=5, runner=None, use_cache=T
 
 
 def required_local_model_vram_mib(model_size_bytes=0):
-    """估算将整个 GGUF 模型连同上下文缓存放入显存所需的最小空闲 MiB。"""
+    """估算将整个 GGUF 模型连同量化 KV 缓存放入显存所需的最小空闲 MiB。"""
     model_mib = math.ceil(max(0, int(model_size_bytes or 0)) / (1024 * 1024))
     return max(_MIN_GPU_FREE_MIB, model_mib + _VRAM_HEADROOM_MIB)
 
 
-def select_gpu_device(devices, model_size_bytes=0, *, env=None):
-    """从已探测设备中选择最适合全层卸载的 GPU；不满足条件时返回 None（走纯 CPU）。"""
-    environ = os.environ if env is None else env
-    forced_ngl = str(environ.get("LONGYU_LLAMA_NGL", "")).strip()
-    if forced_ngl == "0":
+def _estimate_partial_ngl(usable_mib, model_mib):
+    """当显存不足以全层卸载时，按空闲显存估算安全可卸载层数；收益太低时返回 0。"""
+    if model_mib <= 0 or usable_mib < _MIN_PARTIAL_GPU_FREE_MIB:
+        return 0
+    available_for_weights = usable_mib - _VRAM_HEADROOM_MIB
+    if available_for_weights < 512:
+        return 0
+    est_total_layers = 36 if model_mib >= 6000 else 32
+    ratio = min(1.0, available_for_weights / model_mib)
+    ngl = int(est_total_layers * ratio * 0.88)
+    if ngl < 4:
+        return 0
+    return min(est_total_layers - 2, ngl)
+
+
+def _normalize_device(dev):
+    item = dict(dev)
+    backend = item.get("backend") or _backend_name(item.get("id", ""))
+    group = item.get("backendGroup") or _backend_group(backend)
+    item["backend"] = backend
+    item["backendGroup"] = group
+    item["backendLabel"] = item.get("backendLabel") or _backend_label(group)
+    item["deviceKey"] = item.get("deviceKey") or f"{group}::{item.get('id', '')}"
+    return item
+
+
+def _evaluate_gpu_candidate(dev, model_mib, required_full, *, forced_ngl=None, allow_forced_fallback=False):
+    if dev.get("isSoftware"):
         return None
-    forced_device = str(environ.get("LONGYU_LLAMA_DEVICE", "")).strip()
-    if forced_device:
-        lowered = forced_device.lower()
-        if lowered in ("cpu", "none", "off", "0"):
+    total_mib = int(dev.get("totalMiB") or 0)
+    free_mib = dev.get("freeMiB")
+    if free_mib is not None:
+        usable = int(free_mib)
+        full_ok = usable >= required_full
+    else:
+        usable = total_mib
+        full_ok = total_mib >= required_full + _UNKNOWN_FREE_EXTRA_MIB
+
+    if forced_ngl is not None:
+        if usable < _MIN_GPU_FREE_MIB and not allow_forced_fallback:
             return None
-        for dev in devices or ():
-            if str(dev.get("id", "")).lower() == lowered:
-                return dict(dev)
-        return None
+        ngl = forced_ngl
+        offload_mode = "partial" if ngl < 99 else "full"
+        offload_tier = 1 if offload_mode == "full" else 0
+    elif full_ok:
+        ngl = 99
+        offload_mode = "full"
+        offload_tier = 1
+    else:
+        effective_usable = usable if free_mib is not None else max(0, total_mib - _UNKNOWN_FREE_EXTRA_MIB)
+        ngl = _estimate_partial_ngl(effective_usable, model_mib)
+        if ngl <= 0:
+            if not allow_forced_fallback:
+                return None
+            ngl = 99 if total_mib >= required_full else max(4, int(usable / max(1, model_mib) * 24)) if usable >= _MIN_GPU_FREE_MIB else 99
+            offload_mode = "partial" if ngl < 99 else "full"
+            offload_tier = 0
+        else:
+            offload_mode = "partial"
+            offload_tier = 0
+
+    chosen = _normalize_device(dev)
+    chosen["ngl"] = ngl
+    chosen["offloadMode"] = offload_mode
+    gpu_tier = 2 if chosen.get("isDiscrete") else (0 if chosen.get("isIntegrated") else 1)
+    b_prio = _backend_priority(chosen.get("backendGroup"))
+    return ((gpu_tier, b_prio, offload_tier, usable, total_mib), chosen)
+
+
+def _match_requested_device(dev, target_lower):
+    norm = _normalize_device(dev)
+    key = norm["deviceKey"].lower()
+    dev_id = str(norm.get("id", "")).lower()
+    group = norm["backendGroup"].lower()
+    backend = str(norm.get("backend", "")).lower()
+    if target_lower in (key, dev_id):
+        return 2
+    if target_lower in ("cuda", "rocm", "hip", "vulkan", "sycl", "metal"):
+        wanted_group = _backend_group(target_lower)
+        if group == wanted_group or backend == target_lower:
+            return 1
+    return 0
+
+
+def select_gpu_fallback_chain(devices, model_size_bytes=0, *, compute_device="auto", env=None):
+    """按 CUDA/ROCm > Vulkan 优先级与用户自选设备返回有序 GPU 尝试链；纯 CPU 返回空列表。"""
+    environ = os.environ if env is None else env
+    forced_ngl_raw = str(environ.get("LONGYU_LLAMA_NGL", "")).strip()
+    if forced_ngl_raw == "0":
+        return []
+    forced_ngl = int(forced_ngl_raw) if forced_ngl_raw.isdigit() and int(forced_ngl_raw) > 0 else None
+    env_device = str(environ.get("LONGYU_LLAMA_DEVICE", "")).strip()
+    requested = env_device or str(compute_device or "auto").strip()
+    lowered = requested.lower()
+    if lowered in ("cpu", "none", "off", "0"):
+        return []
     if not devices:
-        return None
-    required = required_local_model_vram_mib(model_size_bytes)
-    candidates = []
+        return []
+
+    model_mib = math.ceil(max(0, int(model_size_bytes or 0)) / (1024 * 1024))
+    required_full = required_local_model_vram_mib(model_size_bytes)
+
+    auto_scored = []
+    for idx, dev in enumerate(devices):
+        evaluated = _evaluate_gpu_candidate(dev, model_mib, required_full, forced_ngl=forced_ngl)
+        if evaluated is not None:
+            score, chosen = evaluated
+            auto_scored.append(((*score, -idx), chosen))
+    auto_scored.sort(key=lambda item: item[0], reverse=True)
+    auto_chain = [item[1] for item in auto_scored]
+
+    if not lowered or lowered == "auto":
+        return auto_chain
+
+    # 明确指定设备或后端时，将匹配项置顶；若环境变量指定了不存在的设备 ID 则严格返回空列表。
+    exact_hits = []
+    group_hits = []
     for idx, dev in enumerate(devices):
         if dev.get("isSoftware"):
             continue
-        total_mib = int(dev.get("totalMiB") or 0)
-        free_mib = dev.get("freeMiB")
-        if free_mib is not None:
-            if int(free_mib) < required:
-                continue
-            usable = int(free_mib)
-        else:
-            if total_mib < required + _UNKNOWN_FREE_EXTRA_MIB:
-                continue
-            usable = total_mib
-        tier = 2 if dev.get("isDiscrete") else (0 if dev.get("isIntegrated") else 1)
-        candidates.append(((tier, usable, total_mib, -idx), dev))
-    if not candidates:
-        return None
-    candidates.sort(key=lambda item: item[0], reverse=True)
-    return dict(candidates[0][1])
+        match_kind = _match_requested_device(dev, lowered)
+        if not match_kind:
+            continue
+        evaluated = _evaluate_gpu_candidate(
+            dev, model_mib, required_full,
+            forced_ngl=forced_ngl,
+            allow_forced_fallback=(match_kind == 2),
+        )
+        if evaluated is not None:
+            score, chosen = evaluated
+            (exact_hits if match_kind == 2 else group_hits).append(((*score, -idx), chosen))
+
+    primary_hits = exact_hits or group_hits
+    if not primary_hits:
+        return [] if env_device else auto_chain
+
+    primary_hits.sort(key=lambda item: item[0], reverse=True)
+    chain_list = []
+    seen = set()
+    for _score, dev in primary_hits:
+        key = dev["deviceKey"].lower()
+        if key not in seen:
+            seen.add(key)
+            chain_list.append(dev)
+    for dev in auto_chain:
+        key = dev["deviceKey"].lower()
+        if key not in seen:
+            seen.add(key)
+            chain_list.append(dev)
+    return chain_list
+
+
+def select_gpu_device(devices, model_size_bytes=0, *, compute_device="auto", env=None):
+    """选择首选 GPU（自动优先 CUDA/ROCm，检测不到自动退回 Vulkan；全不可用返回 None 走纯 CPU）。"""
+    chain_list = select_gpu_fallback_chain(devices, model_size_bytes, compute_device=compute_device, env=env)
+    return dict(chain_list[0]) if chain_list else None
+
+
+def format_device_option(device, model_size_bytes=0):
+    """格式化设置界面计算设备下拉项文案。"""
+    norm = _normalize_device(device)
+    model_mib = math.ceil(max(0, int(model_size_bytes or 0)) / (1024 * 1024))
+    required_full = required_local_model_vram_mib(model_size_bytes)
+    evaluated = _evaluate_gpu_candidate(norm, model_mib, required_full)
+    mem_mib = norm.get("freeMiB") if norm.get("freeMiB") is not None else norm.get("totalMiB")
+    mem_part = f"空闲 {mem_mib / 1024:.1f} GB" if norm.get("freeMiB") is not None else f"显存 {mem_mib / 1024:.1f} GB"
+    if evaluated is not None:
+        offload = evaluated[1]
+        mode_part = f"部分 {offload['ngl']} 层" if offload["offloadMode"] == "partial" else "全层"
+    else:
+        mode_part = "显存偏小"
+    return f"{norm['backendLabel']} · {norm['name']}（{mode_part} · {mem_part}）"
 
 
 def _acceleration_label(selected_device):
     if selected_device:
-        return f"GPU ({selected_device['name']})"
+        norm = _normalize_device(selected_device)
+        tag = norm["backendLabel"]
+        if norm.get("offloadMode") == "partial":
+            return f"{tag} 部分加速 {norm.get('ngl', 0)} 层 ({norm['name']})"
+        return f"{tag} ({norm['name']})"
     return "纯 CPU"
 
 
@@ -223,19 +431,104 @@ def _model_file(path):
     return path.suffix.lower() == ".gguf" and not path.name.lower().startswith("mmproj") and path.is_file()
 
 
+def _is_valid_binary(path):
+    return path.is_file() and (path.suffix.lower() == ".exe" if _WINDOWS else os.access(path, os.X_OK))
+
+
+def discover_local_model_runtimes(base_dir=None, runtime_path=None):
+    """按优先级发现所有可用 llama-server 运行时（支持 runtime/cuda、runtime/rocm、runtime/vulkan 及主目录）。"""
+    root = _root(base_dir)
+    exe_name = "llama-server.exe" if _WINDOWS else "llama-server"
+    raw_candidates = [
+        runtime_path,
+        os.environ.get("LONGYU_LLAMA_SERVER"),
+        root / "runtime" / "cuda" / exe_name,
+        root / "runtime" / "rocm" / exe_name,
+        root / "runtime" / "hip" / exe_name,
+        root / "runtime" / exe_name,
+        root / "runtime" / "vulkan" / exe_name,
+    ]
+    raw_candidates.extend(map(shutil.which, ("llama-server.exe", "llama-server")))
+    found = []
+    seen = set()
+    for candidate in raw_candidates:
+        if not candidate or not isinstance(candidate, (str, os.PathLike)):
+            continue
+        path = root / os.fspath(candidate).strip('"')
+        with suppress_oserror():
+            if _is_valid_binary(path):
+                resolved = str(path.resolve())
+                key = resolved.lower() if _WINDOWS else resolved
+                if key not in seen:
+                    seen.add(key)
+                    found.append(resolved)
+    return found
+
+
+def _installed_backends_for_runtimes(runtimes):
+    backends = []
+    seen = set()
+    for bin_path in runtimes:
+        parent = Path(bin_path).parent
+        folder = parent.name.lower()
+        for hint, group in (("cuda", "cuda"), ("rocm", "rocm"), ("hip", "rocm"), ("vulkan", "vulkan")):
+            if folder == hint and group not in seen:
+                seen.add(group)
+                backends.append(group)
+        for pattern, group in (("ggml-cuda.*", "cuda"), ("ggml-hip.*", "rocm"),
+                               ("ggml-rocm.*", "rocm"), ("ggml-vulkan.*", "vulkan")):
+            with suppress_oserror():
+                if any(parent.glob(pattern)) and group not in seen:
+                    seen.add(group)
+                    backends.append(group)
+    return backends
+
+
+def probe_all_local_model_devices(runtimes, *, timeout_sec=15, use_cache=True, probe_fn=None):
+    """跨多个运行时目录聚合探测 CUDA / ROCm / Vulkan 可用设备，绑定各自 runtimePath 并按优先级排序。"""
+    probe = probe_fn or probe_local_model_devices
+    aggregated = []
+    seen = set()
+    for idx, bin_path in enumerate(runtimes or ()):
+        if probe_fn is not None:
+            raw_list = probe(bin_path)
+        else:
+            raw_list = probe(bin_path, timeout_sec=timeout_sec, use_cache=use_cache)
+        for dev in raw_list or ():
+            norm = _normalize_device(dev)
+            norm.setdefault("runtimePath", bin_path)
+            key = norm["deviceKey"].lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            aggregated.append((idx, norm))
+
+    def _sort_key(pair):
+        idx, d = pair
+        gpu_tier = 2 if d.get("isDiscrete") else (0 if d.get("isIntegrated") else 1)
+        b_prio = _backend_priority(d.get("backendGroup"))
+        usable = int(d.get("freeMiB") if d.get("freeMiB") is not None else (d.get("totalMiB") or 0))
+        return (not d.get("isSoftware", False), gpu_tier, b_prio, usable, -idx)
+
+    aggregated.sort(key=_sort_key, reverse=True)
+    return [d for _, d in aggregated]
+
+
 def detect_local_model_environment(base_dir=None, runtime_path=None, models_dir=None, *,
-                                   probe_devices=False, force_probe=False):
-    """检查磁盘和 PATH；当 probe_devices=True 时额外安全探测可用 GPU 加速设备。"""
+                                   probe_devices=False, force_probe=False, compute_device="auto"):
+    """检查磁盘和 PATH；当 probe_devices=True 时自动探测 CUDA / ROCm / Vulkan 全部可用计算设备。"""
     root = _root(base_dir)
     directory = root / (models_dir or "models")
-    binary = None
-    candidates = (runtime_path, os.environ.get("LONGYU_LLAMA_SERVER"), root / "runtime/llama-server.exe")
-    for candidate in chain(candidates, map(shutil.which, ("llama-server.exe", "llama-server"))):
-        if candidate and isinstance(candidate, (str, os.PathLike)):
-            path = root / os.fspath(candidate).strip('"')
-            if path.is_file() and (path.suffix.lower() == ".exe" if _WINDOWS else os.access(path, os.X_OK)):
-                binary = str(path.resolve())
-                break
+    runtime_root = root / "runtime"
+    runtimes = discover_local_model_runtimes(base_dir, runtime_path)
+    # 显式指定了 runtime_path 或环境变量时严格优先使用它；否则主运行时优先选用 runtime/llama-server.exe
+    explicit = bool(runtime_path or os.environ.get("LONGYU_LLAMA_SERVER"))
+    if explicit:
+        binary = runtimes[0] if runtimes else None
+    else:
+        default_main = str((runtime_root / ("llama-server.exe" if _WINDOWS else "llama-server")).resolve())
+        binary = next((r for r in runtimes if (r.lower() == default_main.lower() if _WINDOWS else r == default_main)),
+                      runtimes[0] if runtimes else None)
     models = []
     try:
         for path in directory.iterdir():
@@ -248,8 +541,9 @@ def detect_local_model_environment(base_dir=None, runtime_path=None, models_dir=
     except (FileNotFoundError, NotADirectoryError):
         pass
     except OSError:
-        return {"available": False, "runtimePath": binary, "modelsDir": str(directory), "models": [],
-                "defaultModelPath": None, "defaultModelName": None, "reason": "无法读取模型目录，请检查目录权限。"}
+        return {"available": False, "runtimePath": binary, "runtimeDir": str(runtime_root), "runtimes": runtimes,
+                "modelsDir": str(directory), "models": [], "defaultModelPath": None, "defaultModelName": None,
+                "reason": "无法读取模型目录，请检查目录权限。"}
     models.sort(key=lambda m: (not m["isFinetuned"], -_model_param_billions(m["name"]), m["name"].casefold(), m["name"]))
     missing = []
     if not binary:
@@ -257,16 +551,30 @@ def detect_local_model_environment(base_dir=None, runtime_path=None, models_dir=
     if not models:
         missing.append("未找到语言模型，请将 GGUF 文件放入 models 目录。")
     default = models[0] if models else {}
-    result = {"available": bool(binary and models), "runtimePath": binary, "modelsDir": str(directory),
-              "models": models, "defaultModelPath": default.get("path"), "defaultModelName": default.get("name"),
-              "reason": "".join(missing)}
+    installed_backends = _installed_backends_for_runtimes(runtimes)
+    result = {
+        "available": bool(binary and models),
+        "runtimePath": binary,
+        "runtimeDir": str(runtime_root),
+        "runtimes": runtimes,
+        "installedBackends": installed_backends,
+        "modelsDir": str(directory),
+        "models": models,
+        "defaultModelPath": default.get("path"),
+        "defaultModelName": default.get("name"),
+        "computeDevice": compute_device or "auto",
+        "reason": "".join(missing),
+    }
     if probe_devices:
-        devices = probe_local_model_devices(binary, use_cache=not force_probe) if binary else []
-        selected = select_gpu_device(devices, default.get("sizeBytes", 0)) if binary else None
+        devices = probe_all_local_model_devices(runtimes, use_cache=not force_probe) if runtimes else []
+        selected = select_gpu_device(devices, default.get("sizeBytes", 0), compute_device=compute_device) if runtimes else None
         result["gpuDevices"] = devices
         result["selectedDevice"] = selected
+        result["systemDrivers"] = detect_system_gpu_drivers()
         result["acceleration"] = "gpu" if selected else "cpu"
-        result["accelerationLabel"] = _acceleration_label(selected) if binary else ""
+        result["backend"] = selected["backendGroup"] if selected else "cpu"
+        result["backendLabel"] = selected["backendLabel"] if selected else "CPU"
+        result["accelerationLabel"] = _acceleration_label(selected) if runtimes else ""
     return result
 
 
@@ -308,14 +616,47 @@ class LocalLlamaRuntime:
         self._state = threading.Lock()
         self._shutdown = threading.Event()
         self._child = self._loaded = self._url = self._active_device = None
-        self._gpu_failed = set()
+        self._failed_devices = set()
+        self._last_stats = {}
+        self._last_activity = 0.0
+
+    @property
+    def is_loaded(self):
+        return self._child is not None and self._child.poll() is None and self._loaded is not None
+
+    @property
+    def last_activity(self):
+        return self._last_activity
+
+    @property
+    def last_stats(self):
+        return dict(self._last_stats)
 
     @property
     def active_acceleration(self):
         dev = self._active_device
         if dev:
-            return {"mode": "gpu", "device": dev["id"], "deviceName": dev["name"], "backend": dev.get("backend", "gpu")}
-        return {"mode": "cpu", "device": None, "deviceName": "CPU", "backend": "cpu"}
+            norm = _normalize_device(dev)
+            return {
+                "mode": "gpu",
+                "device": norm["id"],
+                "deviceKey": norm["deviceKey"],
+                "deviceName": norm["name"],
+                "backend": norm["backendGroup"],
+                "backendLabel": norm["backendLabel"],
+                "offloadMode": norm.get("offloadMode", "full"),
+                "gpuLayers": int(norm.get("ngl", 99)),
+            }
+        return {
+            "mode": "cpu",
+            "device": None,
+            "deviceKey": "cpu",
+            "deviceName": "CPU",
+            "backend": "cpu",
+            "backendLabel": "CPU",
+            "offloadMode": "cpu",
+            "gpuLayers": 0,
+        }
 
     def _clear(self):
         if self._child is not None:
@@ -331,7 +672,7 @@ class LocalLlamaRuntime:
         with self._use:
             if generation is self._shutdown:
                 self._clear()
-                self._gpu_failed.clear()
+                self._failed_devices.clear()
                 with self._state:
                     self._shutdown = threading.Event()
 
@@ -352,35 +693,65 @@ class LocalLlamaRuntime:
 
         return _await_io(probe, deadline, event, _TIMEOUT, guard.stop)
 
-    def _select_device(self, binary, model, *, force_cpu=False):
-        if force_cpu or (binary, model) in self._gpu_failed:
-            return None
+    def _select_device_chain(self, runtimes, default_binary, model, *, compute_device="auto", force_cpu=False):
+        if force_cpu:
+            return []
         try:
             model_size = Path(model).stat().st_size
         except OSError:
             model_size = 0
         try:
-            devices = (self._probe or probe_local_model_devices)(binary)
+            probe_targets = runtimes or ([default_binary] if default_binary else [])
+            devices = probe_all_local_model_devices(probe_targets, probe_fn=self._probe)
         except Exception:
             devices = []
-        return select_gpu_device(devices, model_size)
+        chain_list = select_gpu_fallback_chain(devices, model_size, compute_device=compute_device)
+        filtered = []
+        for dev in chain_list:
+            dev_bin = dev.get("runtimePath") or default_binary
+            if (dev_bin, model, dev["id"]) in self._failed_devices:
+                continue
+            item = dict(dev)
+            item["runtimePath"] = dev_bin
+            filtered.append(item)
+        return filtered
 
-    def _start(self, binary, model, deadline, event, *, force_cpu=False):
-        if not force_cpu and self._loaded == (binary, model) and self._child is not None and self._child.poll() is None:
+    def _start(self, default_binary, runtimes, model, deadline, event, *, compute_device="auto", force_cpu=False):
+        gpu_chain = self._select_device_chain(
+            runtimes, default_binary, model, compute_device=compute_device, force_cpu=force_cpu
+        )
+        desired_binary = gpu_chain[0]["runtimePath"] if gpu_chain else default_binary
+        desired_dev_key = gpu_chain[0]["deviceKey"] if gpu_chain else "cpu"
+        if (not force_cpu and self._loaded == (desired_binary, model, desired_dev_key)
+                and self._child is not None and self._child.poll() is None):
             return
         self._clear()
         threads = max(1, min(8, os.process_cpu_count() or 1))
-        gpu_device = self._select_device(binary, model, force_cpu=force_cpu)
-        plans = [(gpu_device, True), (None, True), (None, False)] if gpu_device else [(None, True), (None, False)]
-        for target_device, budget in plans:
+        plans = []
+        for dev in gpu_chain:
+            dev_bin = dev.get("runtimePath") or default_binary
+            plans.append((dev_bin, dev, True, True))
+            plans.append((dev_bin, dev, False, True))
+        plans.append((default_binary, None, True, True))
+        plans.append((default_binary, None, False, False))
+
+        failed_in_attempt = set()
+        for idx, (target_binary, target_device, fast_flags, budget) in enumerate(plans):
+            if target_device is not None:
+                dev_sig = (target_binary, model, target_device["id"])
+                if dev_sig in failed_in_attempt:
+                    continue
             _remaining(deadline, event)
             port = _port()
-            args = [binary, "-m", model, "--host", "127.0.0.1", "--port", str(port)]
+            args = [target_binary, "-m", model, "--host", "127.0.0.1", "--port", str(port)]
             if target_device is not None:
-                args.extend(("--device", target_device["id"], "-ngl", "99"))
+                ngl = int(target_device.get("ngl", 99))
+                args.extend(("--device", target_device["id"], "-ngl", str(ngl)))
             else:
                 args.extend(("-ngl", "0"))
             args.extend(("-c", "4096", "-t", str(threads)))
+            if fast_flags:
+                args.extend(("-np", "1", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0"))
             if budget:
                 args.extend(("--reasoning-budget", "0"))
             launched = time.monotonic()
@@ -390,28 +761,40 @@ class LocalLlamaRuntime:
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 atexit.register(self.stop)
             except (OSError, ValueError, subprocess.SubprocessError):
+                if target_device is not None:
+                    self._failed_devices.add((target_binary, model, target_device["id"]))
+                    failed_in_attempt.add((target_binary, model, target_device["id"]))
+                    continue
                 raise ProviderError("upstream", "无法启动 llama-server，请检查离线模型运行时及其配套文件。") from None
             self._url = f"http://127.0.0.1:{port}"
             try:
                 while (code := self._child.poll()) is None:
                     if self._healthy(deadline, event) and self._child.poll() is None:
-                        self._loaded = (binary, model)
+                        dev_key = target_device["deviceKey"] if target_device is not None else "cpu"
+                        self._loaded = (target_binary, model, dev_key)
                         self._active_device = target_device
+                        self._last_activity = time.monotonic()
                         return
                     time.sleep(min(.05, _remaining(deadline, event)))
+                elapsed = time.monotonic() - launched
                 if target_device is not None:
-                    # GPU 驱动或显存异常导致加载失败时，自动降级为纯 CPU 重试。
-                    self._gpu_failed.add((binary, model))
+                    # 若仅带高级优化参数时瞬间退出（老版本或驱动不支持），先退回同设备基础参数重试一次。
+                    if fast_flags and elapsed <= 5:
+                        continue
+                    # 当前后端设备加载失败（例如 CUDA/ROCm 异常），拉黑该设备并自动退回链中下一设备（Vulkan → CPU）。
+                    self._failed_devices.add((target_binary, model, target_device["id"]))
+                    failed_in_attempt.add((target_binary, model, target_device["id"]))
                     continue
-                if not budget or time.monotonic() - launched > 5:
+                if idx + 1 >= len(plans) or elapsed > 5:
                     raise ProviderError("upstream", f"llama-server 加载失败，退出码为 {code}。")
-                # 老版本遇到未知命令行选项会立即退出。仅对此情况去掉推理预算重试一次。
+                # 老版本遇到未知命令行选项会立即退出。降级去掉新增优化选项重试一次。
             finally:
                 if self._loaded is None:
                     self._clear()
 
     def complete(self, messages, *, model_path=None, timeout_sec=120, cancel_event=None,
-                 base_dir=None, runtime_path=None, models_dir=None):
+                 base_dir=None, runtime_path=None, models_dir=None, compute_device="auto",
+                 on_stream=None, temperature=None, seed=None, presence_penalty=None, max_tokens=1024):
         _timeout(timeout_sec)
         deadline = time.monotonic() + timeout_sec
         with self._state:
@@ -433,22 +816,65 @@ class LocalLlamaRuntime:
             if not _model_file(model):
                 raise ProviderError("config", "选定的 GGUF 语言模型不存在或是视觉投影文件。")
             resolved_model = str(model.resolve())
-            body = {"model": model.name, "messages": messages, "temperature": 0.25, "max_tokens": 1024,
-                    "chat_template_kwargs": {"enable_thinking": False}}
-            self._start(env["runtimePath"], resolved_model, deadline, event)
-            try:
-                reply = _chat_completion(self._url + "/v1/chat/completions", body, _remaining(deadline, event),
-                                         deadline, event, opener_fn=self._open, local_only=True)
-            except ProviderError:
-                if (self._active_device is not None and self._child is not None and self._child.poll() is not None
-                        and not event.is_set() and deadline - time.monotonic() > 0):
-                    # GPU 推理期间若进程异常退出，自动回退至纯 CPU 并重试当前请求一次。
-                    self._gpu_failed.add((env["runtimePath"], resolved_model))
-                    self._start(env["runtimePath"], resolved_model, deadline, event, force_cpu=True)
-                    reply = _chat_completion(self._url + "/v1/chat/completions", body, _remaining(deadline, event),
-                                             deadline, event, opener_fn=self._open, local_only=True)
-                else:
-                    raise
+            runtimes = env.get("runtimes") or [env["runtimePath"]]
+            temp = 0.25 if temperature is None else float(temperature)
+            body = {
+                "model": model.name,
+                "messages": messages,
+                "temperature": temp,
+                "top_k": 40,
+                "top_p": 0.9,
+                "min_p": 0.05,
+                "max_tokens": max(64, int(max_tokens or 1024)),
+                "cache_prompt": True,
+                "chat_template_kwargs": {"enable_thinking": False},
+            }
+            if seed is not None:
+                body["seed"] = int(seed)
+            if presence_penalty is not None:
+                body["presence_penalty"] = float(presence_penalty)
+            if on_stream is not None:
+                body["stream"] = True
+
+            def make_stream_cb():
+                if on_stream is None:
+                    return None
+                raw_parts = []
+                state = {"last_emit": 0.0, "last_sent": ""}
+
+                def _handle(piece):
+                    raw_parts.append(piece)
+                    joined = "".join(raw_parts)
+                    visible = strip_thinking(joined) if "<" in joined else joined.lstrip()
+                    now = time.monotonic()
+                    if visible and visible != state["last_sent"] and (now - state["last_emit"] >= 0.035 or not state["last_sent"]):
+                        state["last_emit"] = now
+                        state["last_sent"] = visible
+                        on_stream(visible)
+
+                return _handle
+
+            self._start(env["runtimePath"], runtimes, resolved_model, deadline, event, compute_device=compute_device)
+            self._last_stats = {}
+            while True:
+                try:
+                    reply, stats = _chat_completion_stream(
+                        self._url + "/v1/chat/completions", body, _remaining(deadline, event),
+                        deadline, event, opener_fn=self._open, local_only=True, on_chunk=make_stream_cb(),
+                    )
+                    break
+                except ProviderError:
+                    if (self._active_device is not None and self._child is not None and self._child.poll() is not None
+                            and not event.is_set() and deadline - time.monotonic() > 0):
+                        # GPU 推理期间进程崩溃：拉黑当前后端设备，优先自动退回 Vulkan 重试，最终退回纯 CPU。
+                        bad_bin = self._loaded[0] if self._loaded else env["runtimePath"]
+                        self._failed_devices.add((bad_bin, resolved_model, self._active_device["id"]))
+                        self._start(env["runtimePath"], runtimes, resolved_model, deadline, event,
+                                    compute_device=compute_device)
+                    else:
+                        raise
+            self._last_stats = stats
+            self._last_activity = time.monotonic()
             return reply, model.name
         finally:
             self._use.release()
@@ -462,13 +888,25 @@ def get_local_model_runtime():
     return _RUNTIME
 
 
+_ACADEMIC_PSEUDO_CONDITION_RE = re.compile(
+    r"^(?:若仅就|如果仅就|若从|如果从|若以|如果以|如果结合|若结合|若单看|如果单看|若单凭|如果单凭)|"
+    r"仅就.{0,24}(?:而言|而论|来说)|尚不足以|不宜据此|个人主观|讨论范围|评价标准|单次(?:样本|体验|陈述|观察)|因果关系|过度外推"
+)
+
+
 def build_local_model_messages(text, local_draft, custom_rules=None):
     """用已解析方向和风格的本地译稿构造小模型提示词。"""
-    messages = translation_messages(text, local_draft, custom_rules, compact=True)
-    if local_draft["direction"] == "to_plain":
+    effective = local_draft
+    # 龙转人自动风格模式下统一还原完整自然直白人话，避免 >=260 字被误切为电报体(tldr)或锐评(sharp)
+    if local_draft.get("direction") == "to_plain" and local_draft.get("requestedStyle") == "auto":
+        effective = dict(local_draft, style="plain")
+    messages = translation_messages(text, effective, custom_rules, compact=True)
+    if effective["direction"] == "to_plain":
         conditions = "\n".join(
-            point for point in local_draft["keyPoints"]
-            if point.startswith(("如果", "若", "除非", "只有", "仅当")) and point in local_draft["originalText"]
+            point for point in effective["keyPoints"]
+            if point.startswith(("如果", "若", "除非", "只有", "仅当"))
+            and point in effective["originalText"]
+            and not _ACADEMIC_PSEUDO_CONDITION_RE.search(point)
         )
         if 0 < len(conditions) <= 400:
             messages[1]["content"] = (
@@ -477,9 +915,19 @@ def build_local_model_messages(text, local_draft, custom_rules=None):
     return messages
 
 
+def _recommended_max_tokens(text, direction, aggressiveness):
+    if len(text or "") >= 500:
+        return 1024
+    if direction == "to_dragon":
+        return {"gentle": 512, "standard": 768, "ruthless": 1024}.get(aggressiveness, 768)
+    return {"gentle": 640, "standard": 512, "ruthless": 384}.get(aggressiveness, 512)
+
+
 def translate_with_local_model(text, *, style="plain", aggressiveness="standard", direction="to_plain",
                                custom_rules=None, model_path=None, timeout_sec=120, fallback_result=None,
-                               cancel_event=None, runtime=None, base_dir=None, runtime_path=None, models_dir=None):
+                               cancel_event=None, runtime=None, base_dir=None, runtime_path=None, models_dir=None,
+                               compute_device="auto", on_stream=None, temperature=None, seed=None,
+                               presence_penalty=None, max_tokens=None):
     started = time.monotonic()
     _check_cancel(cancel_event)
     _check_selection(style, direction)
@@ -487,8 +935,16 @@ def translate_with_local_model(text, *, style="plain", aggressiveness="standard"
     local = translation_draft(text, style, aggressiveness, custom_rules, direction, fallback_result)
     messages = build_local_model_messages(text, local, custom_rules)
     host = runtime if runtime is not None else get_local_model_runtime()
-    raw, model = host.complete(messages, model_path=model_path, timeout_sec=timeout_sec, cancel_event=cancel_event,
-                               base_dir=base_dir, runtime_path=runtime_path, models_dir=models_dir)
+    resolved_max_tokens = (
+        int(max_tokens) if max_tokens is not None
+        else _recommended_max_tokens(text, local["direction"], local["aggressiveness"])
+    )
+    raw, model = host.complete(
+        messages, model_path=model_path, timeout_sec=timeout_sec, cancel_event=cancel_event,
+        base_dir=base_dir, runtime_path=runtime_path, models_dir=models_dir, compute_device=compute_device,
+        on_stream=on_stream, temperature=temperature, seed=seed,
+        presence_penalty=presence_penalty, max_tokens=resolved_max_tokens,
+    )
     _check_cancel(cancel_event)
     try:
         result = parse_ai_translation_response(raw, text, style, "local_model", local, direction,
@@ -499,9 +955,21 @@ def translate_with_local_model(text, *, style="plain", aggressiveness="standard"
     accel = getattr(host, "active_acceleration", None)
     if isinstance(accel, dict):
         meta["acceleration"] = accel.get("mode", "cpu")
+        if accel.get("backend"):
+            meta["backend"] = accel["backend"]
+        if accel.get("backendLabel"):
+            meta["backendLabel"] = accel["backendLabel"]
         if accel.get("device"):
             meta["device"] = accel["device"]
+            meta["deviceKey"] = accel.get("deviceKey", "")
             meta["deviceName"] = accel.get("deviceName", "")
+        if accel.get("offloadMode"):
+            meta["offloadMode"] = accel["offloadMode"]
+        if accel.get("gpuLayers"):
+            meta["gpuLayers"] = accel["gpuLayers"]
+    stats = getattr(host, "last_stats", None)
+    if isinstance(stats, dict) and stats:
+        meta.update(stats)
     result["meta"] = meta
     _check_cancel(cancel_event)
     return result

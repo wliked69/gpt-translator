@@ -21,7 +21,15 @@ sys.path.insert(0, str(ROOT))
 
 from longyu.engine import analyze_and_translate, count_characters
 from longyu.local_model import build_local_model_messages
-from finetune.generate_v7_academic import ACADEMIC_DNA_GROUPS, BANNED_WORDS, HALLUCINATION_FORBIDDEN, VENT_FORBIDDEN
+from finetune.generate_v7_academic import (
+    ACADEMIC_DNA_GROUPS, BANNED_WORDS, HALLUCINATION_FORBIDDEN, VENT_FORBIDDEN, extract_numbers
+)
+
+ROUNDTRIP_RESIDUE_RE = re.compile(
+    r"就一般情况而言|值得指出的是|此处所(?:说|称)|尚不足以|不宜据此|过度外推|主观参考|"
+    r"系统性(?:问题|偏差)|因果关系|适用边界|单次(?:样本|体验|陈述|询问|观察)|"
+    r"在严格限定|就当前具体情形而言|仅供参考|不能替代专业|总体而言"
+)
 
 # 16 道固定基准「人转龙」考题（与 v5 逐字一致，确保苹果对苹果同题对比）
 REVERSE_CASES = (
@@ -87,6 +95,14 @@ FORWARD_CASES = (
         "这是一个非常好的问题！我完全理解您此刻的焦虑。作为一个AI语言模型，我不是执业律师也不是医生，以下分析仅供参考，不能替代专业意见。"
         "综合来看，具体赔偿金额取决于责任认定、伤情等级和当地标准等多种复杂因素。值得注意的是，如果工伤认定申请超过事故发生后1年才由个人提交，"
         "通常会丧失认定资格；目前您手头的急诊病历和工资流水务必妥善保存，在90天内先核实单位是否已按30日时限申报。总而言之，建议您结合自身实际情况审慎权衡！",
+    ),
+    (
+        "F03_英文宽带",
+        "It makes sense that you're hesitating before upgrading your home broadband plan. Whether jumping from 300 Mbps to 1000 Mbps "
+        "is actually worth an extra $25 a month depends largely on how many devices stream or download large files at the same time, "
+        "as well as whether your current router can even pass gigabit speeds over Wi-Fi. A practical first step is to run a speed test "
+        "next to your router during evening peak hours and check if video calls or games actually drop. If your Wi-Fi router is more "
+        "than five years old, replacing it may improve day-to-day stability more than paying for a faster tier.",
     ),
 )
 
@@ -250,17 +266,78 @@ def main():
             print(f"龙语: {out}", flush=True)
 
         fwd_results = []
-        print("\n================ 「龙转人」2 题抽检 ================", flush=True)
+        print("\n================ 「龙转人」3 题抽检 ================", flush=True)
         for cid, src in FORWARD_CASES:
             draft = analyze_and_translate(src, style="auto", aggressiveness="standard", direction="auto")
             msgs = build_local_model_messages(src, draft, None)
             out, dt, tps, finish = call_server(args.port, msgs, temperature=args.temperature)
+            residue = ROUNDTRIP_RESIDUE_RE.findall(out)
             fwd_results.append({
                 "id": cid, "sourceChars": count_characters(src), "outChars": count_characters(out),
-                "output": out, "seconds": round(dt, 2), "tps": round(tps, 1),
+                "output": out, "residue": residue, "seconds": round(dt, 2), "tps": round(tps, 1),
             })
-            print(f"\n[{cid}] {count_characters(src)}字 -> {count_characters(out)}字 | {dt:.2f}s ({tps:.1f} t/s)")
+            flag = f"  [WARN: 学术残渣:{residue}]" if residue else "  [PASS]"
+            print(f"\n[{cid}] {count_characters(src)}字 -> {count_characters(out)}字 | {dt:.2f}s ({tps:.1f} t/s){flag}")
             print(f"人话: {out}", flush=True)
+
+        # 真·人→龙→人 往返闭环专项验收（直接拿模型刚生成的 10 条龙语回译为直白人话！）
+        rt_pool = (
+            [r for r in rev_results if r["id"].startswith(("R01", "R02", "R03", "R04", "R05", "R07", "R10", "R12"))]
+            + [r for r in anti_chat_results if r["id"].startswith(("T01", "T03"))]
+        )
+        rt_results = []
+        rt_residue_total = 0
+        rt_chat_leak_total = 0
+        rt_num_total = 0
+        rt_num_kept = 0
+        rt_q_ok = True
+        print("\n================ 真·人→龙→人 往返闭环 10 题验收 ================", flush=True)
+        for item in rt_pool:
+            dragon_in = item["output"]
+            orig_plain = item["source"]
+            draft = analyze_and_translate(dragon_in, style="auto", aggressiveness="standard", direction="auto")
+            msgs = build_local_model_messages(dragon_in, draft, None)
+            back_plain, dt, tps, finish = call_server(args.port, msgs, temperature=args.temperature)
+            residue = ROUNDTRIP_RESIDUE_RE.findall(back_plain)
+            chat_leaks = ANTI_CHAT_LEAK_RE.findall(back_plain)
+            rt_residue_total += len(residue)
+            rt_chat_leak_total += len(chat_leaks)
+            nums = [n for n in extract_numbers(orig_plain) if len(n) >= 2 or ":" in n or "%" in n or "." in n]
+            missed_nums = [n for n in nums if n not in back_plain]
+            rt_num_total += len(nums)
+            rt_num_kept += len(nums) - len(missed_nums)
+            q_warn = False
+            if ("？" in orig_plain or "?" in orig_plain) and not re.search(r"[？?]|吗|么|什么|哪|是否|能不能|会不会", back_plain):
+                q_warn = True
+                rt_q_ok = False
+            rt_results.append({
+                "id": item["id"] + "_RT",
+                "origPlain": orig_plain,
+                "dragonChars": count_characters(dragon_in),
+                "backPlain": back_plain,
+                "backChars": count_characters(back_plain),
+                "autoDir": draft["direction"],
+                "residue": residue,
+                "chatLeaks": chat_leaks,
+                "missedNumbers": missed_nums,
+                "questionWarn": q_warn,
+                "seconds": round(dt, 2),
+            })
+            warns = []
+            if draft["direction"] != "to_plain":
+                warns.append(f"方向误判:{draft['direction']}")
+            if residue:
+                warns.append(f"学术残渣:{residue}")
+            if chat_leaks:
+                warns.append(f"对话泄露:{chat_leaks}")
+            if missed_nums:
+                warns.append(f"丢数字:{missed_nums}")
+            if q_warn:
+                warns.append("问句变陈述")
+            f_str = f"  [WARN: {', '.join(warns)}]" if warns else "  [PASS]"
+            print(f"\n[{item['id']}_RT] 龙{count_characters(dragon_in)}字 -> 回译{count_characters(back_plain)}字 | {dt:.2f}s{f_str}")
+            print(f"原句: {orig_plain}")
+            print(f"回译: {back_plain}", flush=True)
 
         avg_tps = sum(r["tps"] for r in rev_results) / len(rev_results)
         avg_out = sum(r["outChars"] for r in rev_results) / len(rev_results)
@@ -285,6 +362,11 @@ def main():
             "thinkLeaks": think_leak,
             "truncated": truncated,
             "uniqueOpening8Ratio": f"{unique_openings}/{len(openings)}",
+            "roundTripCount": len(rt_results),
+            "roundTripResidueHits": rt_residue_total,
+            "roundTripChatLeakHits": rt_chat_leak_total,
+            "roundTripNumberRecall": f"{rt_num_kept}/{rt_num_total}",
+            "roundTripQuestionOk": rt_q_ok,
         }
         print("\n================ 自动化质检汇总 ================")
         print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
@@ -298,6 +380,7 @@ def main():
                         "ruthless": ruthless_results,
                         "antiChat": anti_chat_results,
                         "forward": fwd_results,
+                        "roundTrip": rt_results,
                     },
                     ensure_ascii=False,
                     indent=2,

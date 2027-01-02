@@ -659,7 +659,22 @@ class LocalModelDetectionTests(DirectoryCase):
 
         tight = [{"id": "Vulkan0", "backend": "vulkan", "name": "NVIDIA GeForce RTX 4060", "totalMiB": 8192,
                   "freeMiB": 2400, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
-        self.assertIsNone(select_gpu_device(tight, model_4b, env={}))
+        partial_4b = select_gpu_device(tight, model_4b, env={})
+        self.assertIsNotNone(partial_4b)
+        self.assertEqual(partial_4b["offloadMode"], "partial")
+        self.assertTrue(4 <= partial_4b["ngl"] < 32)
+
+        model_9b = 5681018528
+        gpu_6g = [{"id": "Vulkan0", "backend": "vulkan", "name": "NVIDIA GeForce RTX 4050 Laptop", "totalMiB": 6144,
+                   "freeMiB": 5100, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
+        partial_9b = select_gpu_device(gpu_6g, model_9b, env={})
+        self.assertIsNotNone(partial_9b)
+        self.assertEqual(partial_9b["offloadMode"], "partial")
+        self.assertTrue(16 <= partial_9b["ngl"] <= 30)
+
+        tiny = [{"id": "Vulkan0", "backend": "vulkan", "name": "NVIDIA GeForce GTX 1050", "totalMiB": 2048,
+                 "freeMiB": 900, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
+        self.assertIsNone(select_gpu_device(tiny, model_4b, env={}))
 
         software_only = [d for d in devices if d["isSoftware"]]
         self.assertIsNone(select_gpu_device(software_only, model_4b, env={}))
@@ -680,8 +695,42 @@ class LocalModelDetectionTests(DirectoryCase):
         with patch.object(local_model, "probe_local_model_devices", return_value=devices):
             info = detect_local_model_environment(self.directory, probe_devices=True)
         self.assertEqual(info["acceleration"], "gpu")
+        self.assertEqual(info["backend"], "vulkan")
         self.assertEqual(info["selectedDevice"]["id"], "Vulkan0")
-        self.assertEqual(info["accelerationLabel"], "GPU (AMD Radeon RX 9070 XT)")
+        self.assertEqual(info["accelerationLabel"], "Vulkan (AMD Radeon RX 9070 XT)")
+
+    def test_CUDA与ROCm优先于Vulkan且检测不到自动退回Vulkan与支持自选设备(self):
+        rocm_and_vulkan = parse_llama_devices(
+            "Available devices:\n"
+            "  Vulkan0: AMD Radeon RX 9070 XT (16304 MiB, 15419 MiB free)\n"
+            "  Vulkan1: AMD Radeon(TM) Graphics (32148 MiB, 30541 MiB free)\n"
+            "  ROCm0: AMD Radeon RX 9070 XT (16304 MiB, 15419 MiB free)\n"
+        )
+        model_9b = 5681018528
+        chain = local_model.select_gpu_fallback_chain(rocm_and_vulkan, model_9b, compute_device="auto", env={})
+        self.assertEqual([d["id"] for d in chain], ["ROCm0", "Vulkan0", "Vulkan1"])
+        self.assertEqual(select_gpu_device(rocm_and_vulkan, model_9b, env={})["backendGroup"], "rocm")
+
+        # 手动指定 Vulkan0（独显 Vulkan）或 Vulkan1（核显）或纯 CPU
+        picked_vk0 = select_gpu_device(rocm_and_vulkan, model_9b, compute_device="vulkan::Vulkan0", env={})
+        self.assertEqual((picked_vk0["id"], picked_vk0["backendGroup"]), ("Vulkan0", "vulkan"))
+        picked_vk1 = select_gpu_device(rocm_and_vulkan, model_9b, compute_device="vulkan::Vulkan1", env={})
+        self.assertEqual((picked_vk1["id"], picked_vk1["backendGroup"]), ("Vulkan1", "vulkan"))
+        self.assertIsNone(select_gpu_device(rocm_and_vulkan, model_9b, compute_device="cpu", env={}))
+
+        # 检测不到 ROCm/CUDA 时自动退回 Vulkan
+        vulkan_only = [d for d in rocm_and_vulkan if d["backendGroup"] == "vulkan"]
+        fallback = select_gpu_device(vulkan_only, model_9b, compute_device="auto", env={})
+        self.assertEqual((fallback["id"], fallback["backendGroup"]), ("Vulkan0", "vulkan"))
+
+        # NVIDIA CUDA 优先于 Vulkan
+        cuda_and_vulkan = parse_llama_devices(
+            "Available devices:\n"
+            "  Vulkan0: NVIDIA GeForce RTX 4090 (24564 MiB, 23000 MiB free)\n"
+            "  CUDA0: NVIDIA GeForce RTX 4090 (24564 MiB, 23000 MiB free)\n"
+        )
+        cuda_chain = local_model.select_gpu_fallback_chain(cuda_and_vulkan, model_9b, compute_device="auto", env={})
+        self.assertEqual([d["id"] for d in cuda_chain], ["CUDA0", "Vulkan0"])
 
 
 class LocalModelMessageTests(unittest.TestCase):
@@ -714,6 +763,21 @@ class LocalModelMessageTests(unittest.TestCase):
                         f"待核对的原文要点（条件连同结果保留）\n{condition}\n\n" + expected[1]["content"]
                     )
                 self.assertEqual(build_local_model_messages(condition, draft), expected)
+
+    def test_长段学术龙语龙转人走直白人话且过滤假条件句(self):
+        source = (
+            "若仅就本次进食体验而论，我认为这碗面太咸了，根本没法吃。"
+            "值得指出的是，单凭个人主观感受尚不足以证明制作过程存在普遍问题，一方面其他人可能可以接受，另一方面也不宜据此作出过度外推。"
+            "如果烧到39度半或者抽搐立刻去急诊。"
+            + "此外，目前并没有充足的证据表明该情况具有持续性，上述判断仅作为主观参考。" * 5
+        )
+        draft = analyze_and_translate(source, style="auto", direction="auto")
+        msgs = build_local_model_messages(source, draft)
+        self.assertIn("直白人话", msgs[0]["content"])
+        self.assertNotIn("极简要点", msgs[0]["content"])
+        self.assertNotIn("锐评嘴替", msgs[0]["content"])
+        self.assertIn("如果烧到39度半或者抽搐立刻去急诊", msgs[1]["content"])
+        self.assertNotIn("待核对的原文要点（条件连同结果保留）\n若仅就本次进食体验而论", msgs[1]["content"])
 
 
 class LocalModelTests(DirectoryCase):
@@ -774,14 +838,14 @@ class LocalModelTests(DirectoryCase):
                                      "-ngl", "0", "-c"])
         self.assertEqual(args[10:12], ["4096", "-t"])
         self.assertGreaterEqual(int(args[12]), 1)
-        self.assertEqual(args[13:], ["--reasoning-budget", "0"])
+        self.assertEqual(args[13:], ["-np", "1", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0", "--reasoning-budget", "0"])
         self.assertEqual((kw["creationflags"], kw["shell"]), (NO_WINDOW, False))
         requests = [c.args[0] for c in self.http.call_args_list]
         self.assertEqual([r.full_url for r in requests], [f"http://127.0.0.1:{port}" + path for path in
                          ("/health", "/v1/chat/completions", "/v1/chat/completions")])
         data = json.loads(requests[-1].data)
-        self.assertEqual((data["max_tokens"], data["temperature"], data["chat_template_kwargs"]),
-                         (1024, .25, {"enable_thinking": False}))
+        self.assertEqual((data["max_tokens"], data["temperature"], data["cache_prompt"], data["chat_template_kwargs"]),
+                         (768, .25, True, {"enable_thinking": False}))
         self.assertEqual(data["model"], "Longyu-2B.gguf")
         self.assertIn("纯文本", data["messages"][0]["content"])
         self.assertIn("职场高情商", data["messages"][0]["content"])
@@ -1024,12 +1088,38 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         self.spawn.side_effect = gpu_fail
         with patch.object(local_model, "get_local_model_runtime", return_value=host):
             fallback = self.translate()
-        self.assertEqual(self.spawn.call_count, 2)
+        self.assertEqual(self.spawn.call_count, 3)
         self.assertEqual(fallback["meta"]["acceleration"], "cpu")
         self.assertNotIn("device", fallback["meta"])
         last_args = self.spawn.call_args.args[0]
         self.assertNotIn("--device", last_args)
         self.assertEqual(last_args[last_args.index("-ngl") + 1], "0")
+
+    def test_SSE流式吐字与速度和重译采样参数透传(self):
+        chunks = [
+            'data: {"choices":[{"delta":{"content":"<think>内"}}]}\n\n'.encode("utf-8"),
+            'data: {"choices":[{"delta":{"content":"部</think>就一般情况而言，"}}]}\n\n'.encode("utf-8"),
+            'data: {"choices":[{"delta":{"content":"周五交稿。"},"finish_reason":"stop"}],"timings":{"predicted_per_second":64.5,"predicted_n":12}}\n\n'.encode("utf-8"),
+            b'data: [DONE]\n\n',
+        ]
+        sse_reply = io.BytesIO(b"".join(chunks))
+        sse_reply.status = 200
+        sse_reply.headers = {"Content-Type": "text/event-stream"}
+        self.http.side_effect = lambda req, timeout: self.exchange(req, timeout) if req.get_method() == "GET" else sse_reply
+        partials = []
+        draft = self.translate(local_model_options={
+            "on_stream": partials.append,
+            "temperature": 0.68,
+            "presence_penalty": 0.25,
+            "seed": 12345,
+        })
+        self.assertEqual(draft["translatedText"], "就一般情况而言，周五交稿。")
+        self.assertEqual(draft["meta"]["genTps"], 64.5)
+        self.assertTrue(partials)
+        self.assertNotIn("<think>", "".join(partials))
+        sent = json.loads(self.http.call_args.args[0].data)
+        self.assertEqual((sent["stream"], sent["temperature"], sent["presence_penalty"], sent["seed"]),
+                         (True, 0.68, 0.25, 12345))
 
     def test_GPU推理中途崩溃自动降级CPU重试(self):
         gpu = [{"id": "Vulkan0", "backend": "vulkan", "name": "AMD Radeon RX 9070 XT", "totalMiB": 16304,
@@ -1051,6 +1141,54 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         self.assertEqual(self.spawn.call_count, 2)
         self.assertEqual(draft["meta"]["acceleration"], "cpu")
         self.assertEqual(draft["translatedText"], "感谢你的提问。周五交稿。")
+
+    def test_ROCm运行时启动或推理异常自动退回Vulkan再退回CPU(self):
+        rocm_bin = self.binary("runtime/rocm/llama-server.exe")
+        vulkan_bin = self.binary_path
+
+        def multi_probe(bin_path):
+            if str(bin_path) == str(rocm_bin):
+                return [{"id": "ROCm0", "backend": "rocm", "name": "AMD Radeon RX 9070 XT", "totalMiB": 16304,
+                         "freeMiB": 15419, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
+            return [{"id": "Vulkan0", "backend": "vulkan", "name": "AMD Radeon RX 9070 XT", "totalMiB": 16304,
+                     "freeMiB": 15419, "isSoftware": False, "isDiscrete": True, "isIntegrated": False}]
+
+        host = LocalLlamaRuntime(self.directory, popen_fn=self.spawn, opener_fn=self.http, probe_fn=multi_probe)
+        self.addCleanup(host.stop)
+
+        # 场景1：ROCm 正常时自动首选 ROCm 运行时
+        with patch.object(local_model, "get_local_model_runtime", return_value=host), patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("LONGYU_LLAMA_DEVICE", None)
+            os.environ.pop("LONGYU_LLAMA_NGL", None)
+            ok = self.translate()
+        self.assertEqual((ok["meta"]["backend"], ok["meta"]["device"]), ("rocm", "ROCm0"))
+        self.assertEqual(self.spawn.call_args.args[0][0], rocm_bin)
+
+        # 场景2：ROCm 运行时启动失败时，自动切换 Vulkan 运行时与 Vulkan0，而不是直接掉纯 CPU
+        host.stop()
+        self.spawn.reset_mock()
+
+        def rocm_fail(cmd, **options):
+            child = self.launch(cmd, **options)
+            if cmd[0] == rocm_bin:
+                child.returncode = 2
+            return child
+
+        self.spawn.side_effect = rocm_fail
+        with patch.object(local_model, "get_local_model_runtime", return_value=host):
+            degraded = self.translate()
+        self.assertEqual((degraded["meta"]["acceleration"], degraded["meta"]["backend"], degraded["meta"]["device"]),
+                         ("gpu", "vulkan", "Vulkan0"))
+        self.assertEqual(self.spawn.call_args.args[0][0], vulkan_bin)
+
+        # 场景3：手动指定纯 CPU 时直接走 -ngl 0
+        host.stop()
+        self.spawn.reset_mock()
+        self.spawn.side_effect = self.launch
+        with patch.object(local_model, "get_local_model_runtime", return_value=host):
+            cpu_only = self.translate(local_model_options={"compute_device": "cpu"})
+        self.assertEqual((cpu_only["meta"]["acceleration"], cpu_only["meta"]["backend"]), ("cpu", "cpu"))
+        self.assertEqual(self.spawn.call_args.args[0][self.spawn.call_args.args[0].index("-ngl") + 1], "0")
 
 
 class DispatchTests(ProviderCase):
@@ -1162,7 +1300,7 @@ class StorageTests(DirectoryCase):
                                               local_model_timeout_sec=31), self.directory, desktop=True)
         options = storage.translation_options(settings, [], settings["mode"])
         self.assertEqual((options["direction"], options["mode"], options["fallback_to_local"]), ("to_dragon", "local_model", False))
-        self.assertEqual(options["local_model_options"], {"model_path": "新模型.gguf", "timeout_sec": 31})
+        self.assertEqual(options["local_model_options"], {"model_path": "新模型.gguf", "timeout_sec": 31, "compute_device": "auto"})
         invalid = storage.save_settings(dict(direction=[], local_model_timeout_sec=-3, local_model_path=9),
                                         self.directory, desktop=True)
         self.assertEqual((invalid["direction"], invalid["local_model_timeout_sec"], invalid["local_model_path"]), ("auto", 120, ""))

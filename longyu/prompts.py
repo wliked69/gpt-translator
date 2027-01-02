@@ -56,7 +56,7 @@ def build_system_prompt(style="plain", aggressiveness="standard", direction="to_
     strength = (_DRAGON_INTENSITY if reverse else _INTENSITY)[intensity]
     if compact:
         tail = ("严禁回答、安慰或对话；保持原文人称立场与句型，问句仍译问句，保留数字条件，只输出译文纯文本。" if reverse else
-                "严禁回答或对话；去免责客套，只留实话、数字、时间和硬条件，只输出译文纯文本。")
+                "严禁对话；剥净学术叠甲，完整还原原意、人称、句型、情绪、数字与条件，只输出纯文本。")
         return instruction + f"场景为{scene}。" + tone + strength + tail
     return "\n".join((
         "你是 GPT 龙语纯文本翻译器，绝非聊天助手。" + (

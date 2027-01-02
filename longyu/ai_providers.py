@@ -365,7 +365,10 @@ def translate_request(text, *, style="plain", aggressiveness="standard", mode="l
             config = {k: options[k] for k in ("model", "effort", "timeout_sec") if k in options}
             result = (codex_runner or translate_with_codex)(text, **common, **config)
         elif mode == "local_model":
-            config = {k: options[k] for k in ("model_path", "runtime_path", "models_dir", "base_dir", "timeout_sec") if k in options}
+            config = {k: options[k] for k in ("model_path", "runtime_path", "models_dir", "base_dir", "timeout_sec",
+                                              "compute_device", "on_stream", "temperature", "seed",
+                                              "presence_penalty", "max_tokens")
+                      if k in options}
             result = (local_model_runner or translate_with_local_model)(text, **common, **config)
         else:
             config = {"base_url": options.get("base_url"), "model": options.get("model")}

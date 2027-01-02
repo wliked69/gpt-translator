@@ -186,13 +186,51 @@ def _message_text(data):
     return "".join(parts)
 
 
-def _chat_completion(endpoint, body, timeout_sec, deadline, cancel_event, *, api_key="", opener_fn=None, local_only=False):
+def _delta_text(data):
+    try:
+        choice = data["choices"][0]
+    except (TypeError, IndexError, KeyError):
+        return "", None
+    if not isinstance(choice, dict):
+        return "", None
+    finish = choice.get("finish_reason")
+    delta = choice.get("delta")
+    if isinstance(delta, dict):
+        content = delta.get("content")
+        if isinstance(content, str):
+            return content, finish
+    return _message_text(data), finish
+
+
+def _extract_timings(data):
+    if not isinstance(data, dict):
+        return {}
+    timings = data.get("timings")
+    if not isinstance(timings, dict):
+        return {}
+    out = {}
+    for src, dst in (("predicted_per_second", "genTps"), ("prompt_per_second", "promptTps"),
+                     ("predicted_n", "generatedTokens"), ("prompt_n", "promptTokens")):
+        val = timings.get(src)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            out[dst] = round(float(val), 1) if "Tps" in dst else int(val)
+    return out
+
+
+def _chat_completion_stream(endpoint, body, timeout_sec, deadline, cancel_event, *,
+                            api_key="", opener_fn=None, local_only=False, on_chunk=None):
+    """兼容 SSE 流式与普通 JSON 响应的聊天补全请求，返回 (完整回复文本, timings 统计)。"""
     req = request.Request(endpoint, data=json.dumps(body, ensure_ascii=False).encode("utf-8", "backslashreplace"), method="POST",
                           headers={"Content-Type": "application/json"})
     if api_key:
         req.add_unredirected_header("Authorization", "Bearer " + api_key)
     guard = _SocketGuard()
     timeout_message = "等待上游模型回复超时。"
+
+    def _emit(piece):
+        if piece and on_chunk is not None and not guard.stopped:
+            with suppress(Exception):
+                on_chunk(piece)
 
     def exchange():
         try:
@@ -204,11 +242,65 @@ def _chat_completion(endpoint, body, timeout_sec, deadline, cancel_event, *, api
                     raise _status_error(status)
                 if guard.stopped:
                     raise ProviderError("cancelled", "兼容接口翻译已取消。")
-                raw = response.read()
+
+                content_type = ""
+                headers = getattr(response, "headers", None)
+                if headers is not None and hasattr(headers, "get"):
+                    content_type = str(headers.get("Content-Type") or "").lower()
+
+                wants_stream = bool(body.get("stream"))
+                is_sse = "text/event-stream" in content_type
+
+                if wants_stream or is_sse:
+                    first_line = response.readline()
+                    if guard.stopped:
+                        raise ProviderError("cancelled", "兼容接口翻译已取消。")
+                    stripped_first = first_line.lstrip()
+                    if is_sse or stripped_first.startswith((b"data:", b":", b"event:")):
+                        parts = []
+                        finish_reason = None
+                        stats = {}
+                        pending = [first_line]
+                        while True:
+                            if pending:
+                                raw_line = pending.pop(0)
+                            else:
+                                raw_line = response.readline()
+                            if not raw_line:
+                                break
+                            if guard.stopped:
+                                raise ProviderError("cancelled", "兼容接口翻译已取消。")
+                            line = raw_line.decode("utf-8", "replace").strip()
+                            if not line or line.startswith(":") or not line.startswith("data:"):
+                                continue
+                            payload = line[5:].strip()
+                            if payload == "[DONE]":
+                                break
+                            try:
+                                chunk = json.loads(payload)
+                            except (ValueError, RecursionError):
+                                continue
+                            piece, finish = _delta_text(chunk)
+                            if finish:
+                                finish_reason = finish
+                            chunk_stats = _extract_timings(chunk)
+                            if chunk_stats:
+                                stats.update(chunk_stats)
+                            if piece:
+                                parts.append(piece)
+                                _emit(piece)
+                        message = "".join(parts)
+                        if local_only and message and finish_reason == "length":
+                            raise ProviderError("upstream", "内置小模型达到长度上限，译文未生成完整。")
+                        return message, stats
+                    raw = first_line + response.read()
+                else:
+                    raw = response.read()
             finally:
                 response.close()
+        except ProviderError:
+            raise
         except error.HTTPError as exc:
-            # 状态码足以诊断，上游正文和状态说明可能回显密钥。
             exc.close()
             raise _status_error(exc.code) from None
         except TimeoutError:
@@ -220,14 +312,16 @@ def _chat_completion(endpoint, body, timeout_sec, deadline, cancel_event, *, api
         try:
             data = json.loads(raw)
             message = _message_text(data)
+            stats = _extract_timings(data)
             if local_only and message and data["choices"][0].get("finish_reason") == "length":
                 raise ProviderError("upstream", "内置小模型达到长度上限，译文未生成完整。")
-            return message
-        except (ValueError, RecursionError):
+            _emit(message)
+            return message, stats
+        except (ValueError, RecursionError, TypeError, IndexError, KeyError):
             raise ProviderError("upstream", "上游接口返回了无效的 JSON。") from None
 
     try:
-        message = _await_io(exchange, deadline, cancel_event, timeout_message, guard.stop)
+        message, stats = _await_io(exchange, deadline, cancel_event, timeout_message, guard.stop)
     except ProviderError as exc:
         if api_key and api_key in str(exc):
             raise ProviderError(exc.code, "兼容接口调用失败，已隐藏包含密钥的诊断。") from None
@@ -236,4 +330,12 @@ def _chat_completion(endpoint, body, timeout_sec, deadline, cancel_event, *, api
         raise ProviderError("upstream", "无法读取上游接口的回复，请检查网络和接口地址。") from None
     if not message.strip():
         raise ProviderError("upstream", "上游接口未返回可用的模型回复。")
+    return message, stats
+
+
+def _chat_completion(endpoint, body, timeout_sec, deadline, cancel_event, *, api_key="", opener_fn=None, local_only=False):
+    message, _stats = _chat_completion_stream(
+        endpoint, body, timeout_sec, deadline, cancel_event,
+        api_key=api_key, opener_fn=opener_fn, local_only=local_only, on_chunk=None,
+    )
     return message

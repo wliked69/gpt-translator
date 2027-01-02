@@ -31,6 +31,13 @@ from longyu.local_model import build_local_model_messages
 
 DEFAULT_MODEL_ID = "Qwen/Qwen3.5-9B"
 DEFAULT_DATASET = HERE / "dataset_v5"
+
+
+def _infer_slug(args):
+    if getattr(args, "model_slug", ""):
+        return args.model_slug.strip().lower()
+    m = re.search(r"(\d+(?:\.\d+)?)b", str(args.model_id or ""), re.IGNORECASE)
+    return f"{m.group(1).lower()}b" if m else "9b"
 PROJECTIONS = {
     "q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj",
     "in_proj_qkv", "in_proj_q", "in_proj_k", "in_proj_v", "in_proj_z", "in_proj_a", "in_proj_b", "out_proj",
@@ -321,7 +328,8 @@ def cmd_train(args):
         val_loss = evaluate(adapter, val_samples, micro, pad_id, device)
         ep_sec = round(perf_counter() - t_ep, 1)
         tag = args.version_tag
-        ckpt_dir = out_dir / f"adapter_{tag}_9b_ep{epoch}"
+        slug = _infer_slug(args)
+        ckpt_dir = out_dir / f"adapter_{tag}_{slug}_ep{epoch}"
         adapter.save_pretrained(ckpt_dir, safe_serialization=True)
         tokenizer.save_pretrained(ckpt_dir)
         print(f"=== Epoch {epoch} Done ({ep_sec}s): train_loss={train_loss:.4f}, val_loss={val_loss:.4f} -> {ckpt_dir} ===", flush=True)
@@ -338,9 +346,10 @@ def cmd_train(args):
             best_ckpt = ckpt_dir
 
     tag = args.version_tag
+    slug = _infer_slug(args)
     report["bestCheckpoint"] = str(best_ckpt)
     report["bestValLoss"] = round(best_loss, 5)
-    metrics_name = f"train_metrics_{tag}_9b.json"
+    metrics_name = f"train_metrics_{tag}_{slug}.json"
     (out_dir / metrics_name).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     if args.drive_dir:
@@ -360,18 +369,19 @@ def cmd_eval(args):
     device = torch.device("cuda:0")
     out_dir = Path(args.work_dir)
     tag = args.version_tag
+    slug = _infer_slug(args)
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     base_model, _, _ = load_model_for_training(args.model_id, device)
     base_model.eval()
 
-    ckpts = sorted(out_dir.glob(f"adapter_{tag}_9b_ep*"))
+    ckpts = sorted(out_dir.glob(f"adapter_{tag}_{slug}_ep*"))
     if not ckpts:
-        raise RuntimeError(f"在 {out_dir} 中找不到任何 adapter_{tag}_9b_ep* 检查点")
+        raise RuntimeError(f"在 {out_dir} 中找不到任何 adapter_{tag}_{slug}_ep* 检查点")
 
     drafts = [analyze_and_translate(text, style="auto", aggressiveness="standard", direction="auto") for _, _, text in WILD_CASES]
     results = []
 
-    print("\n================ 野生盲测对比（裸 9B vs 微调各 Epoch） ================", flush=True)
+    print(f"\n================ 野生盲测对比（裸 {slug.upper()} vs 微调各 Epoch） ================", flush=True)
     for (cid, expected, text), draft in zip(WILD_CASES, drafts):
         row = {"id": cid, "direction": draft["direction"], "style": draft["style"], "source": text}
         row["base"] = generate_one(base_model, tokenizer, text, draft, device)
@@ -388,12 +398,12 @@ def cmd_eval(args):
     for row in results:
         print(f"\n--- [{row['id']}] ({row['direction']} / {row['style']}) ---")
         print(f"原文  : {row['source'][:120]}{'…' if len(row['source']) > 120 else ''}")
-        print(f"裸9B  : ({row['base']['chars']}字) {row['base']['output']}")
+        print(f"裸{slug.upper()}  : ({row['base']['chars']}字) {row['base']['output']}")
         for ckpt in ckpts:
             r = row[ckpt.name]
             print(f"{ckpt.name}: ({r['chars']}字) {r['output']}")
 
-    eval_path = out_dir / f"{tag}_9b_ab_comparison.json"
+    eval_path = out_dir / f"{tag}_{slug}_ab_comparison.json"
     eval_path.write_text(json.dumps({"cases": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.drive_dir:
         drv = Path(args.drive_dir)
@@ -527,11 +537,12 @@ def cmd_export(args):
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
     tag = args.version_tag
+    slug = _infer_slug(args)
     adapter_dir = Path(args.adapter) if args.adapter else None
     if adapter_dir is None:
-        metrics_file = work / f"train_metrics_{tag}_9b.json"
+        metrics_file = work / f"train_metrics_{tag}_{slug}.json"
         if not metrics_file.is_file() and args.drive_dir:
-            drv_metrics = Path(args.drive_dir) / f"train_metrics_{tag}_9b.json"
+            drv_metrics = Path(args.drive_dir) / f"train_metrics_{tag}_{slug}.json"
             if drv_metrics.is_file():
                 metrics_file = drv_metrics
         metrics = json.loads(metrics_file.read_text(encoding="utf-8"))
@@ -544,7 +555,7 @@ def cmd_export(args):
 
     from huggingface_hub import snapshot_download
     base_local = Path(snapshot_download(args.model_id))
-    merged_dir = work / "merged_bf16"
+    merged_dir = work / f"merged_bf16_{slug}"
     if merged_dir.exists():
         shutil.rmtree(merged_dir)
 
@@ -553,29 +564,30 @@ def cmd_export(args):
 
     llama_dir = Path(args.llama_dir) if args.llama_dir else (work / "llama.cpp")
     if not llama_dir.is_dir():
-        print("2/4 克隆最新 llama.cpp 并仅编译 llama-quantize / llama-imatrix…", flush=True)
+        print("2/4 克隆最新 llama.cpp 并仅编译 llama-quantize / llama-imatrix / llama-server…", flush=True)
         subprocess.run(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)], check=True)
     build_dir = llama_dir / "build"
     quantize_bin = build_dir / "bin" / "llama-quantize"
     imatrix_bin = build_dir / "bin" / "llama-imatrix"
-    if not (quantize_bin.is_file() and imatrix_bin.is_file()):
+    server_bin = build_dir / "bin" / "llama-server"
+    if not (quantize_bin.is_file() and imatrix_bin.is_file() and server_bin.is_file()):
         subprocess.run([
             "cmake", "-S", str(llama_dir), "-B", str(build_dir), "-G", "Ninja",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DGGML_CUDA=ON",
             "-DLLAMA_BUILD_TESTS=OFF",
             "-DLLAMA_BUILD_EXAMPLES=OFF",
-            "-DLLAMA_BUILD_SERVER=OFF",
+            "-DLLAMA_BUILD_SERVER=ON",
             "-DLLAMA_OPENSSL=OFF",
         ], check=True)
         subprocess.run([
-            "cmake", "--build", str(build_dir), "--target", "llama-quantize", "llama-imatrix",
+            "cmake", "--build", str(build_dir), "--target", "llama-quantize", "llama-imatrix", "llama-server",
             "-j", str(max(4, os.cpu_count() or 8)),
         ], check=True)
 
-    f16_gguf = work / "qwen3.5-9b-longyu-f16.gguf"
-    imatrix_path = work / f"imatrix_9b_{tag}.gguf"
-    final_gguf = work / f"qwen3.5-9b-longyu-{args.quant.lower()}.gguf"
+    f16_gguf = work / f"qwen3.5-{slug}-longyu-f16.gguf"
+    imatrix_path = work / f"imatrix_{slug}_{tag}.gguf"
+    final_gguf = work / f"qwen3.5-{slug}-longyu-{args.quant.lower()}.gguf"
 
     print(f"3/4 转换为 F16 GGUF（--no-mtp）并运行 GPU 加速 imatrix 校准（{args.imatrix_chunks} 块）…", flush=True)
     subprocess.run([
@@ -584,9 +596,9 @@ def cmd_export(args):
     ], check=True)
     # 用精确 tokenizer 模板生成校准语料
     tok = AutoTokenizer.from_pretrained(merged_dir)
-    calib = work / "imatrix_calib_rendered.txt"
+    calib = work / f"imatrix_calib_rendered_{slug}.txt"
     calib_samples = []
-    for split_name, limit in (("val.jsonl", 999), ("train.jsonl", 220)):
+    for split_name, limit in (("val.jsonl", 999), ("train.jsonl", 260)):
         src_file = Path(args.dataset_dir) / split_name
         if src_file.is_file():
             rows = [json.loads(line)["messages"] for line in src_file.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -600,7 +612,7 @@ def cmd_export(args):
     shutil.rmtree(merged_dir, ignore_errors=True)
 
     vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
-    imatrix_ngl = "99" if vram_gb >= 20.0 else ("22" if vram_gb >= 14.0 else "0")
+    imatrix_ngl = "99" if vram_gb >= 20.0 or (slug == "4b" and vram_gb >= 12.0) else ("22" if vram_gb >= 14.0 else "0")
     print(f"imatrix GPU offload: -ngl {imatrix_ngl} (VRAM={vram_gb:.1f} GiB)", flush=True)
     subprocess.run([
         str(imatrix_bin), "-m", str(f16_gguf), "-f", str(calib),
@@ -620,9 +632,9 @@ def cmd_export(args):
     size_gb = final_gguf.stat().st_size / (1024 ** 3)
     print(f"=== 导出完成：{final_gguf} ({size_gb:.2f} GiB) ===", flush=True)
 
-    parts_dir = work / f"release_parts_9b_{tag}"
+    parts_dir = work / f"release_parts_{slug}_{tag}"
     if args.split_release:
-        split_for_github_release(final_gguf, parts_dir, tag=f"models-{tag}-9b")
+        split_for_github_release(final_gguf, parts_dir, tag=f"models-{tag}-{slug}")
 
     if args.drive_dir:
         drv = Path(args.drive_dir)
@@ -641,6 +653,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--mode", choices=("train", "eval", "export", "all"), default="all")
     p.add_argument("--model-id", default=DEFAULT_MODEL_ID)
+    p.add_argument("--model-slug", default="", help="可选模型标识如 9b / 4b，默认从 model-id 自动推断")
     p.add_argument("--dataset-dir", default=str(DEFAULT_DATASET))
     p.add_argument("--work-dir", default="/content/longyu_9b_v5")
     p.add_argument("--drive-dir", default="/content/drive/MyDrive/gpt-translator-9b-v5")

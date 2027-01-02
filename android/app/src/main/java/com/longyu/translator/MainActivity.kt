@@ -1,8 +1,10 @@
 package com.longyu.translator
 
+import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
@@ -22,7 +24,9 @@ import com.longyu.translator.databinding.BottomSheetModelBinding
 import com.longyu.translator.engine.LocalModelEngine
 import com.longyu.translator.engine.LongyuDirectionEngine
 import com.longyu.translator.engine.LongyuDirectionEngine.Direction
+import com.longyu.translator.engine.LongyuDirectionEngine.Intensity
 import com.longyu.translator.model.ModelManager
+import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,12 +49,14 @@ class MainActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("longyu_prefs", Context.MODE_PRIVATE) }
 
     private var selectedDirection: Direction = Direction.AUTO
+    private var selectedIntensity: Intensity = Intensity.STANDARD
     private var localModels: List<ModelManager.LocalModelFile> = emptyList()
     private var activeModel: ModelManager.LocalModelFile? = null
     private var probeSummary: LocalModelEngine.ProbeSummary? = null
 
     private var lastTranslatedText: String = ""
     private var lastResolvedDirection: Direction? = null
+    private var pendingAutoTranslate: Boolean = false
 
     private var translateJob: Job? = null
     private var elapsedJob: Job? = null
@@ -75,11 +81,20 @@ class MainActivity : AppCompatActivity() {
 
         modelManager = ModelManager(applicationContext)
         modelEngine = LocalModelEngine(applicationContext)
+        selectedIntensity = Intensity.fromId(prefs.getString("intensity_id", Intensity.STANDARD.id))
 
         setupViews()
         refreshThemeButtonLabel()
         updateDirectionButtons()
+        updateIntensityButtons()
+        handleIncomingIntent(intent)
         refreshEnvironment(autoPromptIfMissing = true)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
     }
 
     override fun onDestroy() {
@@ -123,8 +138,13 @@ class MainActivity : AppCompatActivity() {
         binding.btnDirPlain.setOnClickListener { setDirection(Direction.TO_PLAIN) }
         binding.btnDirDragon.setOnClickListener { setDirection(Direction.TO_DRAGON) }
 
+        binding.btnIntGentle.setOnClickListener { setIntensity(Intensity.GENTLE) }
+        binding.btnIntStandard.setOnClickListener { setIntensity(Intensity.STANDARD) }
+        binding.btnIntRuthless.setOnClickListener { setIntensity(Intensity.RUTHLESS) }
+
         binding.btnSwap.setOnClickListener { swapAndRetranslate() }
-        binding.btnTranslate.setOnClickListener { startTranslation() }
+        binding.btnTranslate.setOnClickListener { startTranslation(rephrase = false) }
+        binding.btnRephrase.setOnClickListener { rephraseCurrent() }
         binding.btnCancel.setOnClickListener { cancelTranslation() }
 
         binding.btnPaste.setOnClickListener { pasteFromClipboard() }
@@ -165,6 +185,94 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setIntensity(level: Intensity) {
+        if (selectedIntensity != level) {
+            selectedIntensity = level
+            prefs.edit().putString("intensity_id", level.id).apply()
+            updateIntensityButtons()
+            showNotice("已切换浓度：${level.label}", error = false)
+        }
+    }
+
+    private fun updateIntensityButtons() {
+        val mapping = listOf(
+            binding.btnIntGentle to Intensity.GENTLE,
+            binding.btnIntStandard to Intensity.STANDARD,
+            binding.btnIntRuthless to Intensity.RUTHLESS
+        )
+        for ((view, level) in mapping) {
+            val active = level == selectedIntensity
+            view.setBackgroundResource(if (active) R.drawable.bg_btn_primary else R.drawable.bg_btn_soft)
+            view.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (active) R.color.longyu_on_accent else R.color.longyu_ink
+                )
+            )
+        }
+    }
+
+    private fun handleIncomingIntent(incoming: Intent?) {
+        if (incoming == null) return
+        val extracted = when (incoming.action) {
+            Intent.ACTION_PROCESS_TEXT -> incoming.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            Intent.ACTION_SEND -> if (incoming.type == "text/plain") incoming.getStringExtra(Intent.EXTRA_TEXT) else null
+            else -> null
+        }?.trim()
+        if (extracted.isNullOrEmpty()) return
+
+        binding.etSource.setText(extracted)
+        binding.etSource.setSelection(extracted.length)
+        clearOutput()
+        showNotice("已接收系统划词/分享文本", error = false)
+        if (activeModel != null) {
+            startTranslation(rephrase = false)
+        } else {
+            pendingAutoTranslate = true
+        }
+    }
+
+    private data class DeviceRamInfo(val totalGb: Double, val availGb: Double)
+
+    private fun readDeviceRamInfo(): DeviceRamInfo? {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return null
+        val memInfo = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(memInfo)
+        val gb = 1024.0 * 1024.0 * 1024.0
+        return DeviceRamInfo(memInfo.totalMem / gb, memInfo.availMem / gb)
+    }
+
+    private fun isHeavyModel(nameOrId: String, sizeBytes: Long = 0L): Boolean {
+        val lowered = nameOrId.lowercase()
+        return sizeBytes >= 4_500_000_000L || lowered.contains("9b")
+    }
+
+    private fun guardHeavyModelRam(
+        label: String,
+        sizeBytes: Long,
+        onProceed: () -> Unit
+    ) {
+        val ram = readDeviceRamInfo()
+        // 8GB 手机 Android 通常报告 7.2~7.8 GB；12GB 手机通常 >= 10.6 GB
+        if (isHeavyModel(label, sizeBytes) && ram != null && ram.totalGb < 9.5) {
+            AlertDialog.Builder(this)
+                .setTitle("内存不足风险提醒")
+                .setMessage(
+                    String.format(
+                        "检测到当前设备总内存约 %.1f GB（当前可用 %.1f GB）。\n\n" +
+                            "9B 旗舰版模型体积约 5.29 GB，在 10GB 以下手机上加载极易被系统回收导致闪退或极慢。\n" +
+                            "强烈建议使用 4B 轻量版（2.55 GB）；如仅用于尝鲜，也可坚持继续。",
+                        ram.totalGb, ram.availGb
+                    )
+                )
+                .setPositiveButton("改用 4B / 取消", null)
+                .setNegativeButton("坚持继续") { _, _ -> onProceed() }
+                .show()
+            return
+        }
+        onProceed()
+    }
+
     private fun updateDirectionButtons() {
         val mapping = listOf(
             binding.btnDirAuto to Direction.AUTO,
@@ -196,7 +304,10 @@ class MainActivity : AppCompatActivity() {
             updateEnginePillAndBanner()
             refreshBottomSheetUi()
 
-            if (autoPromptIfMissing && activeModel == null && !autoPromptShown && downloadJob?.isActive != true) {
+            if (pendingAutoTranslate && activeModel != null) {
+                pendingAutoTranslate = false
+                startTranslation(rephrase = false)
+            } else if (autoPromptIfMissing && activeModel == null && !autoPromptShown && downloadJob?.isActive != true) {
                 autoPromptShown = true
                 showMissingModelAutoDialog()
             }
@@ -260,8 +371,10 @@ class MainActivity : AppCompatActivity() {
                 startGitHubDownload(ModelManager.MODEL_PRESETS[0])
             }
             .setNeutralButton("下载 9B 旗舰版 v7") { _, _ ->
-                prefs.edit().putInt("download_tier_index", 1).apply()
-                startGitHubDownload(ModelManager.MODEL_PRESETS[1])
+                guardHeavyModelRam("9B", 5_681_018_528L) {
+                    prefs.edit().putInt("download_tier_index", 1).apply()
+                    startGitHubDownload(ModelManager.MODEL_PRESETS[1])
+                }
             }
             .setNegativeButton("导入本地 / 稍后", null)
             .show()
@@ -269,16 +382,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun confirmAndDownloadFromGitHub(preset: ModelManager.ModelPreset = selectedTier()) {
         if (downloadJob?.isActive == true) return
-        if (isOnUnmeteredWifi()) {
-            startGitHubDownload(preset)
-            return
+        val expectedBytes = if (preset.id.contains("9b", ignoreCase = true)) 5_681_018_528L else 2_741_241_920L
+        guardHeavyModelRam(preset.id, expectedBytes) {
+            if (isOnUnmeteredWifi()) {
+                startGitHubDownload(preset)
+            } else {
+                AlertDialog.Builder(this)
+                    .setTitle("流量下载提示")
+                    .setMessage("当前似乎在使用移动数据，${preset.shortName} 体积约 ${preset.sizeText}。确定继续从 GitHub 下载吗？（支持随时暂停和断点续传）")
+                    .setPositiveButton("继续下载") { _, _ -> startGitHubDownload(preset) }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }
         }
-        AlertDialog.Builder(this)
-            .setTitle("流量下载提示")
-            .setMessage("当前似乎在使用移动数据，${preset.shortName} 体积约 ${preset.sizeText}。确定继续从 GitHub 下载吗？（支持随时暂停和断点续传）")
-            .setPositiveButton("继续下载") { _, _ -> startGitHubDownload(preset) }
-            .setNegativeButton("取消", null)
-            .show()
     }
 
     private fun isOnUnmeteredWifi(): Boolean {
@@ -413,7 +529,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startTranslation() {
+    private fun rephraseCurrent() {
+        if (translateJob?.isActive == true) return
+        val source = binding.etSource.text?.toString().orEmpty()
+        if (source.isBlank()) {
+            showNotice("请先输入或粘贴原文", error = false)
+            return
+        }
+        showNotice("正在换一种叠甲方式重译…", error = false)
+        startTranslation(rephrase = true)
+    }
+
+    private fun startTranslation(rephrase: Boolean = false) {
         if (translateJob?.isActive == true) return
         val source = binding.etSource.text?.toString().orEmpty()
         if (source.isBlank()) {
@@ -426,10 +553,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val plan = LongyuDirectionEngine.buildPrompts(source, selectedDirection)
+        val plan = LongyuDirectionEngine.buildPrompts(source, selectedDirection, selectedIntensity)
         setTranslatingUi(true)
         binding.tvOutput.text = ""
-        binding.tvOutputStatus.text = "加载模型中…"
+        binding.tvOutputStatus.text = if (rephrase) "换种表达生成中…" else "加载模型中…"
 
         val startMs = System.currentTimeMillis()
         elapsedJob = uiScope.launch {
@@ -442,6 +569,9 @@ class MainActivity : AppCompatActivity() {
 
         val preferGpu = preferGpu()
         val devId = probeSummary?.preferredDevice?.id.orEmpty()
+        val temp = if (rephrase) 0.68f else 0.25f
+        val seed = if (rephrase) Random.nextInt(1, Int.MAX_VALUE) else -1
+        val presencePenalty = if (rephrase) 0.25f else 0.0f
 
         translateJob = uiScope.launch {
             try {
@@ -449,7 +579,10 @@ class MainActivity : AppCompatActivity() {
                     modelPath = model.path,
                     plan = plan,
                     preferGpu = preferGpu,
-                    preferredDeviceId = devId
+                    preferredDeviceId = devId,
+                    temperature = temp,
+                    seed = seed,
+                    presencePenalty = presencePenalty
                 ) { partial ->
                     uiScope.launch {
                         if (translateJob?.isActive == true) {
@@ -510,6 +643,7 @@ class MainActivity : AppCompatActivity() {
     private fun setTranslatingUi(busy: Boolean) {
         binding.btnTranslate.isEnabled = !busy
         binding.btnSwap.isEnabled = !busy
+        binding.btnRephrase.isEnabled = !busy
         binding.btnCancel.visibility = if (busy) View.VISIBLE else View.GONE
         if (!busy) {
             binding.btnTranslate.text = "翻译"
@@ -621,13 +755,15 @@ class MainActivity : AppCompatActivity() {
                 .setSingleChoiceItems(items, curIdx) { d, which ->
                     val chosen = models[which]
                     d.dismiss()
-                    uiScope.launch {
-                        modelEngine.unload()
-                        prefs.edit().putString("selected_model_name", chosen.name).apply()
-                        activeModel = chosen
-                        showNotice("已切换模型：${chosen.name}")
-                        updateEnginePillAndBanner()
-                        refreshBottomSheetUi()
+                    guardHeavyModelRam(chosen.name, chosen.sizeBytes) {
+                        uiScope.launch {
+                            modelEngine.unload()
+                            prefs.edit().putString("selected_model_name", chosen.name).apply()
+                            activeModel = chosen
+                            showNotice("已切换模型：${chosen.name}")
+                            updateEnginePillAndBanner()
+                            refreshBottomSheetUi()
+                        }
                     }
                 }
                 .setNegativeButton("取消", null)
@@ -669,14 +805,20 @@ class MainActivity : AppCompatActivity() {
     private fun refreshBottomSheetUi() {
         val sb = sheetBinding ?: return
         val probe = probeSummary
+        val ram = readDeviceRamInfo()
+        val ramLine = if (ram != null) {
+            String.format("\n设备内存：总计 %.1f GB（当前可用 %.1f GB）", ram.totalGb, ram.availGb)
+        } else {
+            ""
+        }
         sb.tvSheetGpuStatus.text = when {
-            probe == null -> "正在探测本机 Vulkan GPU…"
+            probe == null -> "正在探测本机 Vulkan GPU…$ramLine"
             probe.preferredDevice != null -> {
                 val d = probe.preferredDevice
                 val mem = if (d.totalMiB > 0) "（显存 ${d.totalMiB} MiB，空闲 ${d.freeMiB} MiB）" else ""
-                "已检测到 Vulkan GPU：${d.name} $mem\n已加载后端：${probe.backends.joinToString(" / ")}"
+                "已检测到 Vulkan GPU：${d.name} $mem\n已加载后端：${probe.backends.joinToString(" / ")}$ramLine"
             }
-            else -> "未检测到可用 Vulkan GPU，将使用 ARM 多核 CPU 加速\n已加载后端：${probe.backends.joinToString(" / ")}"
+            else -> "未检测到可用 Vulkan GPU，将使用 ARM 多核 CPU 加速\n已加载后端：${probe.backends.joinToString(" / ")}$ramLine"
         }
 
         val model = activeModel

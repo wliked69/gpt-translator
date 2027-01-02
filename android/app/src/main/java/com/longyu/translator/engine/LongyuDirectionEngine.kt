@@ -17,16 +17,29 @@ object LongyuDirectionEngine {
         TO_DRAGON("to_dragon", "人话→龙语")
     }
 
+    enum class Intensity(val id: String, val label: String) {
+        GENTLE("gentle", "轻度"),
+        STANDARD("standard", "标准"),
+        RUTHLESS("ruthless", "满级");
+
+        companion object {
+            fun fromId(id: String?): Intensity =
+                entries.firstOrNull { it.id == id } ?: STANDARD
+        }
+    }
+
     data class PromptPlan(
         val requestedDirection: Direction,
         val resolvedDirection: Direction,
+        val intensity: Intensity,
         val scene: String,
         val sceneLabel: String,
         val style: String,
         val styleLabel: String,
         val systemPrompt: String,
         val userPrompt: String,
-        val autoReason: String
+        val autoReason: String,
+        val recommendedMaxTokens: Int
     )
 
     data class TranslationMetrics(
@@ -67,10 +80,22 @@ object LongyuDirectionEngine {
         "tldr" to "极简要点。译文最多三条，每条只写一个结论或行动。原文明确拒答时，第一条保留拒答结论。"
     )
 
+    private val plainIntensityText = mapOf(
+        Intensity.GENTLE to "温和去水。把整段礼貌和提醒压成一句短话，保留原来的语气。",
+        Intensity.STANDARD to "标准直译。删掉整句客套和通用免责，合并重复观点。",
+        Intensity.RUTHLESS to "极致脱骨。只留下结论、关键条件和可执行的动作，压缩重复和空泛的修饰。"
+    )
+
     private val dragonStyleText = mapOf(
         "plain" to "标准 GPT 腔，用冰冷学术公文限定语与边界改写原意。",
         "sharp" to "满级太极宗师，用双边视角与限定前提改写原意。",
         "tldr" to "职场高情商，克制礼貌地改写原文请求、边界或期限。"
+    )
+
+    private val dragonIntensityText = mapOf(
+        Intensity.GENTLE to "轻度叠甲，加少量限定。",
+        Intensity.STANDARD to "标准叠甲，加界定与免责。",
+        Intensity.RUTHLESS to "充分叠甲，多层界定与因果免责。"
     )
 
     private val plainStyleLabel = mapOf(
@@ -213,6 +238,10 @@ object LongyuDirectionEngine {
     private val thinkTagRegex = Regex("<\\s*(/?)\\s*think\\s*>", RegexOption.IGNORE_CASE)
     private val sentenceSplitRegex = Regex("[。！？!?；;\\r\\n]+")
     private val conditionPrefix = listOf("如果", "若", "除非", "只有", "仅当")
+    private val pseudoConditionRegex = Regex(
+        "^(?:若仅就|如果仅就|若从|如果从|若以|如果以|如果结合|若结合|若单看|如果单看|若单凭|如果单凭)|" +
+            "仅就.{0,24}(?:而言|而论|来说)|尚不足以|不宜据此|个人主观|讨论范围|评价标准|单次(?:样本|体验|陈述|观察)|因果关系|过度外推"
+    )
 
     fun countNonSpaceChars(text: String): Int {
         var count = 0
@@ -279,7 +308,11 @@ object LongyuDirectionEngine {
         return accepted
     }
 
-    fun buildPrompts(text: String, requestedDirection: Direction = Direction.AUTO): PromptPlan {
+    fun buildPrompts(
+        text: String,
+        requestedDirection: Direction = Direction.AUTO,
+        intensity: Intensity = Intensity.STANDARD
+    ): PromptPlan {
         val scene = detectScene(text)
         val sceneLabel = sceneNames[scene] ?: "日常表达"
         val hits = if (requestedDirection != Direction.TO_DRAGON) findEvidenceHits(text) else emptyList()
@@ -298,8 +331,8 @@ object LongyuDirectionEngine {
                 else -> "plain"
             }
         } else {
-            val charCount = countNonSpaceChars(text)
-            if (charCount >= 260 && hits.size >= 3) "tldr" else "plain"
+            // 龙转人统一优先完整自然直白人话，避免长段学术龙语被误切成电报体或锐评
+            "plain"
         }
 
         val styleLabel = if (reverse) {
@@ -315,15 +348,11 @@ object LongyuDirectionEngine {
             "纯文本翻译器：把中英文防御性语言直译成自然中文。"
         }
         val tone = (if (reverse) dragonStyleText else plainStyleText)[style] ?: ""
-        val strength = if (reverse) {
-            "标准叠甲，加界定与免责。"
-        } else {
-            "标准直译。删掉整句客套和通用免责，合并重复观点。"
-        }
+        val strength = (if (reverse) dragonIntensityText else plainIntensityText)[intensity] ?: ""
         val tail = if (reverse) {
             "严禁回答、安慰或对话；保持原文人称立场与句型，问句仍译问句，保留数字条件，只输出译文纯文本。"
         } else {
-            "严禁回答或对话；去免责客套，只留实话、数字、时间和硬条件，只输出译文纯文本。"
+            "严禁对话；剥净学术叠甲，完整还原原意、人称、句型、情绪、数字与条件，只输出纯文本。"
         }
         val systemPrompt = "${instruction}场景为${sceneLabel}。${tone}${strength}${tail}"
 
@@ -339,16 +368,34 @@ object LongyuDirectionEngine {
             baseUser
         }
 
+        val recommendedMaxTokens = if (text.length >= 500) {
+            1024
+        } else if (reverse) {
+            when (intensity) {
+                Intensity.GENTLE -> 512
+                Intensity.STANDARD -> 768
+                Intensity.RUTHLESS -> 1024
+            }
+        } else {
+            when (intensity) {
+                Intensity.GENTLE -> 640
+                Intensity.STANDARD -> 512
+                Intensity.RUTHLESS -> 384
+            }
+        }
+
         return PromptPlan(
             requestedDirection = requestedDirection,
             resolvedDirection = resolvedDirection,
+            intensity = intensity,
             scene = scene,
             sceneLabel = sceneLabel,
             style = style,
             styleLabel = styleLabel,
             systemPrompt = systemPrompt,
             userPrompt = userPrompt,
-            autoReason = dirReason
+            autoReason = dirReason,
+            recommendedMaxTokens = recommendedMaxTokens
         )
     }
 
@@ -388,7 +435,11 @@ object LongyuDirectionEngine {
         val kept = mutableListOf<String>()
         for (seg in sentenceSplitRegex.split(text)) {
             val trimmed = seg.trim()
-            if (trimmed.length >= 6 && conditionPrefix.any { trimmed.startsWith(it) } && text.contains(trimmed)) {
+            if (trimmed.length >= 6 &&
+                conditionPrefix.any { trimmed.startsWith(it) } &&
+                !pseudoConditionRegex.containsMatchIn(trimmed) &&
+                text.contains(trimmed)
+            ) {
                 kept.add(trimmed)
             }
         }

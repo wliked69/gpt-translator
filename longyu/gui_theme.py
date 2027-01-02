@@ -178,13 +178,13 @@ class Ornament(tk.Canvas):
 
 
 class Plaque(tk.Canvas):
-    """方向为切角铭牌，引擎和译文状态为圆弧胶囊。"""
+    """方向和浓度为切角铭牌，引擎和译文状态为圆弧胶囊。"""
 
     def __init__(self, parent, theme, kind, caption="", command=None):
         super().__init__(parent, height=theme.px(26 if kind == "status" else 33), width=1,
                          bd=0, highlightthickness=0, takefocus=bool(command), cursor="hand2" if command else "")
         self.theme, self.kind, self.command = theme, kind, command
-        self.face = theme.small_font if kind == "status" else theme.control_font
+        self.face = theme.small_font if kind in ("status", "intensity") else theme.control_font
         self.selected = self.ready = self.hovered = False
         self.caption = ""
         self.set_caption(caption)
@@ -214,9 +214,13 @@ class Plaque(tk.Canvas):
 
     def set_caption(self, caption):
         self.caption = caption
-        extra = {"direction": 34, "engine": 40, "status": 18}[self.kind]
+        extra = {"direction": 30, "intensity": 20, "engine": 40, "status": 16}[self.kind]
         width = self.face.measure(caption) + self.theme.px(extra)
-        self.configure(width=min(width, self.theme.px(245)) if self.kind == "engine" else width)
+        if self.kind == "engine":
+            width = min(width, self.theme.px(250))
+        elif self.kind == "status":
+            width = min(width, self.theme.px(260))
+        self.configure(width=width)
         self.draw()
 
     def draw(self, event=None):
@@ -229,8 +233,8 @@ class Plaque(tk.Canvas):
             return
         focus = self.command and self.tk.call("focus") == str(self)
         mid = h / 2
-        if self.kind == "direction":
-            cut = px(9)
+        if self.kind in ("direction", "intensity"):
+            cut = px(7 if self.kind == "intensity" else 9)
             fill = p["tint"] if self.selected else p["soft"] if self.hovered else surface
             edge = p["accent"] if self.selected or focus else p["edge"] if self.hovered else p["line"]
             self.create_polygon(1, mid, cut, 1, w-cut, 1, w-1, mid, w-cut, h-2, cut, h-2,

@@ -6,13 +6,16 @@ import tkinter as tk
 from tkinter import ttk
 
 from .gui_theme import asset_path, button, frame, label
+from .local_model import format_device_option, get_local_model_runtime
 from .model_downloader import MIRROR_OPTIONS, MODEL_PRESETS
 
 
-ENGINES = {"local_model": "内置小模型 (GPU/CPU)"}
+ENGINES = {"local_model": "内置小模型 (CUDA / ROCm / Vulkan / CPU)"}
 MODEL_HINT = "将 GGUF 模型放入程序同目录 models/，llama-server.exe 放入 runtime/ 即可离线运行"
-ACCEL_HINT = "自动优先 GPU 加速，不可用或失败时自动回退 CPU"
+ACCEL_HINT = "优先 CUDA / ROCm，检测不到或失败自动退回 Vulkan → CPU"
 DOWNLOAD_TITLE = "从 GitHub 自动下载龙语模型（8 线程断点续传）"
+AUTO_DEVICE_LABEL = "自动优选（CUDA / ROCm → Vulkan → CPU）"
+CPU_DEVICE_LABEL = "纯 CPU（不使用显卡）"
 
 
 def _format_download_progress(info):
@@ -52,11 +55,14 @@ class EngineDialog:
         w.bind("<Map>", lambda e: app.theme.titlebar(w) if e.widget is w else None)
         self.mode = tk.StringVar(w, "local_model")
         self.local_name = tk.StringVar(w, Path(app.settings["local_model_path"]).name)
+        self.compute_device_label = tk.StringVar(w, AUTO_DEVICE_LABEL)
+        self._device_label_to_key = {AUTO_DEVICE_LABEL: "auto", CPU_DEVICE_LABEL: "cpu"}
+        self.idle_auto_unload = tk.BooleanVar(w, int(app.settings.get("idle_unload_minutes", 15) or 0) > 0)
         self.preset_name = tk.StringVar(w, app.download_preset_label)
         self.mirror_name = tk.StringVar(w, app.download_mirror_label)
         self.download_status = tk.StringVar(w)
         self.error = tk.StringVar(w)
-        self.width = min(px(560), round(w.winfo_screenwidth() * .94))
+        self.width = min(px(590), round(w.winfo_screenwidth() * .94))
 
         body = frame(w, "Paper", padding=px(18))
         body.pack(fill="both", expand=True)
@@ -141,17 +147,88 @@ class EngineDialog:
         names = [model["name"] for model in env["models"]]
         if self.local_name.get() not in names:
             self.local_name.set(env.get("defaultModelName") or "")
+        next_row = 1
         if len(names) > 1:
-            self.model_box = self._combo(1, "模型", self.local_name, names)
+            self.model_box = self._combo(next_row, "模型", self.local_name, names)
+            next_row += 1
         elif names:
-            label(panel, "模型").grid(row=1, column=0, sticky="w", pady=px(5))
+            label(panel, "模型").grid(row=next_row, column=0, sticky="w", pady=px(5))
             label(panel, names[0], anchor="w", wraplength=self.width-px(128)).grid(
-                row=1, column=1, columnspan=2, sticky="w", padx=(px(12), 0))
+                row=next_row, column=1, columnspan=2, sticky="w", padx=(px(12), 0))
+            next_row += 1
+
+        # 计算设备选择器（自动优选 CUDA/ROCm→Vulkan→CPU / 手动指定具体显卡与后端 / 纯 CPU）
+        selected_model_size = next(
+            (int(m.get("sizeBytes") or 0) for m in env.get("models", []) if m.get("name") == self.local_name.get()),
+            0,
+        )
+        device_options = [(AUTO_DEVICE_LABEL, "auto")]
+        seen_labels = {AUTO_DEVICE_LABEL}
+        for dev in env.get("gpuDevices") or ():
+            if dev.get("isSoftware"):
+                continue
+            key = dev.get("deviceKey") or dev.get("id") or ""
+            if not key:
+                continue
+            text = format_device_option(dev, selected_model_size)
+            if text in seen_labels:
+                text = f"{text} [{dev.get('id', '')}]"
+            seen_labels.add(text)
+            device_options.append((text, key))
+        device_options.append((CPU_DEVICE_LABEL, "cpu"))
+        self._device_label_to_key = dict(device_options)
+        saved_dev = str(self.app.settings.get("compute_device", "auto") or "auto").strip()
+        chosen_label = next(
+            (lbl for lbl, key in device_options if key.lower() == saved_dev.lower()),
+            AUTO_DEVICE_LABEL,
+        )
+        self.compute_device_label.set(chosen_label)
+        self.device_box = self._combo(next_row, "计算设备", self.compute_device_label, [lbl for lbl, _ in device_options])
+        next_row += 1
+
+        # 若检测到本机已有 NVIDIA CUDA 或 AMD ROCm 驱动但尚未安装对应加速运行时，提供一键安装入口
+        drivers = env.get("systemDrivers") or {}
+        installed_backends = set(env.get("installedBackends") or ())
+        missing_native = []
+        if drivers.get("cudaDriver") and "cuda" not in installed_backends:
+            missing_native.append(("cuda", "CUDA"))
+        if drivers.get("rocmDriver") and "rocm" not in installed_backends:
+            missing_native.append(("rocm", "ROCm"))
+        if missing_native and env.get("runtimePath"):
+            accel_row = frame(panel)
+            accel_row.grid(row=next_row, column=0, columnspan=3, sticky="ew", pady=(px(4), 0))
+            accel_row.columnconfigure(0, weight=1)
+            names_text = " / ".join(lbl for _, lbl in missing_native)
+            label(accel_row, f"检测到本机 {names_text} 驱动，安装专用运行时可进一步提速（异常自动退回 Vulkan）",
+                  "Small", wraplength=self.width-px(210), justify="left").grid(row=0, column=0, sticky="w")
+            btn_col = 1
+            for backend_id, backend_lbl in missing_native:
+                btn = button(accel_row, f"安装 {backend_lbl} 加速",
+                             lambda b=backend_id: self._install_backend_runtime(b), "Copy")
+                btn.grid(row=0, column=btn_col, sticky="e", padx=(px(6), 0))
+                if self.app.download_cancel is not None:
+                    btn.state(["disabled"])
+                btn_col += 1
+            next_row += 1
+
         if not env["available"]:
             label(panel, MODEL_HINT, "Small", wraplength=self.width-px(85), justify="left").grid(
-                row=2, column=0, columnspan=3, sticky="w", pady=(px(7), 0))
+                row=next_row, column=0, columnspan=3, sticky="w", pady=(px(7), 0))
+        else:
+            vram_row = frame(panel)
+            vram_row.grid(row=next_row, column=0, columnspan=3, sticky="ew", pady=(px(6), 0))
+            vram_row.columnconfigure(0, weight=1)
+            ttk.Checkbutton(vram_row, text="空闲 15 分钟自动卸载模型释放显存",
+                            variable=self.idle_auto_unload).grid(row=0, column=0, sticky="w")
+            self.unload_button = button(vram_row, "立即释放显存", self.app.release_vram_now)
+            self.unload_button.grid(row=0, column=1, sticky="e")
+            if getattr(get_local_model_runtime(), "is_loaded", False) is not True:
+                self.unload_button.state(["disabled"])
         self._render_download_box(env)
         self._size()
+
+    def _install_backend_runtime(self, backend):
+        self.app.start_runtime_download(backend, self.mirror_name.get())
 
     def _current_preset(self):
         return next((p for p in MODEL_PRESETS if p["label"] == self.preset_name.get()), MODEL_PRESETS[0])
@@ -263,7 +340,12 @@ class EngineDialog:
         self._size()
 
     def save(self):
-        changes = {"mode": "local_model", "fallback_to_local": False}
+        changes = {
+            "mode": "local_model",
+            "fallback_to_local": False,
+            "idle_unload_minutes": 15 if self.idle_auto_unload.get() else 0,
+            "compute_device": self._device_label_to_key.get(self.compute_device_label.get(), "auto"),
+        }
         if "local_model" in self.app.environments:
             # 仅保存文件名，模型目录随可执行文件移动后仍可使用。
             changes["local_model_path"] = self.local_name.get()

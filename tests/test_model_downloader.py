@@ -214,6 +214,66 @@ class ModelDownloaderTests(unittest.TestCase):
         self.assertIn("校验失败", str(ctx.exception))
         self.assertFalse((bad_dir / ".download_cache" / "p.part1").exists())
 
+    def test_解析官方CUDA与ROCm运行时并精简解压核心文件(self):
+        import zipfile
+        from longyu.model_downloader import (
+            _extract_runtime_zip,
+            _select_backend_assets,
+            _select_lemonade_rocm_asset,
+            infer_amd_rocm_arch,
+        )
+
+        self.assertEqual(infer_amd_rocm_arch(["AMD Radeon RX 9070 XT"]), "gfx120X")
+        self.assertEqual(infer_amd_rocm_arch(["AMD Radeon RX 7900 XTX"]), "gfx110X")
+        self.assertEqual(infer_amd_rocm_arch(["AMD Radeon RX 6800 XT"]), "gfx103X")
+        self.assertIsNone(infer_amd_rocm_arch(["NVIDIA GeForce RTX 4090"]))
+
+        lemonade_releases = [{
+            "tag_name": "b1424",
+            "assets": [
+                {"name": "llama-b1424-windows-rocm-gfx120X-x64.zip", "size": 606715484, "browser_download_url": "https://example.com/gfx120x.zip"},
+                {"name": "llama-b1424-windows-rocm-gfx110X-x64.zip", "size": 579165160, "browser_download_url": "https://example.com/gfx110x.zip"},
+            ],
+        }]
+        picked_9070 = _select_lemonade_rocm_asset(lemonade_releases, "gfx120X")
+        self.assertEqual((picked_9070["tag"], picked_9070["arch"]), ("b1424", "gfx120X"))
+        self.assertIn("gfx120X", picked_9070["files"][0]["name"])
+
+        releases = [
+            {"tag_name": "v1.3.0", "assets": []},
+            {
+                "tag_name": "b13895",
+                "assets": [
+                    {"name": "llama-b13895-bin-win-rocm-10.0-x64.zip", "size": 435046575, "browser_download_url": "https://example.com/rocm.zip"},
+                    {"name": "llama-b13895-bin-win-cuda-12.4-x64.zip", "size": 394650831, "browser_download_url": "https://example.com/cuda124.zip"},
+                    {"name": "cudart-llama-bin-win-cuda-12.4-x64.zip", "size": 391443627, "browser_download_url": "https://example.com/cudart124.zip"},
+                    {"name": "llama-b13895-bin-win-cuda-13.5-x64.zip", "size": 231772899, "browser_download_url": "https://example.com/cuda135.zip"},
+                ],
+            },
+        ]
+        rocm_plan = _select_backend_assets(releases, "rocm")
+        self.assertEqual((rocm_plan["tag"], len(rocm_plan["files"])), ("b13895", 1))
+        self.assertIn("rocm", rocm_plan["files"][0]["name"])
+
+        cuda_plan = _select_backend_assets(releases, "cuda")
+        self.assertEqual([f["name"] for f in cuda_plan["files"]], [
+            "llama-b13895-bin-win-cuda-12.4-x64.zip",
+            "cudart-llama-bin-win-cuda-12.4-x64.zip",
+        ])
+
+        zip_path = self.tmp / "rocm.zip"
+        with zipfile.ZipFile(zip_path, "w") as zf:
+            zf.writestr("pkg/llama-server.exe", b"EXE")
+            zf.writestr("pkg/ggml-hip.dll", b"DLL")
+            zf.writestr("pkg/rocblas/library/TensileLibrary.dat", b"DAT")
+            zf.writestr("pkg/llama-cli.exe", b"SKIP")
+        out_dir = self.tmp / "runtime" / "rocm"
+        _extract_runtime_zip(zip_path, out_dir)
+        self.assertTrue((out_dir / "llama-server.exe").is_file())
+        self.assertTrue((out_dir / "ggml-hip.dll").is_file())
+        self.assertTrue((out_dir / "rocblas" / "library" / "TensileLibrary.dat").is_file())
+        self.assertFalse((out_dir / "llama-cli.exe").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

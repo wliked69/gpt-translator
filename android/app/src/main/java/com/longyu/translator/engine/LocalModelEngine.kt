@@ -112,14 +112,18 @@ class LocalModelEngine(private val appContext: Context) {
         plan: LongyuDirectionEngine.PromptPlan,
         preferGpu: Boolean,
         preferredDeviceId: String = "",
+        temperature: Float = 0.25f,
+        seed: Int = -1,
+        presencePenalty: Float = 0.0f,
         onStreamUpdate: (String) -> Unit
     ): GenerationResult = withContext(Dispatchers.IO) {
         mutex.withLock {
             ensureInitializedLocked()
 
+            val nCtx = if (plan.userPrompt.length > 1100) 4096 else 2048
             val tryGpu = preferGpu && !gpuBrokenForSession
             val loadRes = parseLoadResult(
-                LlamaNativeBridge.nativeLoadModel(modelPath, tryGpu, preferredDeviceId, 4096)
+                LlamaNativeBridge.nativeLoadModel(modelPath, tryGpu, preferredDeviceId, nCtx)
             )
             if (!loadRes.ok) {
                 return@withContext GenerationResult(
@@ -136,7 +140,7 @@ class LocalModelEngine(private val appContext: Context) {
             currentDeviceName = loadRes.deviceName
 
             var fallbackNotice = loadRes.fallbackReason
-            var genObj = runNativeGenerate(plan, onStreamUpdate)
+            var genObj = runNativeGenerate(plan, temperature, seed, presencePenalty, onStreamUpdate)
 
             // 若 GPU 推理中途出现 decode 错误，自动降级为纯 CPU 重载并重试当前翻译一次
             if (!genObj.optBoolean("ok", false) &&
@@ -147,13 +151,13 @@ class LocalModelEngine(private val appContext: Context) {
                 gpuBrokenForSession = true
                 onStreamUpdate("")
                 val cpuLoad = parseLoadResult(
-                    LlamaNativeBridge.nativeLoadModel(modelPath, false, "", 4096)
+                    LlamaNativeBridge.nativeLoadModel(modelPath, false, "", nCtx)
                 )
                 if (cpuLoad.ok) {
                     currentAcceleration = "cpu"
                     currentDeviceName = "CPU"
                     fallbackNotice = "Vulkan 推理异常，已自动回退 CPU 完成"
-                    genObj = runNativeGenerate(plan, onStreamUpdate)
+                    genObj = runNativeGenerate(plan, temperature, seed, presencePenalty, onStreamUpdate)
                 }
             }
 
@@ -191,14 +195,31 @@ class LocalModelEngine(private val appContext: Context) {
 
     private fun runNativeGenerate(
         plan: LongyuDirectionEngine.PromptPlan,
+        temperature: Float,
+        seed: Int,
+        presencePenalty: Float,
         onStreamUpdate: (String) -> Unit
     ): JSONObject {
         val rawBuffer = StringBuilder()
+        var lastEmitNs = 0L
+        var lastEmittedLen = 0
+        val throttleNs = 40_000_000L // ~25fps 节流合并，避免每 token 触发布局重排
         val cb = object : LlamaNativeBridge.TokenCallback {
             override fun onToken(piece: String) {
                 rawBuffer.append(piece)
-                val visible = LongyuDirectionEngine.stripThinking(rawBuffer.toString())
-                if (visible.isNotEmpty()) {
+                val now = System.nanoTime()
+                if (lastEmittedLen > 0 && now - lastEmitNs < throttleNs) {
+                    return
+                }
+                val raw = rawBuffer.toString()
+                val visible = if (raw.indexOf('<') >= 0) {
+                    LongyuDirectionEngine.stripThinking(raw)
+                } else {
+                    raw.trimStart()
+                }
+                if (visible.isNotEmpty() && visible.length != lastEmittedLen) {
+                    lastEmitNs = now
+                    lastEmittedLen = visible.length
                     onStreamUpdate(visible)
                 }
             }
@@ -206,8 +227,10 @@ class LocalModelEngine(private val appContext: Context) {
         val rawJson = LlamaNativeBridge.nativeGenerate(
             plan.systemPrompt,
             plan.userPrompt,
-            1024,
-            0.25f,
+            plan.recommendedMaxTokens,
+            temperature,
+            seed,
+            presencePenalty,
             cb
         )
         return runCatching { JSONObject(rawJson) }.getOrElse {

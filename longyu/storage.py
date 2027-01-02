@@ -21,7 +21,8 @@ else:
 DEFAULT_SETTINGS = {
     "theme": "day", "auto_translate": True,
     "direction": "to_plain", "style": "plain", "aggressiveness": "standard", "mode": "local",
-    "local_model_path": "", "local_model_timeout_sec": 120,
+    "local_model_path": "", "local_model_timeout_sec": 120, "idle_unload_minutes": 15,
+    "compute_device": "auto",
     # 推荐模型由引擎统一维护，已保存的模型选择在读取设置时优先。
     "codex_model": DEFAULT_MODEL, "codex_effort": "medium", "codex_timeout_sec": 120,
     "fallback_to_local": True, "base_url": "", "api_key": "", "model": "",
@@ -112,6 +113,12 @@ def _settings(value, desktop=False):
             valid = item in _CHOICES[key]
         elif key in ("codex_timeout_sec", "local_model_timeout_sec"):
             valid = type(item) in (int, float) and 0 < item <= 2_147_483.647
+        elif key == "idle_unload_minutes":
+            valid = type(item) is int and 0 <= item <= 240
+        elif key == "compute_device":
+            valid = isinstance(item, str) and 0 < len(item.strip()) <= 128
+            if valid:
+                item = item.strip()
         else:
             valid = isinstance(item, type(default))
         if valid:
@@ -147,7 +154,8 @@ def translation_options(settings, rules, mode):
                           "timeout_sec": settings["codex_timeout_sec"]},
         "llm_options": {key: settings[key] for key in ("base_url", "api_key", "model")},
         "local_model_options": {"model_path": settings.get("local_model_path", ""),
-                                "timeout_sec": settings.get("local_model_timeout_sec", 120)},
+                                "timeout_sec": settings.get("local_model_timeout_sec", 120),
+                                "compute_device": settings.get("compute_device", "auto")},
         "fallback_to_local": settings["fallback_to_local"],
     }
 

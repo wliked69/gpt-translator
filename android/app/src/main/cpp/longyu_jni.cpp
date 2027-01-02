@@ -25,7 +25,7 @@
 
 namespace {
 
-constexpr int DEFAULT_N_CTX = 4096;
+constexpr int DEFAULT_N_CTX = 2048;
 constexpr int BATCH_SIZE = 512;
 constexpr size_t MIB = 1024ULL * 1024ULL;
 
@@ -197,18 +197,29 @@ bool try_load_locked(const std::string & path, int n_gpu_layers, ggml_backend_de
     }
 
     const int online_cores = static_cast<int>(sysconf(_SC_NPROCESSORS_ONLN));
-    const int n_threads = std::max(2, std::min(6, online_cores > 2 ? online_cores - 2 : 2));
-    const int n_threads_batch = std::max(n_threads, std::min(8, online_cores > 0 ? online_cores : 4));
+    // 移动端 big.LITTLE 异构架构：decode 阶段限用大核（4 线程上限），避免小核拖慢屏障同步
+    const int n_threads = online_cores >= 6 ? 4 : (online_cores >= 4 ? 3 : 2);
+    const int n_threads_batch = std::max(n_threads, std::min(6, online_cores > 0 ? online_cores : 4));
 
-    llama_context_params cparams = llama_context_default_params();
-    cparams.n_ctx = static_cast<uint32_t>(std::max(1024, n_ctx));
-    cparams.n_batch = BATCH_SIZE;
-    cparams.n_ubatch = BATCH_SIZE;
-    cparams.n_threads = n_threads;
-    cparams.n_threads_batch = n_threads_batch;
-    cparams.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO;
+    auto init_context = [&](llama_flash_attn_type fa_type, ggml_type kv_type) -> llama_context * {
+        llama_context_params cparams = llama_context_default_params();
+        cparams.n_ctx = static_cast<uint32_t>(std::max(1024, n_ctx));
+        cparams.n_batch = BATCH_SIZE;
+        cparams.n_ubatch = BATCH_SIZE;
+        cparams.n_threads = n_threads;
+        cparams.n_threads_batch = n_threads_batch;
+        cparams.flash_attn_type = fa_type;
+        cparams.type_k = kv_type;
+        cparams.type_v = kv_type;
+        return llama_init_from_model(model, cparams);
+    };
 
-    llama_context * ctx = llama_init_from_model(model, cparams);
+    // 优先启用 Flash Attention + Q8_0 KV Cache 以减半带宽读写与内存占用；老驱动不支持时自动回退 F16
+    llama_context * ctx = init_context(LLAMA_FLASH_ATTN_TYPE_ENABLED, GGML_TYPE_Q8_0);
+    if (!ctx) {
+        LOGW("FA+Q8_0 KV context init failed (ngl=%d), falling back to AUTO+F16 KV", n_gpu_layers);
+        ctx = init_context(LLAMA_FLASH_ATTN_TYPE_AUTO, GGML_TYPE_F16);
+    }
     if (!ctx) {
         LOGE("llama_init_from_model failed (ngl=%d)", n_gpu_layers);
         llama_model_free(model);
@@ -380,7 +391,7 @@ JNIEXPORT jstring JNICALL
 Java_com_longyu_translator_nativebridge_LlamaNativeBridge_nativeGenerate(
         JNIEnv * env, jobject,
         jstring jSystemPrompt, jstring jUserPrompt,
-        jint jMaxTokens, jfloat jTemperature, jobject jCallback) {
+        jint jMaxTokens, jfloat jTemperature, jint jSeed, jfloat jPresencePenalty, jobject jCallback) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_state.model || !g_state.context) {
         return env->NewStringUTF("{\"ok\":false,\"error\":\"尚未加载本地模型\"}");
@@ -442,8 +453,15 @@ Java_com_longyu_translator_nativebridge_LlamaNativeBridge_nativeGenerate(
 
     common_params_sampling sparams;
     sparams.temp = temperature;
-    sparams.top_p = 0.95f;
+    sparams.top_p = 0.90f;
     sparams.top_k = 40;
+    sparams.min_p = 0.05f;
+    if (jSeed >= 0) {
+        sparams.seed = static_cast<uint32_t>(jSeed);
+    }
+    if (jPresencePenalty > 0.0f) {
+        sparams.penalty_present = static_cast<float>(jPresencePenalty);
+    }
     common_sampler * sampler = common_sampler_init(g_state.model, sparams);
     if (!sampler) {
         return env->NewStringUTF("{\"ok\":false,\"error\":\"初始化采样器失败\"}");

@@ -6,13 +6,17 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import threading
 import time
 from urllib import error, parse, request
+import zipfile
 
 
 GITHUB_REPO = "wliked69/gpt-translator"
+LLAMA_CPP_RELEASES_API = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10"
+LEMONADE_ROCM_RELEASES_API = "https://api.github.com/repos/lemonade-sdk/llamacpp-rocm/releases?per_page=6"
 RELEASE_TAG = "models-v7-9b"
 DEFAULT_MANIFEST_URL = f"https://github.com/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/manifest.json"
 DEFAULT_MODEL_NAME = "qwen3.5-9b-longyu-q4_k_m.gguf"
@@ -528,3 +532,276 @@ def download_model_from_github(models_dir, *, mirror_prefix="", manifest_url=DEF
     except Exception:
         tmp_merged.unlink(missing_ok=True)
         raise
+
+
+def infer_amd_rocm_arch(gpu_names):
+    """根据已探测的 AMD GPU 型号名推断 AMD 官方自包含 ROCm 运行时的目标架构（如 gfx120X）。"""
+    joined = " | ".join(str(n or "") for n in (gpu_names or ()))
+    if not joined:
+        return None
+    patterns = (
+        (r"rx\s*90\d0|radeon\s+ai\s+pro\s+r9700|\bgfx120\w*\b", "gfx120X"),
+        (r"rx\s*7[6-9]\d0|pro\s+w7[5-9]\d0|\bgfx110\w*\b", "gfx110X"),
+        (r"8060s|8050s|strix\s+halo|\bgfx1151\b", "gfx1151"),
+        (r"890m|880m|strix\s+point|\bgfx1150\b", "gfx1150"),
+        (r"rx\s*6[4-9]\d0|pro\s+w6[4-9]\d0|\bgfx103\w*\b", "gfx103X"),
+    )
+    for pattern, arch in patterns:
+        if re.search(pattern, joined, re.IGNORECASE):
+            return arch
+    return None
+
+
+def _select_lemonade_rocm_asset(releases, arch):
+    """从 AMD 官方 lemonade-sdk/llamacpp-rocm 挑选免 SDK 自包含 Windows ROCm 包。"""
+    if not arch:
+        return None
+    pattern = re.compile(rf"^llama-.*-windows-rocm-{re.escape(arch)}-x64\.zip$", re.IGNORECASE)
+    for rel in releases if isinstance(releases, list) else ():
+        assets = rel.get("assets") if isinstance(rel, dict) else None
+        if not isinstance(assets, list) or not assets:
+            continue
+        tag = str(rel.get("tag_name") or "")
+        for a in assets:
+            if not isinstance(a, dict):
+                continue
+            name = str(a.get("name") or "")
+            url = a.get("browser_download_url")
+            if url and pattern.match(name):
+                return {
+                    "tag": tag,
+                    "backend": "rocm",
+                    "arch": arch,
+                    "files": [{
+                        "name": name,
+                        "url": url,
+                        "sizeBytes": int(a.get("size") or 0),
+                    }],
+                }
+    return None
+
+
+def _select_backend_assets(releases, backend):
+    """从 ggml-org/llama.cpp Releases 列表中挑选最新可用的 Windows CUDA / ROCm x64 运行时压缩包。"""
+    wanted = str(backend or "").strip().lower()
+    if wanted not in ("cuda", "rocm"):
+        raise DownloadError("仅支持自动下载 CUDA 或 ROCm(HIP) 加速运行时。")
+
+    for rel in releases if isinstance(releases, list) else ():
+        assets = rel.get("assets") if isinstance(rel, dict) else None
+        if not isinstance(assets, list) or not assets:
+            continue
+        by_name = {
+            str(a.get("name", "")): a for a in assets
+            if isinstance(a, dict) and a.get("name") and a.get("browser_download_url")
+        }
+        tag = str(rel.get("tag_name") or "")
+        if wanted == "rocm":
+            rocm_candidates = [
+                a for name, a in by_name.items()
+                if re.match(r"^llama-.*-bin-win-(?:rocm|hip).*x64\.zip$", name, re.IGNORECASE)
+            ]
+            if rocm_candidates:
+                rocm_candidates.sort(key=lambda a: ("rocm" not in a["name"].lower(), a["name"].lower()))
+                chosen = rocm_candidates[0]
+                return {
+                    "tag": tag,
+                    "backend": "rocm",
+                    "files": [{
+                        "name": chosen["name"],
+                        "url": chosen["browser_download_url"],
+                        "sizeBytes": int(chosen.get("size") or 0),
+                    }],
+                }
+        else:
+            cuda_main = []
+            for name, a in by_name.items():
+                m = re.match(r"^llama-.*-bin-win-cuda-([0-9.]+)-x64\.zip$", name, re.IGNORECASE)
+                if m:
+                    cuda_main.append((m.group(1), a))
+            if cuda_main:
+                # 优先选择 CUDA 12.4（驱动兼容性最广），其次选最高可用版本
+                cuda_main.sort(key=lambda item: (item[0] != "12.4", item[0]))
+                ver, main_asset = cuda_main[0]
+                files = [{
+                    "name": main_asset["name"],
+                    "url": main_asset["browser_download_url"],
+                    "sizeBytes": int(main_asset.get("size") or 0),
+                }]
+                cudart = next(
+                    (a for name, a in by_name.items()
+                     if re.match(rf"^cudart-llama-bin-win-cuda-{re.escape(ver)}-x64\.zip$", name, re.IGNORECASE)),
+                    None,
+                )
+                if cudart:
+                    files.append({
+                        "name": cudart["name"],
+                        "url": cudart["browser_download_url"],
+                        "sizeBytes": int(cudart.get("size") or 0),
+                    })
+                return {"tag": tag, "backend": "cuda", "files": files}
+
+    raise DownloadError(f"未在 llama.cpp 官方发布列表中找到 Windows {wanted.upper()} x64 运行时。")
+
+
+def _fetch_json_api(url, timeout=20):
+    resp, _ = _open_http(url, method="GET", timeout=timeout)
+    try:
+        raw = resp.read()
+    finally:
+        resp.close()
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise DownloadError(f"解析官方发布列表失败：{exc}") from None
+
+
+def fetch_llama_backend_release(backend, *, gpu_names=None, timeout=20):
+    wanted = str(backend or "").strip().lower()
+    if wanted == "rocm":
+        arch = infer_amd_rocm_arch(gpu_names)
+        if arch:
+            try:
+                lemonade = _fetch_json_api(LEMONADE_ROCM_RELEASES_API, timeout=timeout)
+                picked = _select_lemonade_rocm_asset(lemonade, arch)
+                if picked is not None:
+                    return picked
+            except DownloadError:
+                pass
+    releases = _fetch_json_api(LLAMA_CPP_RELEASES_API, timeout=timeout)
+    return _select_backend_assets(releases, wanted)
+
+
+def _extract_runtime_zip(zip_path, target_dir, cancel_event=None):
+    """解压运行时并保留完整相对目录（含 rocblas/hipblaslt 库数据），仅跳过非 llama-server 的多余 exe。"""
+    target_dir = Path(target_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        entries = [info for info in zf.infolist() if not info.is_dir()]
+        # 若压缩包所有文件都包在单一顶层目录中，自动剥离该顶层前缀使 llama-server.exe 位于根目录
+        split_parts = []
+        for info in entries:
+            parts = [p for p in Path(info.filename).parts if p not in ("", ".", "/")]
+            if parts and ".." not in parts:
+                split_parts.append((info, parts))
+        strip_root = (
+            len(split_parts) > 0
+            and all(len(parts) > 1 for _, parts in split_parts)
+            and len({parts[0] for _, parts in split_parts}) == 1
+        )
+        for info, parts in split_parts:
+            _check_cancel(cancel_event)
+            rel_parts = parts[1:] if strip_root else parts
+            name = rel_parts[-1]
+            lower = name.lower()
+            # 跳过非 llama-server 的命令行工具（如 llama-cli.exe、llama-bench.exe）以节省磁盘空间
+            if lower.endswith(".exe") and lower != "llama-server.exe":
+                continue
+            out_path = target_dir.joinpath(*rel_parts)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            with zf.open(info, "r") as src, out_path.open("wb") as dst:
+                shutil.copyfileobj(src, dst, 1024 * 1024)
+
+
+def download_backend_runtime(runtime_dir, backend, *, gpu_names=None, mirror_prefix="", concurrency=DEFAULT_CONCURRENCY,
+                             chunk_size=DEFAULT_CHUNK_SIZE, cancel_event=None, progress_cb=None):
+    """8 线程下载并安装官方 CUDA / ROCm 运行时到 runtime/<backend>/，失败不影响原有 Vulkan 兜底。"""
+    wanted = str(backend or "").strip().lower()
+    if wanted not in ("cuda", "rocm"):
+        raise DownloadError("仅支持自动安装 CUDA 或 ROCm 加速运行时。")
+    label = "CUDA" if wanted == "cuda" else "ROCm"
+    root = Path(runtime_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    cache_dir = root / ".download_cache" / wanted
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def report(stage, downloaded, total, speed=0, threads=0):
+        if not progress_cb:
+            return
+        pct = min(100, int(downloaded * 100 / total)) if total > 0 else 0
+        progress_cb({
+            "stage": stage,
+            "downloadedBytes": downloaded,
+            "totalBytes": total,
+            "percent": pct,
+            "speedBytesPerSec": speed,
+            "activeThreads": threads,
+        })
+
+    _check_cancel(cancel_event)
+    report(f"正在查询官方 {label} 运行时版本…", 0, 0)
+    plan = fetch_llama_backend_release(wanted, gpu_names=gpu_names)
+    files = plan["files"]
+    total_bytes = sum(int(f.get("sizeBytes") or 0) for f in files)
+
+    free_bytes = shutil.disk_usage(root).free
+    need_bytes = max(total_bytes * 2, 1024 * 1024 * 1024)
+    if free_bytes < need_bytes:
+        raise DownloadError(f"磁盘空间不足，安装 {label} 运行时至少需要 {need_bytes / (1024 ** 3):.1f} GB 可用空间。")
+
+    downloaded_zips = []
+    finished_prior = 0
+    for idx, item in enumerate(files, 1):
+        _check_cancel(cancel_event)
+        zip_file = cache_dir / item["name"]
+        dl_url = _apply_mirror(item["url"], mirror_prefix)
+        arch_hint = f" {plan['arch']}" if plan.get("arch") else ""
+        download_file_parallel(
+            dl_url,
+            zip_file,
+            expected_size=item["sizeBytes"],
+            concurrency=concurrency,
+            chunk_size=chunk_size,
+            cancel_event=cancel_event,
+            progress_cb=lambda cur, tot, spd, th, i=idx, prior=finished_prior: report(
+                f"8 线程下载 {label}{arch_hint} 运行时 {plan['tag']}（{i}/{len(files)}）",
+                prior + cur,
+                max(total_bytes, prior + tot),
+                spd,
+                th,
+            ),
+        )
+        finished_prior += zip_file.stat().st_size
+        downloaded_zips.append(zip_file)
+
+    staging_dir = root / f".{wanted}_staging"
+    shutil.rmtree(staging_dir, ignore_errors=True)
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        report(f"正在解压 {label} 加速运行时…", total_bytes, max(total_bytes, 1))
+        for zf in downloaded_zips:
+            _extract_runtime_zip(zf, staging_dir, cancel_event=cancel_event)
+        server_exe = staging_dir / "llama-server.exe"
+        if not server_exe.is_file():
+            # 某些自包含包将可执行文件放在 bin/ 子目录
+            nested = next((p for p in staging_dir.rglob("llama-server.exe")), None)
+            if nested is None:
+                raise DownloadError(f"{label} 运行时压缩包中未找到 llama-server.exe。")
+            # 若位于单层 bin/ 目录且顶层无 llama-server，保持其目录并补充说明或直接提升 bin/
+            if nested.parent.name.lower() == "bin" and nested.parent.parent == staging_dir:
+                for child in list(nested.parent.iterdir()):
+                    dst = staging_dir / child.name
+                    if not dst.exists():
+                        os.replace(child, dst)
+            server_exe = staging_dir / "llama-server.exe"
+            if not server_exe.is_file():
+                raise DownloadError(f"{label} 运行时目录结构异常，未找到 llama-server.exe。")
+
+        dest_dir = root / wanted
+        backup_dir = root / f".{wanted}_old"
+        shutil.rmtree(backup_dir, ignore_errors=True)
+        if dest_dir.exists():
+            os.replace(dest_dir, backup_dir)
+        try:
+            os.replace(staging_dir, dest_dir)
+        except Exception:
+            if backup_dir.exists() and not dest_dir.exists():
+                os.replace(backup_dir, dest_dir)
+            raise
+        shutil.rmtree(backup_dir, ignore_errors=True)
+        shutil.rmtree(cache_dir, ignore_errors=True)
+        final_exe = dest_dir / "llama-server.exe"
+        report(f"{label} 加速运行时已安装就绪", max(total_bytes, 1), max(total_bytes, 1))
+        return final_exe
+    finally:
+        shutil.rmtree(staging_dir, ignore_errors=True)

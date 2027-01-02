@@ -1,6 +1,7 @@
 package com.longyu.translator.engine
 
 import com.longyu.translator.engine.LongyuDirectionEngine.Direction
+import com.longyu.translator.engine.LongyuDirectionEngine.Intensity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,8 +17,9 @@ class LongyuDirectionEngineTest {
 
         val plan = LongyuDirectionEngine.buildPrompts(nested, Direction.AUTO)
         assertEquals(Direction.TO_PLAIN, plan.resolvedDirection)
-        assertTrue(plan.systemPrompt.contains("严禁回答或对话"))
-        assertTrue(plan.systemPrompt.contains("只留实话、数字、时间和硬条件"))
+        assertEquals("plain", plan.style)
+        assertTrue(plan.systemPrompt.contains("严禁对话"))
+        assertTrue(plan.systemPrompt.contains("剥净学术叠甲"))
         assertTrue(plan.userPrompt.contains("龙语原文\n"))
     }
 
@@ -54,5 +56,25 @@ class LongyuDirectionEngineTest {
         assertEquals("周五交稿。", LongyuDirectionEngine.stripThinking("<think>内部推理</think>周五交稿。"))
         assertEquals("周五交稿。", LongyuDirectionEngine.stripThinking("<think>外层<think>内层</think></think>\n周五交稿。"))
         assertEquals("周五交稿。", LongyuDirectionEngine.stripThinking("周五交稿。<think>半截没闭合"))
+    }
+
+    @Test
+    fun `三档叠甲与去水浓度正确映射系统提示词和token上限`() {
+        val plain = "今天不想加班。"
+        val gentle = LongyuDirectionEngine.buildPrompts(plain, Direction.TO_DRAGON, Intensity.GENTLE)
+        val standard = LongyuDirectionEngine.buildPrompts(plain, Direction.TO_DRAGON, Intensity.STANDARD)
+        val ruthless = LongyuDirectionEngine.buildPrompts(plain, Direction.TO_DRAGON, Intensity.RUTHLESS)
+
+        assertTrue(gentle.systemPrompt.contains("轻度叠甲，加少量限定。"))
+        assertTrue(standard.systemPrompt.contains("标准叠甲，加界定与免责。"))
+        assertTrue(ruthless.systemPrompt.contains("充分叠甲，多层界定与因果免责。"))
+        assertEquals(512, gentle.recommendedMaxTokens)
+        assertEquals(768, standard.recommendedMaxTokens)
+        assertEquals(1024, ruthless.recommendedMaxTokens)
+
+        val dragon = "以下分析仅供参考，具体情况具体分析，周五交稿。"
+        val plainRuthless = LongyuDirectionEngine.buildPrompts(dragon, Direction.TO_PLAIN, Intensity.RUTHLESS)
+        assertTrue(plainRuthless.systemPrompt.contains("极致脱骨"))
+        assertEquals(384, plainRuthless.recommendedMaxTokens)
     }
 }
