@@ -69,12 +69,33 @@ class LocalModelEngine(private val appContext: Context) {
     private var gpuBrokenForSession = false
 
     @Volatile
+    var isModelLoaded: Boolean = false
+        private set
+
+    @Volatile
     var currentAcceleration: String = "cpu"
         private set
 
     @Volatile
     var currentDeviceName: String = "CPU"
         private set
+
+    private val crashGuardPrefs by lazy {
+        appContext.getSharedPreferences("longyu_crash_guard", Context.MODE_PRIVATE)
+    }
+
+    /** 检查上次是否在 Vulkan GPU 原生加载/推理中发生进程闪退（或 LMKD 强杀），若是则清除标记并返回 true。 */
+    fun consumePendingGpuCrashFlag(): Boolean {
+        val crashed = crashGuardPrefs.getBoolean("gpu_inflight", false)
+        if (crashed) {
+            crashGuardPrefs.edit().putBoolean("gpu_inflight", false).commit()
+        }
+        return crashed
+    }
+
+    private fun setGpuInflight(inFlight: Boolean) {
+        crashGuardPrefs.edit().putBoolean("gpu_inflight", inFlight).commit()
+    }
 
     suspend fun probeDevices(): ProbeSummary = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -122,10 +143,16 @@ class LocalModelEngine(private val appContext: Context) {
 
             val nCtx = if (plan.userPrompt.length > 1100) 4096 else 2048
             val tryGpu = preferGpu && !gpuBrokenForSession
-            val loadRes = parseLoadResult(
-                LlamaNativeBridge.nativeLoadModel(modelPath, tryGpu, preferredDeviceId, nCtx)
-            )
+            if (tryGpu) setGpuInflight(true)
+            val loadRes = try {
+                parseLoadResult(
+                    LlamaNativeBridge.nativeLoadModel(modelPath, tryGpu, preferredDeviceId, nCtx)
+                )
+            } finally {
+                if (tryGpu) setGpuInflight(false)
+            }
             if (!loadRes.ok) {
+                isModelLoaded = false
                 return@withContext GenerationResult(
                     ok = false, text = "", acceleration = "cpu", deviceName = "CPU",
                     durationMs = 0, promptTps = 0.0, genTps = 0.0, cancelled = false,
@@ -133,6 +160,7 @@ class LocalModelEngine(private val appContext: Context) {
                 )
             }
 
+            isModelLoaded = true
             if (loadRes.fallback) {
                 gpuBrokenForSession = true
             }
@@ -140,7 +168,13 @@ class LocalModelEngine(private val appContext: Context) {
             currentDeviceName = loadRes.deviceName
 
             var fallbackNotice = loadRes.fallbackReason
-            var genObj = runNativeGenerate(plan, temperature, seed, presencePenalty, onStreamUpdate)
+            val runningOnGpu = currentAcceleration == "gpu"
+            if (runningOnGpu) setGpuInflight(true)
+            var genObj = try {
+                runNativeGenerate(plan, temperature, seed, presencePenalty, onStreamUpdate)
+            } finally {
+                if (runningOnGpu) setGpuInflight(false)
+            }
 
             // 若 GPU 推理中途出现 decode 错误，自动降级为纯 CPU 重载并重试当前翻译一次
             if (!genObj.optBoolean("ok", false) &&
@@ -250,6 +284,7 @@ class LocalModelEngine(private val appContext: Context) {
             if (initialized) {
                 LlamaNativeBridge.nativeUnload()
             }
+            isModelLoaded = false
             gpuBrokenForSession = false
         }
     }

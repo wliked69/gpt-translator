@@ -26,7 +26,8 @@
 namespace {
 
 constexpr int DEFAULT_N_CTX = 2048;
-constexpr int BATCH_SIZE = 512;
+constexpr int BATCH_SIZE = 256;
+constexpr int UBATCH_SIZE = 128;
 constexpr size_t MIB = 1024ULL * 1024ULL;
 
 struct EngineState {
@@ -181,6 +182,10 @@ bool try_load_locked(const std::string & path, int n_gpu_layers, ggml_backend_de
 
     llama_model_params mparams = llama_model_default_params();
     mparams.n_gpu_layers = n_gpu_layers;
+    // Android 统一内存架构(UMA)：Vulkan GPU 卸载时禁用 mmap（LLAMA_LOAD_MODE_NONE），避免文件页 + GPU DMA-BUF 双份占用撑爆 12GB 手机触发 LMKD 闪退；
+    // 纯 CPU 模式保留只读 mmap，避免额外匿名堆分配且便于内核按需回收文件页。
+    mparams.load_mode = (n_gpu_layers > 0) ? LLAMA_LOAD_MODE_NONE : LLAMA_LOAD_MODE_MMAP;
+    mparams.load_mtp = false;
 
     ggml_backend_dev_t dev_list[2] = {nullptr, nullptr};
     if (n_gpu_layers > 0 && target_dev != nullptr) {
@@ -205,20 +210,30 @@ bool try_load_locked(const std::string & path, int n_gpu_layers, ggml_backend_de
         llama_context_params cparams = llama_context_default_params();
         cparams.n_ctx = static_cast<uint32_t>(std::max(1024, n_ctx));
         cparams.n_batch = BATCH_SIZE;
-        cparams.n_ubatch = BATCH_SIZE;
+        cparams.n_ubatch = UBATCH_SIZE;
+        cparams.n_seq_max = 1;
+        cparams.n_rs_seq = 0;
         cparams.n_threads = n_threads;
         cparams.n_threads_batch = n_threads_batch;
         cparams.flash_attn_type = fa_type;
         cparams.type_k = kv_type;
         cparams.type_v = kv_type;
+        cparams.offload_kqv = (n_gpu_layers > 0);
         return llama_init_from_model(model, cparams);
     };
 
-    // 优先启用 Flash Attention + Q8_0 KV Cache 以减半带宽读写与内存占用；老驱动不支持时自动回退 F16
-    llama_context * ctx = init_context(LLAMA_FLASH_ATTN_TYPE_ENABLED, GGML_TYPE_Q8_0);
+    // 移动端 Qwen3.5 仅 1/4 层为注意力层，2048 上下文下 F16 KV 不足 16MB；
+    // Vulkan 下避免强开 FA+Q8_0 造成驱动崩溃或着色器卡顿，长上下文(>2048)再启用 Q8_0 控显存。
+    llama_context * ctx = nullptr;
+    if (n_ctx > 2048) {
+        ctx = init_context(LLAMA_FLASH_ATTN_TYPE_AUTO, GGML_TYPE_Q8_0);
+    }
     if (!ctx) {
-        LOGW("FA+Q8_0 KV context init failed (ngl=%d), falling back to AUTO+F16 KV", n_gpu_layers);
         ctx = init_context(LLAMA_FLASH_ATTN_TYPE_AUTO, GGML_TYPE_F16);
+    }
+    if (!ctx) {
+        LOGW("AUTO+F16 KV context init failed (ngl=%d), falling back to FA_DISABLED+F16 KV", n_gpu_layers);
+        ctx = init_context(LLAMA_FLASH_ATTN_TYPE_DISABLED, GGML_TYPE_F16);
     }
     if (!ctx) {
         LOGE("llama_init_from_model failed (ngl=%d)", n_gpu_layers);
@@ -241,6 +256,45 @@ std::string from_jstring(JNIEnv * env, jstring value) {
     std::string out(utf);
     env->ReleaseStringUTFChars(value, utf);
     return out;
+}
+
+// 将标准 UTF-8 安全转换为 UTF-16 jstring，规避 Android ART NewStringUTF 遇到 4 字节字符（如 Emoji）触发 SIGABRT 闪退
+jstring to_jstring(JNIEnv * env, const std::string & utf8) {
+    std::vector<jchar> utf16;
+    utf16.reserve(utf8.size());
+    const auto * s = reinterpret_cast<const unsigned char *>(utf8.data());
+    const size_t n = utf8.size();
+    size_t i = 0;
+    while (i < n) {
+        uint32_t cp = 0xFFFD;
+        unsigned char b = s[i];
+        if (b < 0x80) {
+            cp = b;
+            i += 1;
+        } else if ((b & 0xE0) == 0xC0 && i + 1 < n && (s[i + 1] & 0xC0) == 0x80) {
+            cp = ((b & 0x1F) << 6) | (s[i + 1] & 0x3F);
+            i += 2;
+        } else if ((b & 0xF0) == 0xE0 && i + 2 < n && (s[i + 1] & 0xC0) == 0x80 && (s[i + 2] & 0xC0) == 0x80) {
+            cp = ((b & 0x0F) << 12) | ((s[i + 1] & 0x3F) << 6) | (s[i + 2] & 0x3F);
+            i += 3;
+        } else if ((b & 0xF8) == 0xF0 && i + 3 < n && (s[i + 1] & 0xC0) == 0x80 &&
+                   (s[i + 2] & 0xC0) == 0x80 && (s[i + 3] & 0xC0) == 0x80) {
+            cp = ((b & 0x07) << 18) | ((s[i + 1] & 0x3F) << 12) | ((s[i + 2] & 0x3F) << 6) | (s[i + 3] & 0x3F);
+            i += 4;
+        } else {
+            i += 1;
+        }
+        if (cp <= 0xFFFF) {
+            utf16.push_back(static_cast<jchar>(cp));
+        } else if (cp <= 0x10FFFF) {
+            cp -= 0x10000;
+            utf16.push_back(static_cast<jchar>(0xD800 | (cp >> 10)));
+            utf16.push_back(static_cast<jchar>(0xDC00 | (cp & 0x3FF)));
+        } else {
+            utf16.push_back(static_cast<jchar>(0xFFFD));
+        }
+    }
+    return env->NewString(utf16.data(), static_cast<jsize>(utf16.size()));
 }
 
 }  // namespace
@@ -518,7 +572,7 @@ Java_com_longyu_translator_nativebridge_LlamaNativeBridge_nativeGenerate(
         if (is_valid_utf8(pending_utf8)) {
             full_output += pending_utf8;
             if (jCallback != nullptr && on_token_method != nullptr && !pending_utf8.empty()) {
-                jstring jPiece = env->NewStringUTF(pending_utf8.c_str());
+                jstring jPiece = to_jstring(env, pending_utf8);
                 if (jPiece != nullptr) {
                     env->CallVoidMethod(jCallback, on_token_method, jPiece);
                     env->DeleteLocalRef(jPiece);
@@ -563,7 +617,7 @@ Java_com_longyu_translator_nativebridge_LlamaNativeBridge_nativeGenerate(
         << ",\"promptTps\":" << prompt_tps
         << ",\"genTps\":" << gen_tps
         << "}";
-    return env->NewStringUTF(res.str().c_str());
+    return to_jstring(env, res.str());
 }
 
 JNIEXPORT void JNICALL

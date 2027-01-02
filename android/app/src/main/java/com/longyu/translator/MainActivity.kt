@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     private var translateJob: Job? = null
     private var elapsedJob: Job? = null
     private var downloadJob: Job? = null
+    private var backgroundUnloadJob: Job? = null
 
     private var modelSheet: BottomSheetDialog? = null
     private var sheetBinding: BottomSheetModelBinding? = null
@@ -87,8 +88,40 @@ class MainActivity : AppCompatActivity() {
         refreshThemeButtonLabel()
         updateDirectionButtons()
         updateIntensityButtons()
+        if (modelEngine.consumePendingGpuCrashFlag() && preferGpu()) {
+            prefs.edit().putBoolean("prefer_gpu", false).apply()
+            showNotice("上次 Vulkan 加速异常退出，已自动切回稳定 CPU 模式（可在设置中重新开启）", error = true)
+        }
         handleIncomingIntent(intent)
         refreshEnvironment(autoPromptIfMissing = true)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        backgroundUnloadJob?.cancel()
+        backgroundUnloadJob = null
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (translateJob?.isActive == true || !modelEngine.isModelLoaded) return
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+        ) {
+            backgroundUnloadJob?.cancel()
+            uiScope.launch {
+                modelEngine.unload()
+                refreshBottomSheetUi()
+            }
+        } else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            backgroundUnloadJob?.cancel()
+            backgroundUnloadJob = uiScope.launch {
+                delay(45_000L)
+                if (translateJob?.isActive != true && modelEngine.isModelLoaded) {
+                    modelEngine.unload()
+                }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -325,7 +358,7 @@ class MainActivity : AppCompatActivity() {
                 val mirrorLabel = ModelManager.MIRROR_OPTIONS[selectedMirrorIndex()].first
                 val tier = selectedTier()
                 binding.tvBannerTitle.text = "未检测到本地模型（默认 ${tier.shortName} · ${tier.sizeText}）"
-                binding.tvBannerDesc.text = "当前线路：$mirrorLabel · 支持 8 线程并发分块与断点续传，点右上角胶囊可切换 4B / 9B 旗舰版 v7。"
+                binding.tvBannerDesc.text = "当前线路：$mirrorLabel · 支持 8 线程并发分块与断点续传，点右上角胶囊可切换 4B / 9B 双向闭环版 v8。"
                 binding.pbBannerDownload.visibility = View.GONE
                 binding.tvBannerProgress.visibility = View.GONE
                 binding.btnBannerMirror.visibility = View.VISIBLE
@@ -359,18 +392,18 @@ class MainActivity : AppCompatActivity() {
     private fun showMissingModelAutoDialog() {
         val onWifi = isOnUnmeteredWifi()
         val netTip = if (onWifi) {
-            "当前已连接 Wi-Fi，可从 GitHub（wliked69/gpt-translator）8 线程断点续传下载：\n• 4B 轻量版 v4（2.55 GB，推荐 8GB+ 手机）\n• 9B 纯翻译旗舰版 v7（5.29 GB，建议 12GB+ 旗舰手机）"
+            "当前已连接 Wi-Fi，可从 GitHub（wliked69/gpt-translator）8 线程断点续传下载：\n• 4B 双向闭环轻量版 v8（2.55 GB，推荐 8GB+ 手机）\n• 9B 双向闭环旗舰版 v8（5.29 GB，建议 12GB+ 旗舰手机）"
         } else {
-            "当前未检测到 Wi-Fi，建议在 Wi-Fi 下下载 4B（2.55 GB）或 9B 旗舰版 v7（5.29 GB），也可直接导入手机里的 GGUF 文件。"
+            "当前未检测到 Wi-Fi，建议在 Wi-Fi 下下载 4B（2.55 GB）或 9B 旗舰版 v8（5.29 GB），也可直接导入手机里的 GGUF 文件。"
         }
         AlertDialog.Builder(this)
             .setTitle("未检测到本地翻译模型")
             .setMessage(netTip)
-            .setPositiveButton("下载 4B 轻量版") { _, _ ->
+            .setPositiveButton("下载 4B 轻量版 v8") { _, _ ->
                 prefs.edit().putInt("download_tier_index", 0).apply()
                 startGitHubDownload(ModelManager.MODEL_PRESETS[0])
             }
-            .setNeutralButton("下载 9B 旗舰版 v7") { _, _ ->
+            .setNeutralButton("下载 9B 旗舰版 v8") { _, _ ->
                 guardHeavyModelRam("9B", 5_681_018_528L) {
                     prefs.edit().putInt("download_tier_index", 1).apply()
                     startGitHubDownload(ModelManager.MODEL_PRESETS[1])
@@ -776,6 +809,13 @@ class MainActivity : AppCompatActivity() {
         }
         sb.btnSheetDownload.setOnClickListener { confirmAndDownloadFromGitHub(selectedTier()) }
         sb.btnSheetImport.setOnClickListener { launchFilePicker() }
+        sb.btnSheetReleaseMem.setOnClickListener {
+            uiScope.launch {
+                modelEngine.unload()
+                showNotice("已释放内存中的模型", error = false)
+                refreshBottomSheetUi()
+            }
+        }
         sb.btnSheetDelete.setOnClickListener {
             val target = activeModel ?: return@setOnClickListener
             AlertDialog.Builder(this)
@@ -826,10 +866,12 @@ class MainActivity : AppCompatActivity() {
             val gb = String.format("%.2f GB", model.sizeBytes / (1024.0 * 1024.0 * 1024.0))
             sb.tvSheetModelInfo.text = "当前模型：${model.name}（$gb）"
             sb.btnSheetSwitchModel.visibility = if (localModels.size > 1) View.VISIBLE else View.GONE
+            sb.btnSheetReleaseMem.visibility = if (modelEngine.isModelLoaded) View.VISIBLE else View.GONE
             sb.btnSheetDelete.visibility = View.VISIBLE
         } else {
             sb.tvSheetModelInfo.text = "当前未安装任何 GGUF 模型"
             sb.btnSheetSwitchModel.visibility = View.GONE
+            sb.btnSheetReleaseMem.visibility = View.GONE
             sb.btnSheetDelete.visibility = View.GONE
         }
 

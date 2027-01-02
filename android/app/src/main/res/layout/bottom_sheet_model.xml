@@ -118,7 +118,7 @@
             android:textColor="@color/longyu_muted"
             android:textSize="11sp" />
 
-        <!-- 模型版本选择（4B 轻量版 / 9B 纯翻译旗舰版 v7） -->
+        <!-- 模型版本选择（4B 轻量版 / 9B 双向闭环旗舰版 v8） -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -183,6 +183,20 @@
                 android:textColor="@color/longyu_accent"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnSheetReleaseMem"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_btn_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="立即释放内存中的模型"
+            android:textColor="@color/longyu_accent"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/btnSheetDelete"
